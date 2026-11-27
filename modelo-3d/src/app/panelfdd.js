@@ -1,0 +1,125 @@
+// Las dos tarjetas de la escena 4: lo que VE el modelo y lo que DECIDE.
+//
+// Van en HTML, no en el lienzo, por dos razones: el texto sale nítido al
+// tamaño exacto, y el diagnóstico sigue funcionando aunque no haya WebGL.
+//
+// Reglas que este módulo hace cumplir, del prompt de construcción:
+//   - lo que el modelo ve son los ONCE RESIDUOS CON RUIDO, no los sensores;
+//     `sensores[].medido` no se presenta nunca como «lo que marca el sensor»;
+//   - las 100 casillas son los VOTOS DUROS, y se rotulan como tales;
+//   - la confianza no se llama probabilidad;
+//   - no se muestra una clase como diagnóstico a partir de UNA sola lectura.
+
+import { CIFRA_RESUMEN, nombreClase, residuosFuera, CLASE_CORTA } from '../datos/fdd.js';
+import { num } from '../datos/cifras.js';
+
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+export function crearPanelFDD(raiz) {
+  raiz.innerHTML =
+    '<section class="fdd__tarjeta" id="fdd-ve"></section>' +
+    '<section class="fdd__tarjeta" id="fdd-modelo"></section>';
+  const ve = raiz.querySelector('#fdd-ve');
+  const mo = raiz.querySelector('#fdd-modelo');
+
+  /** Tarjeta 1: los residuos que se salen de su banda de ruido. */
+  function pintarVe(sim, claseVerdadera, { rechazo = null, detalle = null } = {}) {
+    if (rechazo) {
+      ve.innerHTML =
+        `<h3 class="fdd__h">Lo que ve el modelo</h3>` +
+        `<p class="fdd__nada"${detalle ? ` title="${esc(detalle)}"` : ''}>${esc(rechazo)}</p>`;
+      return;
+    }
+    const lista = residuosFuera(sim, claseVerdadera);
+    // Caben tres a 36 px. Los que sobran se cuentan: ocultar que existen sería
+    // peor que decir cuántos son. Están ordenados por cuánto se salen.
+    const MAX = 3;
+    const muestra = lista.slice(0, MAX);
+
+    const filas = muestra.map(r => {
+      const marca = r.coincide === true
+        ? '<span class="fdd__ok" title="el signo coincide con el que predice la física de esta falla">✓</span>'
+        : '';
+      // En el título emergente va el nombre largo, la banda y QUÉ SENSORES
+      // forman el residuo: son los que se encienden en ámbar en la máquina.
+      return `<li class="fdd__res" title="${esc(r.nombre)} · banda p95 ${num(r.p95, 3)} ` +
+             `· sensores: ${esc(r.sensores.join(', '))}">
+        <span class="fdd__res-n">${esc(r.corto)}</span>
+        <span class="fdd__res-v">${r.flecha} ${num(r.valor, 3)} <small>${esc(r.unidad || '—')}</small>${marca}</span>
+      </li>`;
+    }).join('');
+    ve.innerHTML =
+      // «4 de 11» y no «4 de 11 residuos»: con el título completo la línea mide
+      // 600 px y la tarjeta da 506. Lo que significa va en el título emergente.
+      `<h3 class="fdd__h">Lo que ve el modelo` +
+      `<span class="fdd__cuenta" title="${lista.length} de los 11 residuos se salen ` +
+      `de su banda de ruido">${lista.length} de 11</span></h3>` +
+      (lista.length
+        // No hace falta una línea «y N más»: el encabezado ya dice cuántos
+        // residuos se salen en total, y aquí se ven los tres que más se salen.
+        ? `<ul class="fdd__lista">${filas}</ul>`
+        : '<p class="fdd__nada">Ningún residuo se sale de su banda de ruido.</p>') +
+      `<p class="fdd__pie">Residuos <b>con ruido</b>, no sensores.</p>`;
+  }
+
+  /** Tarjeta 2: los votos de los 100 árboles y la decisión. */
+  function pintarModelo(diag, { ms = null, rechazo = null, persist = null } = {}) {
+    if (rechazo) {
+      // El texto del motor es largo; aquí va el titular y el motivo entero
+      // queda en el título emergente y en la otra tarjeta.
+      mo.innerHTML =
+        `<h3 class="fdd__h">El modelo</h3>` +
+        `<p class="fdd__clase fdd__clase--no" title="${esc(rechazo)}">No diagnostica` +
+        `<span class="fdd__sub">fuera de lo que el modelo aprendió</span></p>` +
+        `<p class="fdd__pie">Sin casillas: el bosque respondería, y mal.</p>`;
+      return;
+    }
+    const d = diag.diagnostico;
+    const clases = FDD_DATOS.modelo.clases;
+    // Una casilla por árbol, en el orden de las clases: 100 en total.
+    let casillas = '', n = 0;
+    clases.forEach((k, i) => {
+      for (let j = 0; j < d.votos[i]; j++, n++) {
+        casillas += `<i class="fdd__voto fdd__voto--${i === d.clase_id ? 'gana' : 'otro'}"` +
+                    ` title="${esc(nombreClase(k))}"></i>`;
+      }
+    });
+    // La confianza va aquí, junto a la clase, y no en un pie: a 36 px el pie
+    // ocupaba dos líneas y echaba el contenido fuera de la tarjeta. El tiempo
+    // de cálculo se va al encabezado por lo mismo.
+    // La confianza se rotula SOLO en el paso de una lectura, que es a lo que se
+    // refiere. En los pasos de persistencia lo que decide es si las lecturas
+    // coinciden, y repetir la confianza de la primera despistaba y, a 36 px,
+    // echaba la lista de lecturas fuera de la tarjeta.
+    const conf = `<span class="fdd__sub">confianza (media de los árboles) ${num(d.confianza, 2)}</span>`;
+    const cabeza = persist
+      ? (persist.decision
+          ? `<p class="fdd__clase">${esc(nombreClase(persist.decision))}` +
+            `<span class="fdd__sub">las ${persist.N} lecturas coinciden</span></p>`
+          : `<p class="fdd__clase fdd__clase--no">Sin diagnóstico` +
+            `<span class="fdd__sub">las ${persist.N} lecturas discrepan</span></p>`)
+      : `<p class="fdd__clase fdd__clase--una">${esc(d.clase_nombre)}` +
+        `<span class="fdd__sub">una sola lectura: todavía no es un diagnóstico</span>${conf}</p>`;
+    const lecturas = persist
+      ? `<ol class="fdd__lecturas">${persist.lecturas.map((l, i) =>
+          `<li title="${esc(nombreClase(l.clase))}"><b>${i + 1}</b> ` +
+          `${esc(CLASE_CORTA[l.clase] || nombreClase(l.clase))}</li>`).join('')}</ol>`
+      : '';
+    mo.innerHTML =
+      `<h3 class="fdd__h">El modelo<span class="fdd__cuenta">${n} votos` +
+      (ms !== null ? ` · ${num(ms, 2)} ms` : '') + `</span></h3>` +
+      `<div class="fdd__votos">${casillas}</div>` +
+      cabeza + lecturas;
+  }
+
+  return {
+    pintarVe, pintarModelo,
+    /** El pie que declara qué es en vivo y qué precalculado. */
+    nota() {
+      return 'En vivo: el recorrido de los 100 árboles y el recuento de votos. ' +
+             'Precalculado: el estado de la máquina y el ruido, resueltos en ' +
+             'Python. ' + CIFRA_RESUMEN.texto + ' (' + CIFRA_RESUMEN.fuente + ', simulado).';
+    },
+    limpiar() { ve.innerHTML = ''; mo.innerHTML = ''; },
+  };
+}

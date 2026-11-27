@@ -1,60 +1,78 @@
 // Vista 2D de respaldo, en SVG. Mismos datos, mismos pasos, mismas teclas.
 //
 // Se usa cuando no hay WebGL, cuando se pierde el contexto, o cuando se fuerza
-// con V. No es un dibujo distinto: es el mismo circuito visto de frente, con los
-// mismos rótulos y los mismos sellos, para que la sustentación no dependa de
-// que la tarjeta gráfica del salón colabore.
+// con V. No es un dibujo distinto: es el mismo circuito visto de frente, con
+// los mismos rótulos y los mismos sellos, para que la sustentación no dependa
+// de que la tarjeta gráfica del salón colabore.
+//
+// REPARTO (revisado tras la auditoría de C1)
+// Las cuatro fichas van a las esquinas y el circuito ocupa la franja central,
+// que queda libre de arriba abajo entre ellas. Los nombres de los componentes
+// van donde no pasa ninguna tubería: el del condensador arriba, el del
+// evaporador abajo, y los del compresor y la válvula DENTRO del lazo, a
+// alturas distintas. El rótulo fijo va en el hueco del centro del lazo.
+// `scripts/capturas.mjs` comprueba que nada de esto se cruce.
 
 import { ORIGENES } from '../datos/tema.js';
-import { CICLO_RF01, COMPONENTES_RF01, num, numMil } from '../datos/cifras.js';
+import { CICLO_RF01, COMPONENTES_RF01, AVISO_ENFRIADORA, num, numMil } from '../datos/cifras.js';
 
 const W = 1180, H = 760;
+const FW = 316, FH = 210;          // ficha de un punto
 
-// Reparto: el circuito vive en la banda central y las cuatro fichas van a las
-// esquinas, unidas a su punto por una línea guía. Así ninguna ficha tapa un
-// componente ni a otra ficha, que es lo que pasaba cuando cada una se colocaba
-// junto a su marca.
-const CAJA_W = 322, CAJA_H = 196;
+// REPARTO
+// Las cuatro fichas ocupan las esquinas: x 22..338 y 842..1158. El circuito
+// vive ENTERO en la columna central (x 348..832), así que ninguna ficha puede
+// taparlo. Los cuatro tramos de tubería son verticales; los tramos
+// horizontales son los propios serpentines del condensador y del evaporador.
+const IZQ = 400, DER = 780, ARR = 222, ABA = 572;
 
 const CAJA = {
-  compresor:   { cx: 250, cy: 470, r: 72,  forma: 'circulo' },
-  condensador: { x: 390, y: 190, w: 400, h: 100, forma: 'serpentin' },
-  valvula:     { cx: 930, cy: 470, r: 62,  forma: 'valvula' },
-  evaporador:  { x: 420, y: 500, w: 380, h: 100, forma: 'serpentin' },
+  compresor:   { cx: IZQ, cy: 400, r: 52, forma: 'compresor' },
+  condensador: { x: IZQ, y: 190, w: DER - IZQ, h: 64, forma: 'serpentin' },
+  valvula:     { cx: DER, cy: 400, r: 44, forma: 'valvula' },
+  evaporador:  { x: IZQ, y: 540, w: DER - IZQ, h: 64, forma: 'serpentin' },
 };
 
-// Dónde se escribe el nombre de cada componente, lejos de las fichas.
-// Dónde va el nombre de cada componente. Las coordenadas están elegidas para
-// que ningún nombre se salga del lienzo ni caiga encima de una ficha: el del
-// compresor se escribe sobre él y alineado a la izquierda, no a su izquierda,
-// porque ahí no cabía.
+// Los nombres, en sitios por los que no pasa ninguna tubería. Tres van DENTRO
+// del lazo, alineados a la izquierda desde x = 410: así ninguno alcanza el
+// montante izquierdo (x = 390) ni el derecho (x = 790). El del evaporador va
+// debajo, en la banda libre entre las dos fichas de abajo.
 const NOMBRE = {
-  compresor:   { x: 30,  y: 344, anchor: 'start' },
-  condensador: { x: 590, y: 140, anchor: 'middle' },
-  valvula:     { x: 930, y: 352, anchor: 'middle' },
-  evaporador:  { x: 610, y: 638, anchor: 'middle' },
+  condensador: { x: 590, y: 290, anchor: 'middle' },
+  compresor:   { x: 480, y: 390, anchor: 'start' },
+  valvula:     { x: 740, y: 470, anchor: 'end' },
+  evaporador:  { x: 590, y: 676, anchor: 'middle' },
 };
 
 const PUNTO = {
-  p1: { x: 370, y: 550 },
-  p2: { x: 250, y: 320 },
-  p3: { x: 930, y: 320 },
-  p4: { x: 868, y: 550 },
+  p1: { x: IZQ, y: 520 },   // succión, antes del compresor
+  p2: { x: IZQ, y: 300 },   // descarga, después del compresor
+  p3: { x: DER, y: 300 },   // líquido, a la salida del condensador
+  p4: { x: DER, y: 520 },   // tras la válvula
 };
 
-// Las cuatro esquinas, una por punto.
 const FICHA = {
-  p2: { x: 22,            y: 20 },
-  p3: { x: W - CAJA_W - 22, y: 20 },
-  p1: { x: 22,            y: H - CAJA_H - 20 },
-  p4: { x: W - CAJA_W - 22, y: H - CAJA_H - 20 },
+  p2: { x: 22,          y: 16 },
+  p3: { x: W - FW - 22, y: 16 },
+  p1: { x: 22,          y: H - FH - 16 },
+  p4: { x: W - FW - 22, y: H - FH - 16 },
 };
+
+// El rótulo fijo, en la banda de arriba que queda libre entre las dos fichas
+// superiores. No cabe dentro del lazo: su primera línea mide 420 unidades y el
+// hueco entre montantes es de 400, así que allí cruzaba las tuberías.
+const FIJO = { x: 350, y: 16, w: 480, h: 134 };
+const FIJO_LINEAS = [
+  { txt: null, clase: 'svg2d__fijo',   dy: 44 },   // el título, de CICLO_RF01
+  { txt: 'presiones absolutas',        clase: 'svg2d__fijo-s', dy: 84 },
+  { txt: null,                         clase: 'svg2d__fijo-s', dy: 116 },  // el origen
+];
 
 const TRAMOS = [
-  { lado: 'baja', d: 'M 420 550 L 322 550' },                 // evaporador -> compresor
-  { lado: 'alta', d: 'M 250 398 L 250 240 L 390 240' },       // compresor -> condensador
-  { lado: 'alta', d: 'M 790 240 L 930 240 L 930 408' },       // condensador -> válvula
-  { lado: 'baja', d: 'M 930 532 L 930 550 L 800 550' },       // válvula -> evaporador
+  { lado: 'baja', d: `M ${IZQ} ${ABA} L ${IZQ} 452` },   // evaporador → compresor
+  { lado: 'alta', d: `M ${IZQ} 348 L ${IZQ} ${ARR}` },   // compresor → condensador
+  { lado: 'alta', d: `M ${DER} ${ARR} L ${DER} 356` },   // condensador → válvula
+  { lado: 'baja', d: `M ${DER} 444 L ${DER} ${ABA}` },   // válvula → evaporador
 ];
 
 function esc(s) {
@@ -73,10 +91,10 @@ export function crear2D(contenedor) {
     for (let i = 0; i < n; i++) {
       const x0 = c.x + i * paso;
       const arriba = i % 2 === 0;
-      d += ` L ${x0 + paso * 0.5} ${arriba ? c.y + 10 : c.y + c.h - 10}` +
+      d += ` L ${x0 + paso * 0.5} ${arriba ? c.y + 8 : c.y + c.h - 8}` +
            ` L ${x0 + paso} ${c.y + c.h / 2}`;
     }
-    return `<path d="${d}" fill="none" stroke="${color}" stroke-width="9"
+    return `<path d="${d}" fill="none" stroke="${color}" stroke-width="8"
              stroke-linejoin="round" stroke-linecap="round"/>`;
   }
 
@@ -86,31 +104,34 @@ export function crear2D(contenedor) {
     const alta = id === 'condensador' || id === 'valvula';
     const color = alta ? tema.alta : tema.baja;
     let cuerpo = '';
-    if (c.forma === 'circulo') {
-      cuerpo = `<circle cx="${c.cx}" cy="${c.cy}" r="${c.r}"
+    if (c.forma === 'compresor') {
+      // Símbolo de compresor: círculo con un trapecio que se estrecha hacia la
+      // descarga. Un triángulo se leía como un botón de reproducir.
+      const { cx, cy, r } = c;
+      cuerpo = `<circle class="svg2d__forma" data-que="compresor" cx="${cx}" cy="${cy}" r="${r}"
                  fill="${tema.metal}" stroke="${tema.metalOscuro}" stroke-width="5"/>
-                <path d="M ${c.cx - 26} ${c.cy - 30} l 44 30 l -44 30 z"
+                <path d="M ${cx - 40} ${cy + 34} L ${cx + 40} ${cy + 34}
+                         L ${cx + 22} ${cy - 34} L ${cx - 22} ${cy - 34} Z"
                  fill="${tema.metalOscuro}"/>`;
     } else if (c.forma === 'valvula') {
-      cuerpo = `<path d="M ${c.cx - 40} ${c.cy - 40} L ${c.cx + 40} ${c.cy + 40}
-                 L ${c.cx + 40} ${c.cy - 40} L ${c.cx - 40} ${c.cy + 40} Z"
+      const { cx, cy } = c;
+      cuerpo = `<path class="svg2d__forma" data-que="válvula" d="M ${cx - 36} ${cy - 36} L ${cx + 36} ${cy + 36}
+                 L ${cx + 36} ${cy - 36} L ${cx - 36} ${cy + 36} Z"
                  fill="${tema.metal}" stroke="${tema.metalOscuro}" stroke-width="5"/>
-                <rect x="${c.cx - 10}" y="${c.cy - 70}" width="20" height="30" rx="5"
+                <rect x="${cx - 9}" y="${cy - 62}" width="18" height="26" rx="5"
                  fill="${tema.metalOscuro}"/>`;
     } else {
-      cuerpo = `<rect x="${c.x - 14}" y="${c.y - 8}" width="${c.w + 28}" height="${c.h + 16}"
+      cuerpo = `<rect class="svg2d__forma" data-que="${id}" x="${c.x - 14}" y="${c.y - 8}"
+                 width="${c.w + 28}" height="${c.h + 16}"
                  rx="10" fill="${tema.aislante}" stroke="${tema.metalOscuro}" stroke-width="4"/>` +
                serpentin(c, color);
     }
     const o = ORIGENES[meta.origen] || ORIGENES.nd;
     const n = NOMBRE[id];
-    // En el sello solo cabe el primer tramo de la fuente; el texto completo va
-    // en el <title>, que el navegador enseña al pasar el ratón. Cortar es
-    // preferible a que se salga del lienzo.
     const fuenteCorta = meta.fuente.split(',')[0];
     return cuerpo +
       `<text class="svg2d__nombre" x="${n.x}" y="${n.y}" text-anchor="${n.anchor}"
-        fill="${tema.texto}">${esc(meta.nombre)}</text>` +
+        fill="${tema.texto}">${esc(meta.corto || meta.nombre)}</text>` +
       `<text class="svg2d__sello" x="${n.x}" y="${n.y + 36}" text-anchor="${n.anchor}"
         fill="${tema.textoTenue}"><title>${esc(o.ayuda + ' · ' + meta.fuente)}</title>` +
       `${esc(o.etiqueta + ' · ' + fuenteCorta)}</text>`;
@@ -121,28 +142,113 @@ export function crear2D(contenedor) {
     const d = CICLO_RF01.puntos[Number(id.slice(1)) - 1];
     const color = d.lado === 'alta' ? tema.alta : tema.baja;
     const o = ORIGENES[CICLO_RF01.origen];
-    // la línea guía sale del borde de la ficha que mira al punto
-    const gx = p.x > f.x + CAJA_W / 2 ? f.x + CAJA_W : f.x;
-    const gy = f.y + CAJA_H / 2;
+    const gx = p.x > f.x + FW / 2 ? f.x + FW : f.x;
+    const gy = f.y + FH / 2;
+    // El sello va DEBAJO de los tres valores: arriba a la derecha se montaba
+    // sobre «Punto N».
     return `<line x1="${gx}" y1="${gy}" x2="${p.x}" y2="${p.y}" stroke="${color}"
-             stroke-width="4" opacity="0.65"/>
+             stroke-width="4" opacity="0.6"/>
       <circle cx="${p.x}" cy="${p.y}" r="15" fill="${color}"
        stroke="${tema.fondo3d}" stroke-width="5"/>
-      <rect x="${f.x}" y="${f.y}" width="${CAJA_W}" height="${CAJA_H}" rx="12"
-       fill="${tema.tarjeta}"/>
-      <rect x="${f.x}" y="${f.y}" width="10" height="${CAJA_H}" rx="5" fill="${color}"/>
-      <text class="svg2d__rot-t" x="${f.x + 26}" y="${f.y + 44}" fill="${tema.tarjetaTexto}">Punto ${d.n}</text>
-      <text class="svg2d__rot-d" x="${f.x + 26}" y="${f.y + 88}" fill="${tema.tarjetaTexto}">${numMil(d.P, 1)} kPa</text>
-      <text class="svg2d__rot-d" x="${f.x + 26}" y="${f.y + 128}" fill="${tema.tarjetaTexto}">${num(d.T, 2)} °C</text>
-      <text class="svg2d__rot-d" x="${f.x + 26}" y="${f.y + 168}" fill="${tema.tarjetaTexto}">${numMil(d.h, 3)} kJ/kg</text>
-      <text class="svg2d__rot-s" x="${f.x + CAJA_W - 16}" y="${f.y + 30}" text-anchor="end"
-       fill="${tema.tarjetaTenue}">${esc(o.etiqueta)}</text>`;
+      <rect class="svg2d__bloque" data-que="ficha ${id}" x="${f.x}" y="${f.y}"
+       width="${FW}" height="${FH}" rx="12" fill="${tema.tarjeta}"/>
+      <rect x="${f.x}" y="${f.y}" width="10" height="${FH}" rx="5" fill="${color}"/>
+      <text class="svg2d__rot-t" x="${f.x + 26}" y="${f.y + 40}" fill="${tema.tarjetaTexto}">Punto ${d.n}</text>
+      <text class="svg2d__rot-d" x="${f.x + 26}" y="${f.y + 82}" fill="${tema.tarjetaTexto}">${numMil(d.P, 1)} kPa</text>
+      <text class="svg2d__rot-d" x="${f.x + 26}" y="${f.y + 120}" fill="${tema.tarjetaTexto}">${num(d.T, 2)} °C</text>
+      <text class="svg2d__rot-d" x="${f.x + 26}" y="${f.y + 158}" fill="${tema.tarjetaTexto}">${numMil(d.h, 3)} kJ/kg</text>
+      <text class="svg2d__rot-s" x="${f.x + 26}" y="${f.y + 194}" fill="${tema.tarjetaTenue}"><title>${esc(o.ayuda + ' · ' + CICLO_RF01.fuente)}</title>${esc(o.etiqueta)}</text>`;
+  }
+
+  // --- escena 4: la enfriadora, esquemática -------------------------------
+  // Sin WebGL el diagnóstico tiene que seguir funcionando. Las dos tarjetas son
+  // HTML y funcionan solas; aquí se dibuja la máquina para que la pantalla no
+  // quede vacía, con el componente señalado en ámbar y los sensores
+  // encendidos. Los números NO están aquí: están en las tarjetas.
+  // La escena 4 usa su propio lienzo, VERTICAL: su zona mide 714 x 960 y con el
+  // viewBox apaisado de la escena 1 el dibujo se encogía a menos de la mitad.
+  // La banda de arriba se deja libre: ahí aparece el aviso de «no hay WebGL».
+  // Los nombres son los cortos: los largos («Evaporador de carcasa y tubos») se
+  // salían del lienzo de 760 unidades.
+  const W4 = 760, H4 = 1090;
+  const I4 = 210, D4 = 560, A4 = 330, B4 = 870;   // montantes y travesaños
+  const COMP4 = {
+    compresor:   { nombre: 'Compresor' },
+    condensador: { nombre: 'Condensador' },
+    valvula:     { nombre: 'Válvula' },
+    evaporador:  { nombre: 'Evaporador' },
+  };
+  const NOMBRE4 = {
+    condensador: { x: 385, y: 295, anchor: 'middle' },
+    compresor:   { x: 290, y: 552, anchor: 'start' },
+    valvula:     { x: 480, y: 660, anchor: 'end' },
+    evaporador:  { x: 385, y: 952, anchor: 'middle' },
+  };
+  const FIJO4 = { x: 40, y: 980, w: 680, h: 96 };
+  // Dónde cae cada sensor en este esquema.
+  const SENSOR4 = {
+    P_suc: [I4, 740], T_suc: [I4, 700], P_des: [I4, 460], T_des: [I4, 420],
+    T_ev_out: [300, B4], T_liq: [D4, 430],
+    I_avg: [I4 - 80, 580], W_elec: [I4 - 80, 626],
+    T_agua_in_ev: [470, B4 + 52], T_agua_out_ev: [300, B4 + 52],
+    V_agua_ev: [385, B4 + 52],
+    T_air_in_cd: [385, 410], T_air_out_cd: [385, 250],
+  };
+
+  function pintar4(tema, fdd) {
+    svg.setAttribute('viewBox', `0 0 ${W4} ${H4}`);
+    const marcados = new Set((fdd && fdd.marca) || []);
+    const encendidos = (fdd && fdd.encendidos) || new Set();
+    const col = id => marcados.has(id) ? tema.alarma : tema.metal;
+    const tubo = (d, lado) =>
+      `<path class="svg2d__tubo" d="${d}" fill="none"
+        stroke="${lado === 'alta' ? tema.alta : tema.baja}"
+        stroke-width="12" stroke-linecap="round"/>`;
+    const tubos =
+      tubo(`M ${I4} ${B4} L ${I4} 618`, 'baja') +      // evaporador → compresor
+      tubo(`M ${I4} 502 L ${I4} ${A4}`, 'alta') +      // compresor → condensador
+      tubo(`M ${D4} ${A4} L ${D4} 512`, 'alta') +      // condensador → válvula
+      tubo(`M ${D4} 608 L ${D4} ${B4}`, 'baja');       // válvula → evaporador
+    const cuerpos =
+      `<circle class="svg2d__forma" data-que="compresor" cx="${I4}" cy="560" r="58"
+        fill="${col('compresor')}" stroke="${tema.metalOscuro}" stroke-width="5"/>
+       <path d="M ${I4 - 42} 594 L ${I4 + 42} 594 L ${I4 + 24} 526 L ${I4 - 24} 526 Z"
+        fill="${tema.metalOscuro}"/>
+       <rect class="svg2d__forma" data-que="condensador" x="${I4 - 14}" y="${A4 - 40}"
+        width="${D4 - I4 + 28}" height="80" rx="10"
+        fill="${col('condensador')}" stroke="${tema.metalOscuro}" stroke-width="4"/>
+       <rect class="svg2d__forma" data-que="evaporador" x="${I4 - 14}" y="${B4 - 42}"
+        width="${D4 - I4 + 28}" height="84" rx="42"
+        fill="${col('evaporador')}" stroke="${tema.metalOscuro}" stroke-width="4"/>
+       <path class="svg2d__forma" data-que="válvula"
+        d="M ${D4 - 36} 524 L ${D4 + 36} 596 L ${D4 + 36} 524 L ${D4 - 36} 596 Z"
+        fill="${col('valvula')}" stroke="${tema.metalOscuro}" stroke-width="5"/>`;
+    const nombres = Object.entries(NOMBRE4).map(([id, n]) =>
+      `<text class="svg2d__nombre" x="${n.x}" y="${n.y}" text-anchor="${n.anchor}"
+        fill="${tema.texto}">${esc(COMP4[id].nombre)}</text>`).join('');
+    const puntos = Object.entries(SENSOR4).map(([k, [x, y]]) => {
+      const on = encendidos.has(k);
+      return `<circle cx="${x}" cy="${y}" r="${on ? 14 : 9}"
+               fill="${on ? tema.alarma : tema.textoTenue}"
+               stroke="${tema.fondo3d}" stroke-width="3"><title>${esc(k)}</title></circle>`;
+    }).join('');
+    const fijo =
+      `<rect class="svg2d__bloque" data-que="rótulo fijo" x="${FIJO4.x}" y="${FIJO4.y}"
+        width="${FIJO4.w}" height="${FIJO4.h}" rx="12" fill="${tema.tarjeta}"/>
+       <text class="svg2d__fijo" x="${FIJO4.x + FIJO4.w / 2}" y="${FIJO4.y + 40}"
+        text-anchor="middle" fill="${tema.tarjetaTexto}">Enfriadora de 100 TR, R-134a</text>
+       <text class="svg2d__fijo-s" x="${FIJO4.x + FIJO4.w / 2}" y="${FIJO4.y + 76}"
+        text-anchor="middle" fill="${tema.tarjetaTenue}">simulada; no es el equipo del KFC</text>`;
+    svg.innerHTML = `<rect width="${W4}" height="${H4}" fill="${tema.fondo3d}"/>` +
+                    tubos + cuerpos + nombres + fijo + puntos;
   }
 
   return {
-    /** Dibuja el paso. `visible` decide si la vista 2D está en uso. */
-    pintar(entrada, tema) {
+    /** Dibuja el paso. `fdd` es el estado de la escena 4, si toca. */
+    pintar(entrada, tema, fdd) {
       const { paso, escena, pendiente } = entrada;
+      if (!pendiente && escena.n === 4) { pintar4(tema, fdd); return; }
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
       if (pendiente) {
         svg.innerHTML =
           `<rect width="${W}" height="${H}" fill="${tema.fondo3d}"/>
@@ -151,25 +257,31 @@ export function crear2D(contenedor) {
         return;
       }
       const tubos = TRAMOS.map(t =>
-        `<path d="${t.d}" fill="none" stroke="${t.lado === 'alta' ? tema.alta : tema.baja}"
+        `<path class="svg2d__tubo" d="${t.d}" fill="none"
+          stroke="${t.lado === 'alta' ? tema.alta : tema.baja}"
           stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>`).join('');
       const comps = Object.keys(CAJA).map(id => dibujarComponente(id, tema)).join('');
       const puntos = (paso.muestra?.puntos || [])
         .map(i => dibujarPunto('p' + (i + 1), tema)).join('');
-      svg.innerHTML =
-        `<rect width="${W}" height="${H}" fill="${tema.fondo3d}"/>` +
-        tubos + comps + puntos +
-        // El rótulo fijo va abajo y al centro, en la franja que las fichas de
-        // las esquinas dejan libre. Que la vista es de respaldo ya lo dice el
-        // distintivo de la esquina superior, así que aquí no se repite.
-        (escena.rotuloFijo
-          ? `<rect x="352" y="${H - 80}" width="476" height="74" rx="12"
-               fill="${tema.tarjeta}"/>
-             <text class="svg2d__fijo" x="590" y="${H - 48}" text-anchor="middle"
-               fill="${tema.tarjetaTexto}">${esc(CICLO_RF01.titulo)}</text>
-             <text class="svg2d__fijo-s" x="590" y="${H - 16}" text-anchor="middle"
-               fill="${tema.tarjetaTenue}">presiones absolutas · calculado, ${esc(CICLO_RF01.fuente)}</text>`
-          : '');
+      const cx = FIJO.x + FIJO.w / 2;
+      // El título entero mide 562 unidades y la banda da 492, así que se parte
+      // por la coma: «Congelador RF-01 + EV-02» y, debajo, el refrigerante.
+      const [equipo, refri] = CICLO_RF01.titulo.split(', ');
+      const lineas = [
+        [equipo, 'svg2d__fijo', 46, tema.tarjetaTexto],
+        [`${refri || CICLO_RF01.refrigerante} · presiones absolutas`,
+         'svg2d__fijo-s', 84, tema.tarjetaTenue],
+        [`calculado · ${CICLO_RF01.fuente}`, 'svg2d__fijo-s', 116, tema.tarjetaTenue],
+      ];
+      const fijo = escena.rotuloFijo
+        ? `<rect class="svg2d__bloque" data-que="rótulo fijo" x="${FIJO.x}" y="${FIJO.y}"
+             width="${FIJO.w}" height="${FIJO.h}" rx="12" fill="${tema.tarjeta}"/>` +
+          lineas.map(([t, c, dy, col]) =>
+            `<text class="${c}" x="${cx}" y="${FIJO.y + dy}" text-anchor="middle"
+              fill="${col}">${esc(t)}</text>`).join('')
+        : '';
+      svg.innerHTML = `<rect width="${W}" height="${H}" fill="${tema.fondo3d}"/>` +
+                      tubos + comps + fijo + puntos;
     },
     svg,
   };

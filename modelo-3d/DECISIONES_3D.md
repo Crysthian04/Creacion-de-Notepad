@@ -46,25 +46,28 @@ Guion de **10 minutos**.
 
 | | |
 |---|---|
-| Compuerta en curso | **ninguna**: C1 bloqueada, ver abajo |
-| Motor FDD | **1.0.1**, congelado. `proyecto-fdd/entrega_3d/` |
+| Compuertas entregadas | **C1** (23ab312, auditada: pasa con correcciones) y **C2** |
+| Motor FDD | **1.0.1**, congelado y **aprobado por la auditoría**. Incrustado en la escena 4 |
 | Carpeta de trabajo | `modelo-3d/` en la raíz del repositorio |
 | Rama | `claude/fdd-random-forest-audit-gjehhl` |
 
-### Bloqueos declarados al abrir la Parte 2
+### Lo que ya no está bloqueado
 
-1. **No llegó el Word** `Proyecto Final - Plan de Mantenimiento KFC San
-   Francisco.docx`. Es la fuente de **todos** los datos del KFC: tabla 5.2
-   (estados 1–4 del ciclo con P, T y h), COP 2,04, tabla 3.1 (equipos), anexo A,
-   tabla 7.3 (criticidad), tabla 8.5 (AMEF), tabla 12.5 (M16), tabla 12.6
-   (indicadores), tabla 12.7, sección 12.6, anexo C. **Sin él, la escena 1 no se
-   puede rotular**: sus números son de la tabla 5.2.
-2. **No llegó** `Recorrido_Integrado_-_Edificio_2_Postgrado.html`. De ahí sale
-   three.js r184 empaquetado en línea. Los CDN están cerrados por la política de
-   red de este contenedor (403 en el túnel CONNECT, probado con cdnjs y
-   jsdelivr), así que **no hay otra forma de conseguir three.js**.
+Los dos archivos que faltaban llegaron: el Word del informe y el proyecto de
+referencia. **three.js r184** sale de `recorrido-3d/vendor/` de la rama
+`mantenimiento-sistemas-refrigeracion-aire-acondicionado`; no se pidió a ningún
+CDN. Las fuentes **Source Serif 4** y **Manrope**, del registro de npm, solo el
+subconjunto `latin`.
 
-Hasta que lleguen los dos archivos no se puede entregar C1.
+El Word se lee **desde fuera del repositorio** y no se copia dentro.
+
+### Tema y rendimiento, fijados por la auditoría
+
+- **Tema claro por defecto.** K sigue alternando.
+- **60 fps en la escena 1**, medidos con Chrome en pantalla completa. Las
+  escenas 2, 3 y 4 **no deben bajar de 30 fps** en esa misma laptop. Cada
+  compuerta anota en `MEDICIONES.md` las **llamadas de dibujo y los triángulos**
+  de cada escena, para comparar con la 1 (96 llamadas, 18 536 triángulos).
 
 ---
 

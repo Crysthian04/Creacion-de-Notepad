@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { ESCENAS, pasosPlanos } from '../src/datos/guion.js';
 import { CICLO_RF01, BALANCE_RF01, COMPONENTES_RF01, SUPUESTOS_RF01, METODO_RF01,
-         num, numMil } from '../src/datos/cifras.js';
+         FDD_CIFRAS, AVISO_ENFRIADORA, num, numMil } from '../src/datos/cifras.js';
 import { ORIGENES } from '../src/datos/tema.js';
 import { PLANO, validarPlano } from '../src/datos/plano.js';
 
@@ -50,13 +50,27 @@ anota(num(B.COP_carnot.valor, 2), B.COP_carnot.unidad, B.COP_carnot.origen,
 anota(num(B.rel_presiones.valor, 2), B.rel_presiones.unidad, B.rel_presiones.origen,
       B.rel_presiones.fuente, 'escena 1 · paso 3', 'Relación de presiones');
 
+// --- escena 4: las cifras del FDD -----------------------------------------
+const DONDE_FDD = {
+  f1_balanceada: 'escena 4 · caso W, paso 4',
+  malla_con_ruido: 'escena 4 · caso E, paso 4',
+  malla_limpia: 'escena 4 · caso E, paso 4',
+  deteccion_incip: 'escena 4 · caso E, paso 4',
+  diagnostico_incip: 'escena 4 · caso E, paso 4',
+  falsa_alarma_1: 'escena 4 · caso Q, paso 3',
+  falsa_alarma_3: 'escena 4 · caso Q, paso 3',
+};
+for (const [k, v] of Object.entries(FDD_CIFRAS)) {
+  anota(num(v.valor, 4), v.unidad, v.origen, v.fuente, DONDE_FDD[k] || 'escena 4', v.que);
+}
+
 // --- lo que no es cifra pero lleva sello ----------------------------------
 for (const c of COMPONENTES_RF01) {
   anota('—', '—', c.origen, c.fuente, 'escena 1 · todos los pasos (vista 2D)',
         `${c.nombre}: ${c.detalle}`);
 }
 
-const md = `# Registro de cifras — compuerta C1
+const md = `# Registro de cifras — compuerta C2
 
 Cada número que aparece en pantalla, con su origen. Lo genera
 \`scripts/registro-cifras.mjs\` a partir de \`src/datos/\`; **no se escribe a
@@ -99,9 +113,30 @@ ${SUPUESTOS_RF01.map(s => `| ${s.que} | ${s.valor === null ? '**no disponible**'
 ${METODO_RF01.herramienta}. ${METODO_RF01.nota}
 Origen: ${sello(METODO_RF01.origen)} · ${METODO_RF01.fuente}.
 
-## Cifras que NO aparecen en C1
+## Las cifras que la escena 4 calcula EN VIVO
 
-- Todo lo de las escenas 2 a 5: llegan en C2, C3 y C4.
+Estas no están en ninguna tabla: las produce el motor FDD 1.0.1 en el navegador
+cada vez que se abre un paso, y por eso no se pueden listar con un valor fijo.
+
+| qué | de dónde sale |
+|---|---|
+| residuos con ruido fuera de su banda | \`FDD.simular(...).residuos[].con_ruido\` y \`fuera_de_banda\` |
+| banda p95 de cada residuo | \`FDD.banda()\`, medida en los nodos sanos de la malla |
+| votos de los 100 árboles | \`diagnosticar(...).diagnostico.votos\` (votos duros, suman 100) |
+| confianza | \`diagnostico.confianza\`: media de las distribuciones de los árboles, no una probabilidad de acierto |
+| decisión con N lecturas | \`FDD.diagnosticarN(sim, {}, N)\` |
+| tiempo de cálculo | medido con \`performance.now()\` alrededor de la llamada |
+
+La máquina de la escena 4 **no es la del local**: ${AVISO_ENFRIADORA} El rótulo
+fijo lo dice en todos los pasos de esa escena.
+
+**El F1 de 0,5835 en prevalencia realista no aparece en la escena 4**: es de la
+variante del bosque con pesos por clase, que no corre en el navegador. En esa
+escena solo se citan cifras del bosque que está votando en pantalla.
+
+## Cifras que NO aparecen en C2
+
+- Todo lo de las escenas 2, 3 y 5: llegan en C3 y C4.
 - El plano está en estado \`${PLANO.meta.estado}\`, así que **ninguna medida del
   local se muestra como dato**. La franja lo dice en cada pantalla.
 ${validarPlano().avisos.map(a => `- ${a}`).join('\n')}

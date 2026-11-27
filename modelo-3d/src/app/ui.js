@@ -14,11 +14,11 @@ const TECLAS_AYUDA = [
   ['V', 'vista 2D de respaldo'],
   ['K', 'cambiar el tema'],
   ['C', 'recentrar la cámara'],
+  ['D', 'contador de fotogramas'],
 ];
 
 export function crearUI(refs) {
-  const { titulo, frases, posicion, leyenda, notaPlano, ayuda, aviso, rotuloFijo,
-          panelSellos } = refs;
+  const { titulo, frases, franjaPartes, ayuda, aviso, rotuloFijo, panelSellos } = refs;
 
   // La leyenda muestra SOLO las categorías que aparecen en el paso actual.
   //
@@ -28,46 +28,62 @@ export function crearUI(refs) {
   // franja mide, y se encabalgaban con la posición y la nota del plano. La
   // leyenda completa está en la ayuda (H), que sí tiene sitio.
   const MAX_EN_FRANJA = 3;
-  function pintarLeyenda(usados) {
-    const orden = ['placa', 'catalogo', 'declarado', 'calculado', 'simulado',
-                   'estimado', 'propuesta', 'ilustrativo', 'nd'];
-    const lista = orden.filter(k => usados.has(k));
+  const ORDEN = ['placa', 'catalogo', 'declarado', 'calculado', 'simulado',
+                 'estimado', 'propuesta', 'ilustrativo', 'nd'];
+
+  /**
+   * Arma la franja con las partes que TIENEN contenido y pone un separador solo
+   * entre dos partes reales. Antes se escribían los separadores en el HTML y
+   * quedaba un «· ·» suelto cuando el paso no traía sellos.
+   */
+  function pintarFranja(partes) {
+    franjaPartes.innerHTML = partes
+      .filter(p => p && p.html)
+      .map(p => `<span class="${p.clase}">${p.html}</span>`)
+      .join('<span class="franja__sep">·</span>');
+  }
+
+  function sellosDe(usados) {
+    const lista = ORDEN.filter(k => usados.has(k));
     // A 36 px no caben más de tres sin empujar fuera la posición y la nota del
     // plano. Si hay más, se dice cuántos quedan en lugar de cortar una palabra
     // por la mitad; todos están en la ayuda (H).
     const visibles = lista.slice(0, MAX_EN_FRANJA);
     const resto = lista.length - visibles.length;
-    leyenda.innerHTML = visibles
+    return visibles
       .map(k => `<span class="sello sello--leyenda" title="${ORIGENES[k].ayuda}">${ORIGENES[k].etiqueta}</span>`)
       .join('') +
       (resto > 0 ? `<span class="sello sello--leyenda" title="${lista.slice(MAX_EN_FRANJA)
         .map(k => ORIGENES[k].etiqueta).join(', ')} · la lista completa está en la ayuda (H)">+${resto}</span>` : '');
   }
 
-  notaPlano.textContent = rotuloPlano();
-
-  ayuda.innerHTML = '<h2>Teclas</h2><dl>' +
-    TECLAS_AYUDA.map(([t, q]) => `<dt>${t}</dt><dd>${q}</dd>`).join('') +
-    '</dl><h2 class="ayuda__h2b">Sellos de origen</h2><dl>' +
-    ['placa', 'catalogo', 'declarado', 'calculado', 'simulado', 'estimado',
-     'propuesta', 'ilustrativo', 'nd']
-      .map(k => `<dt>${ORIGENES[k].etiqueta}</dt><dd>${ORIGENES[k].ayuda}</dd>`).join('') +
-    '</dl><p class="ayuda__pie">H cierra esta ayuda. Ningún paso necesita el ratón.</p>';
+  ayuda.innerHTML =
+    '<div class="ayuda__col"><h2>Teclas</h2><dl>' +
+      TECLAS_AYUDA.map(([t, q]) => `<dt>${t}</dt><dd>${q}</dd>`).join('') +
+    '</dl></div>' +
+    '<div class="ayuda__col"><h2>Sellos de origen</h2><dl>' +
+      ORDEN.map(k => `<dt>${ORIGENES[k].etiqueta}</dt><dd>${ORIGENES[k].ayuda}</dd>`).join('') +
+    '</dl></div>' +
+    '<p class="ayuda__pie">H cierra esta ayuda. Ningún paso necesita el ratón.</p>';
 
   return {
     /** Pinta el paso actual en el panel y la franja. */
+    /** Qué distintivos de modo se enseñan en la franja. */
+    modos: [],
+
     pintarPaso({ escena, paso, iPaso, pendiente }, nPasos, origenesUsados) {
-      pintarLeyenda(origenesUsados || new Set());
+      const modos = this.modos;
+      let posicionTexto = '';
       if (pendiente) {
         titulo.textContent = `Escena ${escena.n} · ${escena.titulo}`;
         titulo.classList.add('largo');
         frases.innerHTML = `<li class="frase frase--pendiente">${escena.pendiente}</li>`;
-        posicion.textContent = `Escena ${escena.n} · pendiente`;
+        posicionTexto = `Escena ${escena.n} · pendiente`;
       } else {
         titulo.textContent = paso.titulo;
         titulo.classList.toggle('largo', paso.titulo.length > 26);
         frases.innerHTML = paso.frases.map(f => `<li class="frase">${f}</li>`).join('');
-        posicion.textContent = `Escena ${escena.n} · paso ${iPaso + 1} de ${nPasos}`;
+        posicionTexto = `Escena ${escena.n} · paso ${iPaso + 1} de ${nPasos}`;
       }
       // Los sellos de las cifras que aparecen en las FRASES del panel van bajo
       // ellas: el número y su origen tienen que verse juntos.
@@ -79,9 +95,19 @@ export function crearUI(refs) {
             .join('') + '</span>'
         : '';
       panelSellos.style.display = sellos.length ? '' : 'none';
-      rotuloFijo.innerHTML = escena.rotuloFijo
-        ? `${escena.rotuloFijo.texto}` : '';
-      rotuloFijo.style.display = escena.rotuloFijo ? '' : 'none';
+      // La nota del plano solo en las escenas que DIBUJAN el local.
+      pintarFranja([
+        { clase: 'franja__pos', html: posicionTexto },
+        { clase: 'franja__sellos', html: sellosDe(origenesUsados || new Set()) },
+        { clase: 'franja__plano', html: escena.usaPlano ? rotuloPlano() : '' },
+        { clase: 'franja__modo', html: modos.join(' · ') },
+      ]);
+      // Se marca SI HAY rótulo fijo; quién lo enseña es `aplicarModo` en
+      // main.js, porque en vista 2D el rótulo se dibuja dentro del SVG y el de
+      // HTML sobra. Antes esta línea ponía `display` y deshacía lo que
+      // `aplicarModo` acababa de decidir: sin WebGL salían los dos encima.
+      rotuloFijo.innerHTML = escena.rotuloFijo ? `${escena.rotuloFijo.texto}` : '';
+      rotuloFijo.dataset.hay = escena.rotuloFijo ? '1' : '';
     },
 
     mostrarAyuda(si) { ayuda.classList.toggle('abierta', si); },

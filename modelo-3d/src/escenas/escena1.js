@@ -149,19 +149,10 @@ export function crearEscena1() {
   const vastago = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.3, 12), mats.metalOscuro);
   vastago.position.y = -0.3;
   valvula.add(vastago);
-  // capilar al bulbo, que va en la succión: así se ve que la válvula "mide" allí
-  const bulbo = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.18, 6, 12), mats.metalOscuro);
-  bulbo.position.set(-0.1, -1.42, 0.22);
-  bulbo.rotation.z = Math.PI / 2;
-  valvula.add(bulbo);
-  const capilar = new THREE.Mesh(
-    new THREE.TubeGeometry(curvaRedondeada([
-      new THREE.Vector3(0.1, 0.0, 0.12),
-      new THREE.Vector3(0.34, -0.5, 0.3),
-      new THREE.Vector3(0.1, -1.1, 0.3),
-      new THREE.Vector3(-0.08, -1.4, 0.22),
-    ], 0.5), 24, 0.022, 8, false), mats.metalOscuro);
-  valvula.add(capilar);
+  // Sin bulbo ni capilar: el informe no dice que la válvula sea termostática
+  // (la tabla 5.1 solo fija el sobrecalentamiento como supuesto), y dibujarlos
+  // afirmaba un tipo de válvula que no está en los datos. Además el bulbo
+  // quedaba en la ENTRADA del evaporador, cuando ese sensor va a la salida.
   raiz.add(valvula);
 
   // --- evaporador: serpentín con aletas y dos ventiladores ---------------
@@ -273,12 +264,40 @@ export function crearEscena1() {
     marcas[id] = m;
   }
 
+  // Esferas que envuelven cada componente, para poder pedir «no tapes esto».
+  const BULTO = {
+    compresor:   { c: SITIO.compresor,   r: 0.95 },
+    condensador: { c: SITIO.condensador, r: 1.65 },
+    valvula:     { c: SITIO.valvula,     r: 0.50 },
+    evaporador:  { c: SITIO.evaporador,  r: 1.35 },
+  };
+  const _v = new THREE.Vector3(), _d = new THREE.Vector3();
+
   let visibles = new Set();
 
   return {
     raiz,
     anclas,
     ventiladores,
+
+    /**
+     * Rectángulo en pantalla que ocupa un componente, para que los rótulos no
+     * se le echen encima. Se proyecta el centro y un punto a una distancia de
+     * un radio hacia la derecha de la cámara: la diferencia da el radio en
+     * píxeles, que es lo que hace falta.
+     */
+    zona(id, camara, ancho, alto) {
+      const b = BULTO[id];
+      if (!b) return null;
+      _v.copy(b.c).project(camara);
+      const cx = (_v.x * 0.5 + 0.5) * ancho;
+      const cy = (-_v.y * 0.5 + 0.5) * alto;
+      camara.getWorldDirection(_d);
+      _d.cross(camara.up).normalize().multiplyScalar(b.r);
+      _v.copy(b.c).add(_d).project(camara);
+      const rx = Math.abs((_v.x * 0.5 + 0.5) * ancho - cx);
+      return { x: cx - rx, y: cy - rx, w: rx * 2, h: rx * 2, id };
+    },
 
     /** Pinta todo con el tema activo. */
     aplicarTema(tema) {

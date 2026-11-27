@@ -8,6 +8,7 @@
 // Uso:  node scripts/build-offline.mjs
 
 import * as esbuild from 'esbuild';
+import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -16,6 +17,13 @@ const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 const r = p => join(raiz, p);
 
 const SALIDA = 'Modelo3D_KFC_GrupoA.html';
+
+// El motor FDD 1.0.1 se pega EN LÍNEA y SIN MODIFICAR. No se copia dentro de
+// modelo-3d/ para no duplicar 9 MB en el repositorio: se lee de su sitio y se
+// anota el SHA-256 de cada archivo, que es lo que permite comprobar que es el
+// mismo que aprobó la auditoría.
+const MOTOR = ['fdd-modelo.js', 'fdd-motor.js', 'fdd-escenarios.js'];
+const DIR_MOTOR = join(raiz, '..', 'proyecto-fdd', 'entrega_3d');
 
 const alias = {
   'three': r('vendor/three.module.js'),
@@ -38,6 +46,19 @@ const paquete = (await esbuild.build({
 })).outputFiles[0].text;
 
 let html = await readFile(r('index.html'), 'utf8');
+
+// --- el motor FDD, en línea y sin tocar ------------------------------------
+const motor = [];
+for (const f of MOTOR) {
+  const txt = await readFile(join(DIR_MOTOR, f), 'utf8');
+  if (txt.includes('</script')) throw new Error(`${f} contiene \`</script\``);
+  motor.push({ f, txt, sha: createHash('sha256').update(txt, 'utf8').digest('hex') });
+}
+const marcaMotor = '<!-- MOTOR-FDD -->';
+if (!html.includes(marcaMotor)) throw new Error('falta la marca MOTOR-FDD en index.html');
+html = html.replace(marcaMotor, motor
+  .map(m => `<script>\n// ===== ${m.f} · sha256 ${m.sha} =====\n${m.txt}\n</script>`)
+  .join('\n'));
 
 // --- las fuentes, a data URI -----------------------------------------------
 const fuentes = [...html.matchAll(/url\("(assets\/fonts\/[^"]+\.woff2)"\)/g)];
@@ -86,8 +107,20 @@ const nuestro = await Promise.all(
    'src/app/respaldo2d.js', 'src/app/ui.js', 'src/escenas/escena1.js',
    'src/datos/tema.js', 'src/datos/plano.js', 'src/datos/cifras.js', 'src/datos/guion.js']
     .map(async f => [f, await readFile(r(f), 'utf8')]));
+// Se busca la LLAMADA, `Math.random(`, no la mención: tanto nuestro código como
+// el motor llevan comentarios que dicen «sin Math.random», y buscar el nombre a
+// secas los daba por culpables.
+const LLAMA_RANDOM = /Math\.random\s*\(/;
 for (const [f, txt] of nuestro) {
-  if (/Math\.random/.test(txt)) fallos.push(`${f} usa Math.random`);
+  if (LLAMA_RANDOM.test(txt)) fallos.push(`${f} llama a Math.random()`);
+}
+// El motor FDD tiene que ser determinista: se comprueba aparte, porque va
+// pegado tal cual y no pasa por esbuild.
+for (const m of motor) {
+  if (LLAMA_RANDOM.test(m.txt)) fallos.push(`${m.f} llama a Math.random()`);
+  if (/\bfetch\s*\(|new\s+XMLHttpRequest|new\s+Worker\s*\(/.test(m.txt)) {
+    fallos.push(`${m.f} hace peticiones o abre un worker`);
+  }
 }
 const redes = [...html.matchAll(/(?:src|href)\s*=\s*["']\s*(https?:)?\/\//gi),
                ...html.matchAll(/url\(\s*["']?\s*(?:https?:)?\/\//gi)];
@@ -98,6 +131,9 @@ await writeFile(r(SALIDA), html, 'utf8');
 const mb = (Buffer.byteLength(html, 'utf8') / 1048576).toFixed(2);
 console.log(`${SALIDA}  ${mb} MB  (paquete ${(paquete.length / 1048576).toFixed(2)} MB, ` +
             `${fuentes.length} fuentes incrustadas)`);
+for (const m of motor) {
+  console.log(`  motor ${m.f.padEnd(20)} ${(m.txt.length / 1048576).toFixed(2)} MB  sha256 ${m.sha}`);
+}
 if (fallos.length) {
   console.error('COMPROBACIONES FALLIDAS:');
   for (const f of fallos) console.error('  - ' + f);

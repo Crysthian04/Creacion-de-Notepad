@@ -24,7 +24,9 @@ export function crearVisor(lienzo, { alPerderContexto } = {}) {
   });
   renderizador.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderizador.shadowMap.enabled = true;
-  renderizador.shadowMap.type = THREE.PCFSoftShadowMap;
+  // PCF a secas: PCFSoftShadowMap deja avisos en la consola con esta versión
+  // de three.js, y a este tamaño de sombra la diferencia no se ve.
+  renderizador.shadowMap.type = THREE.PCFShadowMap;
 
   const escena = new THREE.Scene();
   const camara = new THREE.PerspectiveCamera(42, 1, 0.1, 400);

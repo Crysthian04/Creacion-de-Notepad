@@ -37,11 +37,43 @@ W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 EXTENSIONES = {".js", ".mjs", ".html", ".md", ".txt", ".json", ".py", ".css", ".svg"}
 EXCLUIR = {"node_modules", "vendor", ".git", "dist", "assets"}
 
+# Formatos reales de Panamá. El patrón anterior aceptaba ocho dígitos que
+# empezaran por 2 y marcaba como teléfonos las semillas del motor FDD
+# (20263902…), que no son un formato telefónico de ningún sitio.
+#   móvil    ocho dígitos que empiezan por 6
+#   fijo     siete dígitos que empiezan por 2, 3, 4, 5, 7, 8 o 9
 PATRONES = {
     "cédula panameña": re.compile(r"\b(?:PE|E|N|\d{1,2})-\d{3,4}-\d{3,5}\b"),
-    "teléfono": re.compile(r"\b(?:\+?507[\s.-]?)?[62]\d{3}[\s.-]?\d{4}\b"),
+    # El `(?<![\d.,\-])` evita que la parte decimal de un número del three.js
+    # minificado (`.4175940`) pase por un teléfono fijo. El `(?!\.\d)` evita lo
+    # mismo por el otro lado. Un teléfono al final de una frase sigue saltando,
+    # porque un punto seguido de espacio no está excluido.
+    "móvil": re.compile(r"(?<![\d.,\-])(?:\+?507[\s.-]?)?6\d{3}[\s.-]?\d{4}(?![\d-])(?!\.\d)"),
+    "fijo": re.compile(r"(?<![\d.,\-])(?:\+?507[\s.-]?)?[2-57-9]\d{2}[\s.-]?\d{4}(?![\d-])(?!\.\d)"),
     "correo": re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"),
 }
+
+# Trozos del HTML construido que NO son texto nuestro: las fuentes en base64 y
+# los tres scripts del motor FDD, que se generan desde el `pipeline` de Python y
+# ya pasaron su propia auditoría. Se excluyen SOLO de la búsqueda de dígitos
+# (cédulas y teléfonos); los nombres y los correos se buscan en todo el archivo,
+# porque ahí un acierto sí significaría algo.
+GENERADO = [
+    re.compile(r"data:font/woff2;base64,[A-Za-z0-9+/=]+"),
+    # Todo el contenido de los <script> del archivo construido: el motor FDD,
+    # three.js y nuestro propio paquete. Un entero de siete cifras dentro de
+    # three.js minificado es indistinguible de un fijo panameño, y marcarlo
+    # haría que el escáner gritara siempre y dejara de servir. No se pierde
+    # nada: ese contenido SALE de archivos que sí se revisan enteros
+    # (src/**, y el motor, que tiene su propia auditoría y su sha256).
+    re.compile(r"<script[^>]*>.*?</script>", re.S),
+]
+
+
+def sin_generado(texto: str) -> str:
+    for pat in GENERADO:
+        texto = pat.sub(" ", texto)
+    return texto
 
 
 def sin_tildes(s: str) -> str:
@@ -126,9 +158,12 @@ def main(argv: list[str]) -> int:
     for f in revisados:
         texto = f.read_text(encoding="utf-8", errors="replace")
         plano = sin_tildes(texto).lower()
+        sin_blobs = sin_generado(texto)
         for etiqueta, pat in PATRONES.items():
-            for m in pat.finditer(texto):
-                hallazgos.append((f, etiqueta, m.group(0)))
+            # los correos sí se buscan en todo; los dígitos, fuera de los blobs
+            donde = texto if etiqueta == "correo" else sin_blobs
+            for m in pat.finditer(donde):
+                hallazgos.append((f, etiqueta, m.group(0).strip()))
         for n in nombres:
             # Palabra completa, no subcadena: sin esto, 'León' saltaba dentro de
             # `getMaxScaleOnAxis` de three.js y dentro de una fuente en base64.
@@ -144,6 +179,10 @@ def main(argv: list[str]) -> int:
             if re.search(rf"(?<![\w]){re.escape(sin_tildes(n).lower())}(?![\w])", nom):
                 hallazgos.append((p, "nombre en el nombre del archivo", n))
 
+    print("  (para cédulas y teléfonos se excluye el contenido de los <script> y "
+          "las fuentes\n   en base64 del archivo construido: su origen son los "
+          "archivos de src/, que sí\n   se revisan enteros. Nombres y correos se "
+          "buscan en todo, sin excepción)")
     print(f"Archivos revisados: {len(revisados)} "
           f"(más los nombres de todos los archivos de modelo-3d/)")
     if not hallazgos:

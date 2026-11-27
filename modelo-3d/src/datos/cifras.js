@@ -16,13 +16,18 @@ export function num(v, dec = 2) {
 
 /**
  * Como `num`, pero con espacio fino entre los millares: 1 965,8 en lugar de
- * 1965,8. Es lo que usa el informe y evita que el rótulo parta la cifra en dos
- * líneas. El espacio es U+202F, que no se rompe.
+ * 1965,8.
+ *
+ * Se usa U+2009 (espacio fino) y no U+202F (fino sin ruptura): medido en el
+ * navegador, Manrope dibuja el U+202F con 4 px a cuerpo 40, que no se lee como
+ * separador —el auditor leyó «1965,8»—, mientras que el U+2009 mide 8 px. Que
+ * la cifra no se parta en dos líneas lo garantiza el `white-space: nowrap` de
+ * la caja del rótulo, y el texto SVG no se parte nunca.
  */
 export function numMil(v, dec = 2) {
   if (v === null || v === undefined || Number.isNaN(v)) return 'no disponible';
   const [ent, frac] = v.toFixed(dec).split('.');
-  const conMiles = ent.replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f').replace('-', '\u2212');
+  const conMiles = ent.replace(/\B(?=(\d{3})+(?!\d))/g, '\u2009').replace('-', '\u2212');
   return frac ? `${conMiles},${frac}` : conMiles;
 }
 
@@ -54,16 +59,16 @@ export const BALANCE_RF01 = {
 
 /** Los cuatro componentes del ciclo, con lo que de ellos dice el informe. */
 export const COMPONENTES_RF01 = [
-  { id: 'compresor',   nombre: 'Compresor',
+  { id: 'compresor',   nombre: 'Compresor', corto: 'Compresor',
     detalle: 'Dentro de la condensadora RF-01, Heatcraft MOH019L63CF',
     origen: 'placa', fuente: 'tabla 3.1', deP: 1, aP: 2 },
-  { id: 'condensador', nombre: 'Condensador',
+  { id: 'condensador', nombre: 'Condensador', corto: 'Condensador',
     detalle: 'Enfriado por aire, en la azotea',
     origen: 'placa', fuente: 'tabla 3.1', deP: 2, aP: 3 },
-  { id: 'valvula',     nombre: 'Válvula de expansión',
+  { id: 'valvula',     nombre: 'Válvula de expansión', corto: 'Válvula',
     detalle: 'Elemento de expansión del evaporador EV-02',
     origen: 'estimado', fuente: 'sección 5, supuestos del ciclo', deP: 3, aP: 4 },
-  { id: 'evaporador',  nombre: 'Evaporador EV-02',
+  { id: 'evaporador',  nombre: 'Evaporador EV-02', corto: 'Evaporador EV-02',
     detalle: 'En la cámara de congelados; placa cubierta de escarcha, no legible',
     origen: 'declarado', fuente: 'tabla 3.1', deP: 4, aP: 1 },
 ];
@@ -92,3 +97,34 @@ export const METODO_RF01 = {
   nota: 'Cada presión se fija con la temperatura de rocío. El subenfriamiento se ' +
         'resta de la temperatura de burbuja a la presión alta.',
 };
+
+// ---------------------------------------------------------------------------
+// Escena 4: las cifras del informe que se citan sobre el FDD.
+//
+// REGLA: solo se citan las del bosque que corre en el navegador (el que va sin
+// pesos por clase). El F1 de 0,5835 en prevalencia realista es de la variante
+// con `class_weight="balanced"`, que NO corre aquí, así que no aparece en esta
+// escena. La tabla I.4 sí se cita en el caso sano, diciendo de qué variante es.
+// ---------------------------------------------------------------------------
+
+export const FDD_CIFRAS = {
+  f1_balanceada:   { valor: 0.7543, unidad: '—', origen: 'simulado', fuente: 'tabla 12.7',
+                     que: 'F1 macro en la prueba balanceada' },
+  malla_con_ruido: { valor: 0.7156, unidad: '—', origen: 'simulado', fuente: 'sección 12.6',
+                     que: 'exactitud en la malla, con ruido' },
+  malla_limpia:    { valor: 0.7920, unidad: '—', origen: 'simulado', fuente: 'sección 12.6',
+                     que: 'exactitud en la malla, sin ruido' },
+  deteccion_incip: { valor: 0.695,  unidad: '—', origen: 'simulado', fuente: 'tabla 12.7',
+                     que: 'detección de defecto incipiente' },
+  diagnostico_incip:{ valor: 0.477, unidad: '—', origen: 'simulado', fuente: 'tabla 12.7',
+                     que: 'diagnóstico de defecto incipiente' },
+  // De la variante CON pesos por clase: se dice siempre al citarla.
+  falsa_alarma_1:  { valor: 0.36, unidad: '—', origen: 'simulado', fuente: 'tabla I.4',
+                     que: 'tasa de falsa alarma con una lectura (variante con pesos por clase)' },
+  falsa_alarma_3:  { valor: 0.08, unidad: '—', origen: 'simulado', fuente: 'tabla I.4',
+                     que: 'tasa de falsa alarma con tres lecturas (variante con pesos por clase)' },
+};
+
+/** La frase fija que acompaña a la escena 4, palabra por palabra. */
+export const AVISO_ENFRIADORA =
+  'Enfriadora de 100 TR con R-134a, simulada; no es el equipo del KFC.';

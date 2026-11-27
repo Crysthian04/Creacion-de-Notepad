@@ -1,107 +1,184 @@
-# CHANGELOG — compuerta C1
+# CHANGELOG — compuerta C2
 
-Esqueleto del modelo 3D y escena 1. Un solo commit, como se pidió.
+Escena 4 (FDD en vivo) con el motor 1.0.1, más las seis correcciones que pidió
+la auditoría de C1. Un solo commit.
 
-## Qué entra
+## Las correcciones de C1
+
+| # | qué pedía | qué se hizo |
+|---|---|---|
+| 1 | Vista 2D: sellos sobre «Punto N», rótulo inferior encima de las fichas, tuberías cruzando los nombres, «1965,8» sin separador, compresor con cara de botón de reproducir, rótulo fijo duplicado sin WebGL, y una comprobación de choques | **Reparto nuevo entero.** Ver abajo |
+| 2 | «Disposición provisional» solo donde se dibuja PLANO; sin separador vacío | Cada escena declara `usaPlano`. La franja se arma en JS con las partes que tienen contenido, así que no quedan separadores sueltos |
+| 3 | Quitar el bulbo y el capilar de la válvula | Quitados. El Word no dice que la válvula sea termostática, y el bulbo estaba en la entrada del evaporador en vez de en la salida |
+| 4 | fps solo con la tecla D | Oculto por defecto; **D** lo enciende y está en la ayuda |
+| 5 | La ayuda se cortaba a 1280 × 720 | A **dos columnas**: caben las 12 teclas y los 9 sellos enteros |
+| 6 | Paso 6 cita la tabla 5.4; los rótulos del paso 3 no tapan el compresor; `PCFShadowMap` | Hechos los tres. Los rótulos ahora respetan una **zona protegida** por paso: el componente del que se habla no se tapa |
+
+### Detalle de la vista 2D
+
+- **Reparto nuevo**: las cuatro fichas en las esquinas y el circuito **entero**
+  en la columna central (x 348…832), así que ninguna ficha puede taparlo. Los
+  cuatro tramos de tubería son verticales; los horizontales son los propios
+  serpentines.
+- Los **sellos pasan debajo** de los tres valores, no encima del título.
+- El **rótulo fijo** sube a la banda superior. Dentro del lazo no cabía: su
+  primera línea mide 420 unidades y el hueco entre montantes da 400. Se parte
+  por la coma en dos líneas.
+- Los nombres del compresor y la válvula van **dentro del lazo**, donde no pasa
+  ninguna tubería.
+- **Separador de millares**: el problema no era que faltara, sino que U+202F
+  mide **4 px** en Manrope a cuerpo 40 y no se lee. Medido en el navegador. Se
+  cambió por U+2009, que mide 8 px. Afecta también a los rótulos del 3D.
+- El **compresor** es ahora un círculo con un trapecio que se estrecha hacia la
+  descarga, que es el símbolo del compresor, y no un triángulo.
+- **Sin WebGL ya no se duplica el rótulo**: `ui.pintarPaso` ponía `display` y
+  deshacía lo que `aplicarModo` acababa de decidir. Ahora solo marca si hay
+  rótulo y quien decide es `aplicarModo`. Probado bloqueando WebGL.
+
+### La comprobación de choques
+
+`scripts/capturas.mjs` compara ahora, en cada pantalla:
+
+- todas las cajas de texto visibles **entre sí**;
+- las del SVG **contra el trazo de las tuberías**, muestreado cada 6 unidades;
+- las **fichas y los rótulos contra las formas** de los componentes;
+- el **texto que se sale de su bloque** (contención, no solape).
+
+Dos decisiones de medida que importan, las dos comprobadas contra el navegador:
+
+1. En el SVG se mide la **tinta** (`measureText`), no la caja em de `getBBox()`:
+   con la caja em, dos líneas seguidas de una ficha «chocaban» siempre.
+2. Los elementos **en línea** se saltan: su rectángulo es la caja de línea, más
+   alta que la tinta, y no pintan fondo.
+
+La comprobación se probó rompiendo el archivo a propósito: con el sello largo
+restaurado salta con «texto que se sale de su bloque», y con el arreglo pasa.
+
+## La escena 4
 
 | | |
 |---|---|
-| `Modelo3D_KFC_GrupoA.html` | un solo archivo, sin internet, abre con doble clic |
-| three.js | **r184**, del proyecto `recorrido-3d/vendor/` de la rama `mantenimiento-sistemas-refrigeracion-aire-acondicionado` |
-| Fuentes | Source Serif 4 (400, 600) y Manrope (400, 600, 700), subconjunto **latin**, del registro de npm (`@fontsource/*`), incrustadas en base64 |
-| Escenas | 1 completa (6 pasos). Las 2 a 5 responden a su tecla y dicen en qué compuerta llegan |
+| Motor | **1.0.1**, pegado en línea y **sin modificar**, desde `proyecto-fdd/entrega_3d/` |
+| `fdd-modelo.js` | sha256 `4b8acc05394f402eb0cae1c96b01f71ad5798d1f6140b459860290fd223c6254` |
+| `fdd-motor.js` | sha256 `9ca358b3595d2f8033f43a522ca6b49673672c2c4def3412c3383ad731eaa163` |
+| `fdd-escenarios.js` | sha256 `4fcfa33c868e09b8887f4d8a599a54e1a9b31713bca9e2977ed40242dfcc1c68` |
+| Archivo final | 9,31 MB (0,58 del paquete, 8,58 del modelo FDD) |
 
-## Lo que pedía C1, punto por punto
+No se copió el motor dentro de `modelo-3d/`: se lee de su sitio al construir y
+se anota el SHA-256 de cada archivo, que es lo que permite comprobar que es el
+mismo que aprobó la auditoría. Así no se duplican 9 MB en el repositorio.
 
-- **Escalado**: diseño de 1920 × 1080 escalado uniforme a la ventana, como una
-  diapositiva. El 3D se dibuja a la resolución real con densidad limitada a 2.
-- **Teclas**: → · Espacio · AvPág · ← · RePág · 1–5 · H · A · F · V · K · C.
-  Todas probadas en Chromium. Ningún paso necesita el ratón.
-- **Temas**: objeto `TEMA` en `src/datos/tema.js`; **ningún otro archivo define
-  un color**. K alterna. Claro por defecto (fondo `#F6F5F0`, texto `#192E3C`,
-  tarjeta `#142B3A`) y oscuro. En los dos: alta `#C8102E`, baja `#1D9AB8`,
-  alarma ámbar con ▲ y texto, cerrado verde con ✓. El rojo **no** se usa como
-  alarma.
-- **Respaldo 2D**: se comprueba WebGL al abrir y se escucha `webglcontextlost`.
-  Si falla cualquiera de los dos, se pasa solo a una vista 2D en SVG con los
-  mismos datos y las mismas teclas. **V** la fuerza.
-- **Validador de `PLANO`**: comprueba zonas solapadas o fuera del local, cámaras
-  fuera del local o más altas que el muro, puertas que no caben, equipos de
-  azotea fuera de la azotea o solapados, y equipos que apuntan a una cámara
-  inexistente. Si algo falla, **aviso visible en pantalla**. Probado contra un
-  plano roto a propósito: detecta los cinco fallos que se le introdujeron.
-- **Escena 1**: compresor → condensador → válvula → evaporador en 3D, con flujo
-  animado, tubería roja en alta y azul en baja, y los estados 1 a 4 apareciendo
-  paso a paso con P, T y h de la tabla 5.2. Rótulo fijo
-  «Congelador RF-01 + EV-02, R-404A · presiones absolutas (calculado, tabla
-  5.2)» y COP 2,04 (calculado, sección 5).
+### Lo que la escena cumple, punto por punto
 
-## Decisiones que conviene revisar en la auditoría
+- **Otra máquina**, con la franja fija «Enfriadora de 100 TR con R-134a,
+  simulada; no es el equipo del KFC» en **todos** sus pasos: compresor de
+  tornillo, condensador de aire con ventiladores, evaporador de carcasa y tubos
+  con su circuito de agua y válvula de expansión. Sin marca.
+- **Los 13 sensores** van montados en su sitio. Su posición sale de
+  `FDD.sensores()[k].ubicacion`: ese texto es el contrato y no se copia al
+  código del dibujo.
+- Se **encienden en ámbar** los sensores que forman un residuo con
+  `fuera_de_banda = true`, leídos de `residuos[].sensores`.
+- El panel muestra **solo los residuos fuera de banda**, con su nombre, unidad,
+  valor `con_ruido`, ▲/▼ y **✓** cuando el signo coincide con el que predice la
+  física de la clase verdadera.
+- **No se presenta `sensores[].medido`** en ningún sitio.
+- **100 casillas** con `diagnostico.votos` (votos duros, suman 100), rotuladas
+  «100 votos». La confianza se rotula «confianza (media de los árboles)» y
+  nunca como probabilidad. El **tiempo de cálculo se mide en vivo**.
+- **Nunca una clase como diagnóstico con una sola lectura**: el paso de lectura
+  la rotula «una sola lectura: todavía no es un diagnóstico», y la orden solo
+  sale del paso de persistencia cuando las N coinciden.
+- **El 0,5835 no aparece** en esta escena. Solo se citan cifras del bosque que
+  está votando en pantalla, y la tabla I.4 se cita diciendo que es de la
+  variante con pesos por clase.
+- **Funciona sin WebGL**, comprobado bloqueando WebGL antes de cargar: las dos
+  tarjetas son HTML y salen completas (100 casillas, la clase, los residuos), y
+  la vista 2D dibuja la enfriadora con su propio lienzo **vertical**, con el
+  componente señalado en ámbar y los sensores encendidos.
 
-1. **La leyenda de sellos de la franja muestra como máximo tres**, los que
-   aparecen en el paso, y un `+N` con el resto en el título emergente. A 36 px
-   del diseño (24 px en el proyector) las nueve categorías no caben sin empujar
-   fuera la posición y la nota del plano. **La lista completa está en la ayuda
-   (H)**. Es la regla «lo que no quepa con ese tamaño no va en pantalla»
-   aplicada a la propia leyenda.
-2. **Las cifras del balance van en el panel, no sobre el 3D.** Tres cajas de
-   rótulo a ese tamaño tapaban el circuito y repetían números que el panel ya
-   decía. Sobre el 3D solo se rotula lo que señala un sitio: los puntos 1 a 4.
-   El panel lleva su propia fila de sellos, «Origen de las cifras».
-3. **El rótulo de los puntos no dice «abs.»**; lo dice el rótulo fijo de la
-   escena. Con «abs.» la cifra se partía en dos líneas.
-4. **`A` (animaciones) apaga también el dibujado**: sin animación y sin cámara
-   en movimiento no se redibuja nada. Es una salida real si la laptop va justa
-   el día de la sustentación. Comprobado: 0 llamadas de dibujo en 1,2 s.
+### Teclas nuevas
+
+**Q** sano · **W** condensador sucio · **E** incipiente · **R** ruido sí/no (en
+el incipiente) · **T** carga 0,30 · **Y** reserva · **N** alterna N = 3 / N = 5.
+El avance con → **salta los pasos de reserva**: a ellos se llega con su tecla.
+
+## Decisiones que conviene mirar en la auditoría
+
+1. **Las tarjetas del FDD no van encima del 3D**, sino a su lado: en la escena 4
+   la zona se parte en 714 px de 3D y 560 px de tarjetas. La regla del prompt es
+   que sobre el 3D no va nada salvo rótulos.
+2. **Los 13 sensores no llevan etiqueta de texto.** El prompt pedía «etiquetas
+   pequeñas en gris», pero trece textos a 36 px (24 px en el proyector) no caben
+   sobre una máquina de 714 px de ancho, y la regla del tamaño es absoluta. Se
+   resolvió así: punto gris para los trece, **ámbar y más grande** para los
+   encendidos, y el nombre de los sensores de cada residuo en su título
+   emergente. Si se prefiere, se pueden rotular los encendidos (máximo 4) en C4.
+3. **La tarjeta de residuos muestra tres**, los que más se salen de su banda; el
+   encabezado dice cuántos hay en total («4 de 11»). A 36 px no caben más.
+4. **La confianza se rotula solo en el paso de una lectura.** En los de
+   persistencia lo que decide es si las lecturas coinciden, y repetir la
+   confianza de la primera despistaba y desbordaba la tarjeta.
+5. Los **distintivos de modo** («Vista 2D de respaldo», «Animaciones en pausa»)
+   se movieron del 3D a la franja: encima del 3D chocaban con las fichas de la
+   vista 2D.
 
 ## Comprobaciones
-
-Todo lo de abajo lo produce `node scripts/capturas.mjs`, que falla con código
-distinto de cero si algo no cumple. Los números están en `MEDICIONES.md`.
 
 | | |
 |---|---|
 | Texto por debajo de 24 px en la captura a 1280 × 720 | **0** (el más pequeño mide 24,0 px) |
 | Contenido que se sale de su caja | **0** |
+| Choques entre textos, tuberías y formas | **0** |
 | Errores de consola | **0** |
 | Validador del plano | consistente |
-| Carga | **793 ms** (presupuesto: menos de 3 000 ms). El valor de cada corrida está en `MEDICIONES.md` |
-| Teclas | las 12, probadas |
+| Carga | **1 216 ms** (presupuesto: menos de 3 000 ms) |
+| Pasos capturados | 24, los de escena 1 y 4 también en tema oscuro |
 
-El empaquetador comprueba además, antes de escribir el archivo: que no quede
-ningún `</script` sin escapar, que no haya `fetch`, `XMLHttpRequest`, workers ni
-`importScripts`, que **nuestro** código no use `Math.random`, que no quede
-ninguna referencia de red en `src`, `href` o `url()`, y que las cinco fuentes
-estén incrustadas.
+Durante esta compuerta las comprobaciones encontraron, y se corrigieron:
 
-Sobre `Math.random`: three.js lo usa para generar identificadores internos de
-objetos, y eso no afecta a ninguna cifra en pantalla. Lo que tiene que ser
-determinista es el motor FDD, que no lo usa y que se incrusta en C2.
+- unidades (`<small>`) a 30 px del diseño, por debajo del mínimo legible;
+- el distintivo de la vista 2D encima de una ficha de la vista 2D;
+- un `width: auto` que no funcionaba sobre el `<canvas>` porque es un elemento
+  reemplazado y usa su ancho intrínseco, así que las tarjetas quedaban ENCIMA
+  del 3D en vez de a su lado;
+- y el más grave, que no encontró ningún script sino la prueba sin WebGL:
+  **`pintarFDD` salía antes si no había 3D**, así que sin WebGL las dos
+  tarjetas quedaban en blanco. Justo en el caso para el que se hicieron en
+  HTML. Ahora las tarjetas se pintan siempre y solo el resaltado 3D va
+  protegido.
+
+La comprobación de choques creció en esta compuerta con dos reglas más: **texto
+fuera del lienzo** del SVG y **texto fuera de su bloque**. Las dos saltaron con
+defectos reales antes de corregirlos.
+
+## Rendimiento
+
+| escena | llamadas de dibujo | triángulos |
+|---|---|---|
+| 1 (referencia de la auditoría) | 96 | 18 536 |
+| **4** | **90** | **14 500** |
+
+La escena 4 cuesta **menos** que la 1, que en la laptop de la sustentación dio
+60 fps. Los fps de este contenedor no sirven de referencia: rasteriza por CPU.
+
+La escena 1 bajó de 98/19 186 a 96/18 536 al quitar el bulbo y el capilar de la
+válvula (corrección 3).
 
 ## Datos personales
 
-Comprobado antes de este commit con
-`python3 -I scripts/buscar_datos_personales.py <ruta al .docx fuera del repo>`:
+Comprobado antes del commit con `scripts/buscar_datos_personales.py`:
 
 | | |
 |---|---|
-| Nombres de persona del Word encontrados | **0** |
+| Nombres de persona del Word | **0** |
 | Cédulas | **0** |
 | Teléfonos | **0** |
 | Correos | **0** |
-| Archivos revisados | 19, más el nombre de todos los archivos de `modelo-3d/` |
 
-Durante la preparación de esta compuerta el escáner **sí** encontró tres
-nombres, en `DECISIONES_3D.md` y `PENDIENTES.md`, escritos por mí al transcribir
-el encargo. Están sustituidos por el rol correspondiente. El rótulo del plano
-real es ahora «Plano del supervisor de mantenimiento (declarado), medidas
-aprox.».
+El Word se leyó desde fuera del repositorio y no se ha copiado dentro.
 
-El Word se leyó desde una carpeta fuera del repositorio y **no** se ha copiado
-dentro. El escáner se niega a seguir si detecta el .docx dentro del repositorio.
+## Fuera de alcance en C2
 
-## Fuera de alcance en C1
-
-- Escenas 2, 3, 4 y 5.
+- Escenas 2, 3 y 5.
 - El plano real: `PLANO.meta.estado` sigue en `'provisional'`.
-- Los fps reales: en este contenedor no hay GPU. Ver `MEDICIONES.md`.

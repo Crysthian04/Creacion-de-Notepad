@@ -1,4 +1,4 @@
-# Registro de cifras — compuerta C1
+# Registro de cifras — compuerta C2
 
 Cada número que aparece en pantalla, con su origen. Lo genera
 `scripts/registro-cifras.mjs` a partir de `src/datos/`; **no se escribe a
@@ -16,10 +16,10 @@ debe subirse.
 | Punto 1 · presión (Succión, entrada al compresor) | 211,7 | kPa abs. | Calculado | tabla 5.2 | escena 1 · pasos 2 a 6 |
 | Punto 1 · temperatura | −24,44 | °C | Calculado | tabla 5.2 | escena 1 · pasos 2 a 6 |
 | Punto 1 · entalpía | 353,825 | kJ/kg | Calculado | tabla 5.2 | escena 1 · pasos 2 a 6 |
-| Punto 2 · presión (Descarga, salida del compresor) | 1 965,8 | kPa abs. | Calculado | tabla 5.2 | escena 1 · pasos 3 a 6 |
+| Punto 2 · presión (Descarga, salida del compresor) | 1 965,8 | kPa abs. | Calculado | tabla 5.2 | escena 1 · pasos 3 a 6 |
 | Punto 2 · temperatura | 56,73 | °C | Calculado | tabla 5.2 | escena 1 · pasos 3 a 6 |
 | Punto 2 · entalpía | 399,775 | kJ/kg | Calculado | tabla 5.2 | escena 1 · pasos 3 a 6 |
-| Punto 3 · presión (Líquido, salida del condensador) | 1 965,8 | kPa abs. | Calculado | tabla 5.2 | escena 1 · pasos 4 a 6 |
+| Punto 3 · presión (Líquido, salida del condensador) | 1 965,8 | kPa abs. | Calculado | tabla 5.2 | escena 1 · pasos 4 a 6 |
 | Punto 3 · temperatura | 40,02 | °C | Calculado | tabla 5.2 | escena 1 · pasos 4 a 6 |
 | Punto 3 · entalpía | 260,016 | kJ/kg | Calculado | tabla 5.2 | escena 1 · pasos 4 a 6 |
 | Punto 4 · presión (Entrada al evaporador, tras la válvula) | 211,7 | kPa abs. | Calculado | tabla 5.2 | escena 1 · pasos 5 y 6 |
@@ -31,6 +31,13 @@ debe subirse.
 | COP frigorífico | 2,04 | — | Calculado | sección 5 | escena 1 · paso 6 |
 | COP de Carnot | 3,38 | — | Calculado | sección 5 | escena 1 · paso 6 |
 | Relación de presiones | 9,29 | — | Calculado | sección 5 | escena 1 · paso 3 |
+| F1 macro en la prueba balanceada | 0,7543 | — | Simulado | tabla 12.7 | escena 4 · caso W, paso 4 |
+| exactitud en la malla, con ruido | 0,7156 | — | Simulado | sección 12.6 | escena 4 · caso E, paso 4 |
+| exactitud en la malla, sin ruido | 0,7920 | — | Simulado | sección 12.6 | escena 4 · caso E, paso 4 |
+| detección de defecto incipiente | 0,6950 | — | Simulado | tabla 12.7 | escena 4 · caso E, paso 4 |
+| diagnóstico de defecto incipiente | 0,4770 | — | Simulado | tabla 12.7 | escena 4 · caso E, paso 4 |
+| tasa de falsa alarma con una lectura (variante con pesos por clase) | 0,3600 | — | Simulado | tabla I.4 | escena 4 · caso Q, paso 3 |
+| tasa de falsa alarma con tres lecturas (variante con pesos por clase) | 0,0800 | — | Simulado | tabla I.4 | escena 4 · caso Q, paso 3 |
 | Compresor: Dentro de la condensadora RF-01, Heatcraft MOH019L63CF | — | — | Placa | tabla 3.1 | escena 1 · todos los pasos (vista 2D) |
 | Condensador: Enfriado por aire, en la azotea | — | — | Placa | tabla 3.1 | escena 1 · todos los pasos (vista 2D) |
 | Válvula de expansión: Elemento de expansión del evaporador EV-02 | — | — | Estimado | sección 5, supuestos del ciclo | escena 1 · todos los pasos (vista 2D) |
@@ -68,9 +75,30 @@ la escena 1 los menciona en una de sus frases.
 CoolProp 8.0.0, ecuación de Lemmon (2003), referencia IIR. Cada presión se fija con la temperatura de rocío. El subenfriamiento se resta de la temperatura de burbuja a la presión alta.
 Origen: Calculado · sección 5.
 
-## Cifras que NO aparecen en C1
+## Las cifras que la escena 4 calcula EN VIVO
 
-- Todo lo de las escenas 2 a 5: llegan en C2, C3 y C4.
+Estas no están en ninguna tabla: las produce el motor FDD 1.0.1 en el navegador
+cada vez que se abre un paso, y por eso no se pueden listar con un valor fijo.
+
+| qué | de dónde sale |
+|---|---|
+| residuos con ruido fuera de su banda | `FDD.simular(...).residuos[].con_ruido` y `fuera_de_banda` |
+| banda p95 de cada residuo | `FDD.banda()`, medida en los nodos sanos de la malla |
+| votos de los 100 árboles | `diagnosticar(...).diagnostico.votos` (votos duros, suman 100) |
+| confianza | `diagnostico.confianza`: media de las distribuciones de los árboles, no una probabilidad de acierto |
+| decisión con N lecturas | `FDD.diagnosticarN(sim, {}, N)` |
+| tiempo de cálculo | medido con `performance.now()` alrededor de la llamada |
+
+La máquina de la escena 4 **no es la del local**: Enfriadora de 100 TR con R-134a, simulada; no es el equipo del KFC. El rótulo
+fijo lo dice en todos los pasos de esa escena.
+
+**El F1 de 0,5835 en prevalencia realista no aparece en la escena 4**: es de la
+variante del bosque con pesos por clase, que no corre en el navegador. En esa
+escena solo se citan cifras del bosque que está votando en pantalla.
+
+## Cifras que NO aparecen en C2
+
+- Todo lo de las escenas 2, 3 y 5: llegan en C3 y C4.
 - El plano está en estado `provisional`, así que **ninguna medida del
   local se muestra como dato**. La franja lo dice en cada pantalla.
 - EV-01: cámara no confirmada (Vegetales o pollo (no confirmado))

@@ -67,7 +67,7 @@ export function crearRotulos(capa) {
      * El hilo que une la caja con su punto se dibuja después, para que se siga
      * viendo a qué se refiere aunque la caja se haya movido.
      */
-    colocar(camara, anclas, ancho, alto) {
+    colocar(camara, anclas, ancho, alto, protegidas = []) {
       const MARGEN = 14;
       const ZONA_FIJA = { x: 0, y: alto - 130, w: ancho * 0.56, h: 130 };
       const cajas = [];
@@ -100,11 +100,32 @@ export function crearRotulos(capa) {
       // despegar las que se solapen, y AL FINAL volver a encajar. El orden
       // importa: si el despegue va el último, puede devolver una caja encima
       // del rótulo fijo, que es justo lo que se quería evitar.
+      const choca = (c, z) => c.cx < z.x + z.w && z.x < c.cx + c.w &&
+                              c.cy < z.y + z.h && z.y < c.cy + c.h;
       const encajar = c => {
         c.cx = Math.max(MARGEN, Math.min(c.cx, ancho - c.w - MARGEN));
         c.cy = Math.max(MARGEN, Math.min(c.cy, alto - c.h - MARGEN));
         if (c.cy + c.h > ZONA_FIJA.y && c.cx < ZONA_FIJA.x + ZONA_FIJA.w) {
           c.cy = Math.max(MARGEN, ZONA_FIJA.y - c.h - 10);
+        }
+        // Apartarse de lo que el paso pide no tapar: el componente del que se
+        // está hablando tiene que verse mientras se habla de él.
+        for (const z of protegidas) {
+          if (!z || !choca(c, z)) continue;
+          const opciones = [
+            { cx: z.x + z.w + 16, cy: c.cy },
+            { cx: z.x - c.w - 16, cy: c.cy },
+            { cx: c.cx, cy: z.y + z.h + 16 },
+            { cx: c.cx, cy: z.y - c.h - 16 },
+          ].filter(o => o.cx >= MARGEN && o.cx + c.w <= ancho - MARGEN &&
+                        o.cy >= MARGEN && o.cy + c.h <= alto - MARGEN &&
+                        !(o.cy + c.h > ZONA_FIJA.y && o.cx < ZONA_FIJA.x + ZONA_FIJA.w));
+          if (!opciones.length) continue;
+          // la que menos mueva el rótulo respecto a donde estaba
+          opciones.sort((a, b) =>
+            (Math.abs(a.cx - c.cx) + Math.abs(a.cy - c.cy)) -
+            (Math.abs(b.cx - c.cx) + Math.abs(b.cy - c.cy)));
+          c.cx = opciones[0].cx; c.cy = opciones[0].cy;
         }
       };
       for (const c of cajas) encajar(c);

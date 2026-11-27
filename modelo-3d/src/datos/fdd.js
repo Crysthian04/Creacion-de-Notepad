@@ -1,0 +1,169 @@
+// Puente con el motor FDD 1.0.1. El motor va pegado en línea y crea tres
+// globales: FDD_DATOS, FDD y FDD_ESCENARIOS. Aquí NO se reimplementa nada de
+// lo que hace el motor: se le pregunta.
+//
+// QUÉ SE CALCULA EN VIVO Y QUÉ VIENE PRECALCULADO (se declara en pantalla):
+//   en vivo   el recorrido de los 100 árboles y el recuento de votos, la
+//             elección de la realización de ruido y las comprobaciones de
+//             dominio;
+//   precalculado  todo el estado termodinámico y los residuos, que se
+//             resolvieron en Python con CoolProp y viajan dentro del paquete.
+
+const motor = () => {
+  if (typeof FDD === 'undefined') throw new Error('el motor FDD no está cargado');
+  return FDD;
+};
+
+/** Los cinco casos del recorrido, cada uno atado a un escenario del motor. */
+export const CASOS = [
+  { tecla: 'Q', id: 'sano_nominal', titulo: 'Máquina sana',
+    componente: null,
+    queEs: 'La enfriadora está sana. Una sola lectura dice que no.' },
+  { tecla: 'W', id: 'condensador_sucio_claro', titulo: 'Condensador sucio',
+    componente: 'condensador',
+    queEs: 'Defecto desarrollado. Las tres lecturas coinciden y aciertan.' },
+  { tecla: 'E', id: 'incipiente_con_ruido', titulo: 'Defecto incipiente',
+    componente: 'condensador', conRuidoAlterna: 'incipiente_sin_ruido',
+    queEs: 'Condensador sucio naciente. Con ruido no se detecta.' },
+  { tecla: 'T', id: 'fuera_de_dominio', titulo: 'Carga 0,30',
+    componente: null,
+    queEs: 'Fuera de lo que el modelo aprendió. Se niega a diagnosticar.' },
+  { tecla: 'Y', id: 'persistencia_discrepante', titulo: 'Lecturas que discrepan',
+    componente: null, reserva: true,
+    queEs: 'Las lecturas no se ponen de acuerdo: no se emite diagnóstico.' },
+];
+
+export function escenario(id) {
+  const e = FDD_ESCENARIOS.find(x => x.id === id);
+  if (!e) throw new Error('escenario desconocido: ' + id);
+  return e;
+}
+
+/** Una lectura: simula y clasifica. Devuelve también cuánto tardó. */
+export function leer(id, { ruido = true } = {}) {
+  const e = escenario(id);
+  const F = motor();
+  const sim = F.simular(e.entradas);
+  const t0 = performance.now();
+  const d = F.diagnosticar(sim, { ruido });
+  const ms = performance.now() - t0;
+  return { escenario: e, sim, diag: d, ms };
+}
+
+/** N lecturas del mismo punto. Solo emite si todas coinciden. */
+export function persistencia(id, N) {
+  const e = escenario(id);
+  const F = motor();
+  const sim = F.simular(e.entradas);
+  if (sim.rechazo) return { rechazo: sim.rechazo, lecturas: [], decision: null, N };
+  return F.diagnosticarN(sim, {}, N);
+}
+
+/**
+ * Nombres cortos de los residuos para la tarjeta. Los largos que da el motor
+ * («Coeficiente de desempeño del sistema») ocupan tres líneas a 36 px y dejan
+ * sitio para un solo residuo. El nombre largo va en el título emergente.
+ */
+export const RESIDUO_CORTO = {
+  res_SH_evap: 'SH evaporador',
+  res_SH_total: 'SH succión',
+  res_SC: 'Subenfriamiento',
+  res_SH_des: 'SH descarga',
+  res_rp: 'Relación de presiones',
+  res_COP: 'COP',
+  res_kW_TR: 'Consumo específico',
+  res_approach_ev: 'Approach evaporador',
+  res_dT_agua_ev: 'ΔT del agua',
+  res_split_cond: 'Split del condensador',
+  res_dT_air_cd: 'ΔT del aire',
+};
+
+/** Los residuos que se salen de su banda de ruido, que es lo que el modelo ve. */
+export function residuosFuera(sim, claseVerdadera) {
+  if (!sim || !sim.residuos) return [];
+  const firma = (FDD.clases()[claseVerdadera] || {}).firma || {};
+  return sim.residuos.filter(r => r.fuera_de_banda).sort(
+    // de mayor a menor exceso sobre su banda: si no caben todos, los que se
+    // quedan fuera de la tarjeta son los que menos dicen.
+    (a, b) => Math.abs(b.con_ruido) / b.banda_p95 - Math.abs(a.con_ruido) / a.banda_p95
+  ).map(r => {
+    const esperado = Object.prototype.hasOwnProperty.call(firma, r.clave) ? firma[r.clave] : null;
+    const observado = r.con_ruido > 0 ? 1 : r.con_ruido < 0 ? -1 : 0;
+    return {
+      clave: r.clave, nombre: r.nombre, unidad: r.unidad,
+      corto: RESIDUO_CORTO[r.clave] || r.nombre,
+      valor: r.con_ruido, p95: r.banda_p95,
+      flecha: observado > 0 ? '▲' : observado < 0 ? '▼' : '—',
+      // ✓ solo si la clase verdadera predice un signo y coincide
+      coincide: esperado === null || esperado === 0 ? null : esperado === observado,
+      sensores: r.sensores,
+    };
+  });
+}
+
+/** Los sensores que forman algún residuo fuera de banda: esos se encienden. */
+export function sensoresEncendidos(sim) {
+  const s = new Set();
+  for (const r of (sim?.residuos || [])) {
+    if (r.fuera_de_banda) for (const k of r.sensores) s.add(k);
+  }
+  return s;
+}
+
+/**
+ * Qué componente del dibujo corresponde a cada clase. Las tres clases de
+ * inventario de refrigerante y la restricción de línea no tienen un cuerpo que
+ * iluminar: no se ilumina nada y se dice la clase por su nombre.
+ */
+export const COMPONENTE_DE_CLASE = {
+  sano: null,
+  condensador_sucio: 'condensador',
+  incondensables: 'condensador',
+  incrustacion_evaporador: 'evaporador',
+  caudal_agua_bajo: 'evaporador',
+  compresor_desgastado: 'compresor',
+  txv_restringida: 'valvula',
+  txv_sobrealimenta: 'valvula',
+  carga_baja: null,
+  sobrecarga: null,
+  restriccion_linea_liquido: null,
+};
+
+/**
+ * Nombres cortos de las clases, para la lista de lecturas. Los largos («Válvula
+ * de expansión sobrealimentando») ocupan dos líneas a 36 px, y con cinco
+ * lecturas la tarjeta se desborda. El nombre largo sigue saliendo entero en la
+ * decisión, que es el titular, y en el título emergente de cada lectura.
+ */
+export const CLASE_CORTA = {
+  sano: 'Sano',
+  condensador_sucio: 'Condensador sucio',
+  incrustacion_evaporador: 'Incrust. evaporador',
+  caudal_agua_bajo: 'Caudal de agua bajo',
+  carga_baja: 'Carga baja',
+  sobrecarga: 'Sobrecarga',
+  txv_restringida: 'Válvula restringida',
+  txv_sobrealimenta: 'Válvula sobrealim.',
+  compresor_desgastado: 'Compresor desgast.',
+  incondensables: 'Incondensables',
+  restriccion_linea_liquido: 'Restricción de línea',
+};
+
+export function metaSensores() { return motor().sensores(); }
+export function nombreClase(k) {
+  const c = motor().clases()[k];
+  return c ? c.nombre : k;
+}
+export function dominio() { return motor().dominio(); }
+export function version() { return motor().version; }
+export function equipo() { return motor().equipo; }
+
+/** La única cifra de resumen que se puede citar: la del bosque que corre aquí. */
+export const CIFRA_RESUMEN = {
+  f1: 0.7543,
+  texto: 'F1 macro 0,7543 en la prueba balanceada',
+  fuente: 'tabla 12.7',
+  origen: 'simulado',
+  // El 0,5835 de prevalencia es de la variante con pesos por clase, que NO
+  // corre en el navegador. Por eso no aparece en esta escena.
+};

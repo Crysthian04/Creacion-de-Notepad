@@ -64,6 +64,165 @@ const medirTextos = () => {
            n: vistos.length };
 };
 
+/**
+ * Choques: cajas de texto contra otras cajas de texto, y cajas de texto contra
+ * las tuberías del SVG de respaldo.
+ *
+ * La comprobación de desbordes solo miraba si un elemento se salía de SU
+ * contenedor; no veía dos rótulos encima del otro, que es lo que la auditoría
+ * de C1 encontró a ojo. Aquí se comparan todos contra todos.
+ *
+ * Para el SVG se mide la TINTA, no la caja em: `getBBox()` devuelve el alto de
+ * la fuente entera, así que dos líneas seguidas de una ficha se solapaban
+ * siempre aunque entre ellas hubiera aire de sobra. La tinta se saca con
+ * `measureText` del canvas, que da el ascenso y el descenso reales de ese
+ * texto con esa fuente.
+ *
+ * Para el HTML se usa el rectángulo del elemento, que es lo correcto: ahí lo
+ * que no debe solaparse son las TARJETAS, que son opacas.
+ */
+const medirChoques = () => {
+  const HOLGURA = 2;
+  const cajas = [];
+  const lienzo = document.createElement('canvas');
+  const ctx = lienzo.getContext('2d');
+  const propio = el => [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+  const visible = el => {
+    const s = getComputedStyle(el);
+    if (s.display === 'none' || s.visibility === 'hidden' || Number(s.opacity) < 0.05) return false;
+    const r = el.getBoundingClientRect();
+    return r.width >= 1 && r.height >= 1;
+  };
+  const nombre = el => el.id || (typeof el.className === 'string' ? el.className : '') ||
+                       el.getAttribute?.('class') || el.tagName;
+  /** Solo los nodos de texto directos: un <title> dentro de un <text> no se dibuja. */
+  const dibujado = el => [...el.childNodes]
+    .filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim();
+
+  for (const el of document.querySelectorAll('#escenario *')) {
+    if (el.ownerSVGElement || el.tagName.toLowerCase() === 'svg') continue;
+    if (!propio(el) || !visible(el)) continue;
+    // Los elementos EN LÍNEA se saltan: su rectángulo es la caja de línea, que
+    // es más alta que la tinta y se monta con la de la línea siguiente sin que
+    // se vea nada encima de nada. No pintan fondo, así que un solape suyo no es
+    // un defecto. Lo que no puede solaparse son las cajas: tarjetas, rótulos y
+    // bloques, que sí tienen fondo.
+    if (getComputedStyle(el).display === 'inline') continue;
+    const r = el.getBoundingClientRect();
+    cajas.push({ el, nom: nombre(el), texto: el.textContent.trim().slice(0, 30),
+                 x: r.left, y: r.top, w: r.width, h: r.height, tipo: 'html' });
+  }
+
+  const svg = document.querySelector('.svg2d');
+  const tubos = [], formas = [];
+  if (svg && visible(svg)) {
+    const m = svg.getScreenCTM();
+    const aPantalla = (x, y) => {
+      const pt = svg.createSVGPoint(); pt.x = x; pt.y = y;
+      const q = pt.matrixTransform(m);
+      return { x: q.x, y: q.y };
+    };
+    const k = Math.hypot(m.a, m.b);
+    for (const t of svg.querySelectorAll('text')) {
+      const txt = dibujado(t);
+      if (!txt || !visible(t)) continue;
+      const cs = getComputedStyle(t);
+      ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      const me = ctx.measureText(txt);
+      // `measureText` devuelve unidades del viewBox (el font-size computado de
+      // un SVG con viewBox está en unidades de usuario), así que hay que
+      // llevarlas a píxeles de pantalla con la misma escala `k` que el trazo.
+      const asc = me.actualBoundingBoxAscent * k, des = me.actualBoundingBoxDescent * k;
+      const an = me.width * k;
+      const bx = Number(t.getAttribute('x')), by = Number(t.getAttribute('y'));
+      const anchor = cs.textAnchor || t.getAttribute('text-anchor') || 'start';
+      const o = aPantalla(bx, by);
+      const x0 = anchor === 'middle' ? o.x - an / 2 : anchor === 'end' ? o.x - an : o.x;
+      cajas.push({ el: t, nom: t.getAttribute('class') || 'text', texto: txt.slice(0, 30),
+                   x: x0, y: o.y - asc, w: an, h: asc + des, tipo: 'svg' });
+    }
+    // Las formas de los componentes y las fichas también son obstáculos: una
+    // ficha opaca encima del condensador se ve igual de mal que dos textos
+    // superpuestos, y la comprobación anterior no lo miraba.
+    for (const f of svg.querySelectorAll('.svg2d__forma, .svg2d__bloque')) {
+      const b = f.getBBox();
+      const a1 = aPantalla(b.x, b.y), a2 = aPantalla(b.x + b.width, b.y + b.height);
+      formas.push({ nom: f.dataset.que || f.getAttribute('class'),
+                    x: Math.min(a1.x, a2.x), y: Math.min(a1.y, a2.y),
+                    w: Math.abs(a2.x - a1.x), h: Math.abs(a2.y - a1.y) });
+    }
+    for (const tu of svg.querySelectorAll('.svg2d__tubo')) {
+      const largo = tu.getTotalLength();
+      const grosor = parseFloat(getComputedStyle(tu).strokeWidth || '10') * k / 2;
+      for (let d = 0; d <= largo; d += 6) {
+        const q = tu.getPointAtLength(d);
+        const s = aPantalla(q.x, q.y);
+        tubos.push({ x: s.x, y: s.y, r: grosor });
+      }
+    }
+  }
+
+  const choques = [];
+  const solapan = (a, b) => a.x < b.x + b.w - HOLGURA && b.x < a.x + a.w - HOLGURA &&
+                            a.y < b.y + b.h - HOLGURA && b.y < a.y + a.h - HOLGURA;
+  for (let i = 0; i < cajas.length; i++) {
+    for (let j = i + 1; j < cajas.length; j++) {
+      const a = cajas[i], b = cajas[j];
+      if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+      if (solapan(a, b)) {
+        choques.push({ clase: 'texto contra texto', a: a.nom, b: b.nom,
+                       ta: a.texto, tb: b.texto });
+      }
+    }
+  }
+  for (const c of cajas) {
+    if (c.tipo !== 'svg') continue;
+    const toca = tubos.some(t => t.x > c.x - t.r && t.x < c.x + c.w + t.r &&
+                                 t.y > c.y - t.r && t.y < c.y + c.h + t.r);
+    if (toca) {
+      choques.push({ clase: 'texto contra tubería', a: c.nom, b: 'tubería',
+                     ta: c.texto, tb: '' });
+    }
+  }
+  // Texto del SVG que se sale del propio lienzo.
+  if (svg && visible(svg)) {
+    const rs = svg.getBoundingClientRect();
+    for (const c of cajas) {
+      if (c.tipo !== 'svg') continue;
+      if (c.x < rs.left - HOLGURA || c.x + c.w > rs.right + HOLGURA ||
+          c.y < rs.top - HOLGURA || c.y + c.h > rs.bottom + HOLGURA) {
+        choques.push({ clase: 'texto fuera del lienzo', a: c.nom, b: 'lienzo',
+                       ta: c.texto, tb: '' });
+      }
+    }
+  }
+  // Texto que se sale de la ficha o del rótulo en el que está metido. No es un
+  // solape, es contención: por eso no lo veía la comprobación de arriba.
+  for (const b of formas) {
+    if (!/ficha|rótulo/.test(b.nom)) continue;
+    for (const c of cajas) {
+      if (c.tipo !== 'svg') continue;
+      const dentroX = c.x >= b.x - HOLGURA && c.x <= b.x + b.w + HOLGURA;
+      const dentroY = c.y >= b.y - HOLGURA && c.y + c.h <= b.y + b.h + HOLGURA;
+      if (!dentroX || !dentroY) continue;      // no pertenece a este bloque
+      if (c.x + c.w > b.x + b.w - HOLGURA) {
+        choques.push({ clase: 'texto que se sale de su bloque', a: c.nom, b: b.nom,
+                       ta: c.texto, tb: '' });
+      }
+    }
+  }
+  // fichas y rótulos contra las formas de los componentes
+  for (let i = 0; i < formas.length; i++) {
+    for (let j = i + 1; j < formas.length; j++) {
+      if (solapan(formas[i], formas[j])) {
+        choques.push({ clase: 'forma contra forma', a: formas[i].nom, b: formas[j].nom,
+                       ta: '', tb: '' });
+      }
+    }
+  }
+  return choques;
+};
+
 /** Contenido que se sale de su caja: el panel, la franja y la zona 3D. */
 const medirDesbordes = () => {
   const fuera = [];
@@ -87,6 +246,8 @@ const medirDesbordes = () => {
   };
   revisar('#panel');
   revisar('#franja');
+  revisar('#fdd-ve');
+  revisar('#fdd-modelo');
   return fuera;
 };
 
@@ -121,43 +282,75 @@ const n = await pagina.evaluate(() => window.__modelo.lista.length);
 const plano = await pagina.evaluate(() => window.__modelo.chequeoPlano);
 informe.plano = plano;
 
-// --- un PNG por paso, en los dos temas (C1 lo pide así) --------------------
+// --- un PNG por paso ------------------------------------------------------
+// Todos los pasos en el tema claro, que es el de la sustentación, y además las
+// escenas 1 y 4 en oscuro, para dejar constancia de que el tema funciona en
+// las dos. Repetir los 24 pasos en los dos temas son 48 PNG y no aportan.
 await pagina.evaluate(() => window.__modelo.animar(false));   // capturas quietas
+const CON_OSCURO = new Set([1, 4]);
 for (const tema of ['claro', 'oscuro']) {
   await pagina.evaluate(t => window.__modelo.tema(t), tema);
   for (let i = 0; i < n; i++) {
     await pagina.evaluate(j => window.__modelo.irAPaso(j), i);
     await pagina.waitForTimeout(260);
-    const id = await pagina.evaluate(() => {
+    const info = await pagina.evaluate(() => {
       const x = window.__modelo.lista[window.__modelo.estado.i];
-      return `e${x.escena.n}p${x.iPaso + 1}`;
+      return { id: `e${x.escena.n}p${x.iPaso + 1}`, escena: x.escena.n,
+               reserva: !!x.paso?.reserva };
     });
-    const nombre = `c1-${id}-${tema}.png`;
+    if (tema === 'oscuro' && !CON_OSCURO.has(info.escena)) continue;
+    const nombre = `c2-${info.id}-${tema}.png`;
     await pagina.screenshot({ path: r('capturas/' + nombre) });
     const m = await pagina.evaluate(medirTextos);
     const d = await pagina.evaluate(medirDesbordes);
-    informe.tamanos.push({ paso: id, tema, ...m, desbordes: d });
-    if (tema === 'claro') informe.pasos.push({ id, archivo: nombre });
+    const ch = await pagina.evaluate(medirChoques);
+    informe.tamanos.push({ paso: info.id, tema, ...m, desbordes: d, choques: ch });
+    if (tema === 'claro') {
+      informe.pasos.push({ id: info.id, archivo: nombre, escena: info.escena,
+                           reserva: info.reserva });
+    }
   }
 }
+
+// --- coste de dibujo por escena -------------------------------------------
+// La auditoría pide comparar cada escena con la 1. Se mide en el primer paso
+// de cada escena que dibuje algo en 3D.
+informe.coste = [];
+for (const esc of [1, 4]) {
+  const j = await pagina.evaluate(e =>
+    window.__modelo.lista.findIndex(x => x.escena.n === e && x.paso), esc);
+  if (j < 0) continue;
+  await pagina.evaluate(k => window.__modelo.irAPaso(k), j);
+  await pagina.evaluate(() => window.__modelo.animar(true));
+  await pagina.waitForTimeout(500);
+  const info = await pagina.evaluate(() => window.__modelo.perf.info());
+  informe.coste.push({ escena: esc, ...info });
+  await pagina.evaluate(() => window.__modelo.animar(false));
+}
+await pagina.evaluate(() => window.__modelo.tema('claro'));
 
 // --- la vista 2D de respaldo y la ayuda ------------------------------------
 await pagina.evaluate(() => window.__modelo.tema('claro'));
 await pagina.evaluate(() => window.__modelo.irAPaso(5));
 await pagina.evaluate(() => window.__modelo.modo2d(true));
 await pagina.waitForTimeout(260);
-await pagina.screenshot({ path: r('capturas/c1-respaldo2d-claro.png') });
-informe.tamanos.push({ paso: 'respaldo2d', tema: 'claro', ...(await pagina.evaluate(medirTextos)) });
+await pagina.screenshot({ path: r('capturas/c2-respaldo2d-claro.png') });
+informe.tamanos.push({ paso: 'respaldo2d', tema: 'claro', ...(await pagina.evaluate(medirTextos)),
+                       desbordes: await pagina.evaluate(medirDesbordes),
+                       choques: await pagina.evaluate(medirChoques) });
 await pagina.evaluate(() => window.__modelo.tema('oscuro'));
 await pagina.waitForTimeout(200);
-await pagina.screenshot({ path: r('capturas/c1-respaldo2d-oscuro.png') });
-informe.tamanos.push({ paso: 'respaldo2d', tema: 'oscuro', ...(await pagina.evaluate(medirTextos)) });
+await pagina.screenshot({ path: r('capturas/c2-respaldo2d-oscuro.png') });
+informe.tamanos.push({ paso: 'respaldo2d', tema: 'oscuro', ...(await pagina.evaluate(medirTextos)),
+                       desbordes: await pagina.evaluate(medirDesbordes),
+                       choques: await pagina.evaluate(medirChoques) });
 await pagina.evaluate(() => window.__modelo.modo2d(false));
 await pagina.evaluate(() => window.__modelo.tema('claro'));
 await pagina.keyboard.press('h');
 await pagina.waitForTimeout(200);
-await pagina.screenshot({ path: r('capturas/c1-ayuda-claro.png') });
-informe.tamanos.push({ paso: 'ayuda', tema: 'claro', ...(await pagina.evaluate(medirTextos)) });
+await pagina.screenshot({ path: r('capturas/c2-ayuda-claro.png') });
+informe.tamanos.push({ paso: 'ayuda', tema: 'claro', ...(await pagina.evaluate(medirTextos)),
+                       desbordes: [], choques: [] });
 await pagina.keyboard.press('h');
 
 // --- fps con las animaciones encendidas -----------------------------------
@@ -175,10 +368,12 @@ const bytes = (await readFile(r('Modelo3D_KFC_GrupoA.html'))).length;
 const malos = informe.tamanos.flatMap(t => t.malos.map(m => ({ ...m, paso: t.paso, tema: t.tema })));
 const desbordes = informe.tamanos.flatMap(t =>
   (t.desbordes || []).map(d => ({ ...d, paso: t.paso, tema: t.tema })));
+const choques = informe.tamanos.flatMap(t =>
+  (t.choques || []).map(c => ({ ...c, paso: t.paso, tema: t.tema })));
 const minimoGlobal = Math.min(...informe.tamanos.filter(t => t.minimo).map(t => t.minimo));
 const com = x => String(x).replace('.', ',');
 
-const md = `# Mediciones — compuerta C1
+const md = `# Mediciones — compuerta C2
 
 Medido con Chromium y Playwright sobre \`Modelo3D_KFC_GrupoA.html\` abierto por
 \`file://\`, sin servidor y sin red. Lo genera \`scripts/capturas.mjs\`.
@@ -198,6 +393,16 @@ Medido con Chromium y Playwright sobre \`Modelo3D_KFC_GrupoA.html\` abierto por
 | Tiempo hasta que la escena responde | **${informe.carga} ms** |
 | Presupuesto del prompt | menos de 3 000 ms |
 | Veredicto | ${informe.carga < 3000 ? '**cumple**' : '**NO cumple**'} |
+
+## Coste de dibujo por escena
+
+La escena 1 es la referencia que midió la auditoría de C1. Las escenas 2 a 4 no
+deben bajar de 30 fps en la laptop de la sustentación; aquí se comparan sus
+llamadas de dibujo y sus triángulos, que es lo que se puede medir sin GPU.
+
+| escena | llamadas de dibujo | triángulos | geometrías |
+|---|---|---|---|
+${informe.coste.map(c => `| ${c.escena} | ${c.llamadas} | ${c.triangulos.toLocaleString('es').replace(/\u202f|\u00a0/g, ' ')} | ${c.geometrias} |`).join('\n')}
 
 ## Fotogramas por segundo
 
@@ -240,6 +445,20 @@ ${desbordes.length === 0 ? 'Cumple.' :
   '| pantalla | tema | contenedor | elemento | se sale (px) | texto |\n|---|---|---|---|---|---|\n' +
   desbordes.map(d => `| ${d.paso} | ${d.tema} | \`${d.donde}\` | \`${d.que}\` | ${d.por} | ${d.texto} |`).join('\n')}
 
+## Choques entre textos y contra las tuberías
+
+Se comparan todas las cajas de texto visibles entre sí, y las del SVG de
+respaldo contra el trazo de las tuberías, muestreado cada 6 unidades. Se
+ignoran los pares padre/hijo y se deja 2 px de holgura.
+
+| | |
+|---|---|
+| Choques | ${choques.length === 0 ? '**ninguno**' : `**${choques.length}**`} |
+
+${choques.length === 0 ? 'Cumple.' :
+  '| pantalla | tema | tipo | uno | otro |\n|---|---|---|---|---|\n' +
+  choques.map(c => `| ${c.paso} | ${c.tema} | ${c.clase} | \`${c.a}\` ${c.ta} | \`${c.b}\` ${c.tb} |`).join('\n')}
+
 ## Validador del plano
 
 | | |
@@ -257,12 +476,13 @@ ${informe.errores.length === 0 ? 'Ninguno.' :
 
 ## Capturas
 
-${informe.pasos.length} pasos × 2 temas, más la vista 2D de respaldo (2 temas) y
-la ayuda. Todas a 1280 × 720, en \`capturas/\`.
+${informe.pasos.length} pasos en tema claro, las escenas 1 y 4 también en oscuro, más la
+vista 2D de respaldo (2 temas) y la ayuda. Todas a 1280 × 720, en \`capturas/\`.
 
-${informe.pasos.map(p => `- \`${p.archivo}\` y su pareja \`-oscuro\``).join('\n')}
-- \`c1-respaldo2d-claro.png\`, \`c1-respaldo2d-oscuro.png\`
-- \`c1-ayuda-claro.png\`
+${informe.pasos.map(p => `- \`${p.archivo}\`${p.reserva ? ' (paso de reserva)' : ''}`).join('\n')}
+- las escenas 1 y 4, además, en tema oscuro (\`-oscuro.png\`)
+- \`c2-respaldo2d-claro.png\`, \`c2-respaldo2d-oscuro.png\`
+- \`c2-ayuda-claro.png\`
 `;
 await writeFile(r('MEDICIONES.md'), md, 'utf8');
 
@@ -274,7 +494,12 @@ if (malos.length) {
     console.log(`  ${m.paso}/${m.tema} ${m.sel} ${m.px.toFixed(1)}px "${m.texto}"`);
   }
 }
-console.log(`desbordes: ${desbordes.length}`);
+console.log(`desbordes: ${desbordes.length} · choques: ${choques.length}`);
+if (choques.length) {
+  for (const c of choques.slice(0, 10)) {
+    console.log(`  ${c.paso}/${c.tema} ${c.clase}: "${c.ta}" vs "${c.tb}"`);
+  }
+}
 if (desbordes.length) {
   for (const d of desbordes.slice(0, 8)) {
     console.log(`  ${d.paso}/${d.tema} ${d.donde} ${d.que} +${d.por}px "${d.texto}"`);
@@ -283,5 +508,5 @@ if (desbordes.length) {
 console.log(`plano: ${informe.plano.ok ? 'consistente' : 'INCONSISTENTE'} · ` +
             `errores de consola: ${informe.errores.length}`);
 if (informe.errores.length) for (const e of informe.errores.slice(0, 6)) console.log('  ' + e);
-process.exit(malos.length === 0 && desbordes.length === 0 &&
+process.exit(malos.length === 0 && desbordes.length === 0 && choques.length === 0 &&
              informe.errores.length === 0 && informe.plano.ok ? 0 : 1);
