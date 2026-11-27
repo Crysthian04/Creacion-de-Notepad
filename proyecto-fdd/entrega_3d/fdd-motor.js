@@ -1,4 +1,5 @@
 // fdd-motor.js — motor de diagnóstico FDD para el modelo 3D de la sustentación.
+// Versión 1.0.1.
 //
 // Enfriadora de 100 TR con R-134a, simulada; no es el equipo del KFC.
 //
@@ -409,7 +410,18 @@ var FDD = (function () {
         capacidad_saturada: e.capacidad_saturada === 1,
         retorno_liquido: e.retorno_liquido === 1,
         y_capacidad: e.y_capacidad,
-        T_evaporacion_C: e.T4_C, T_condensacion_C: e.T3_C,
+        T_evaporacion_C: e.T4_C,
+        // T_condensacion_C es la saturación del refrigerante a P_descarga,
+        // calculada con CoolProp en Python. La versión 1.0.0 ponía aquí
+        // e.T3_C, que es la temperatura del LÍQUIDO subenfriado: unos 5 K por
+        // debajo, y a solo 4,8 K del aire, que ningún condensador de aire da.
+        T_condensacion_C: e.T_cond_sat_C,
+        // La que el solver resuelve para el refrigerante. Coincide con la
+        // anterior en 10 de las 11 clases; en `incondensables` es menor (unos
+        // 3 K a severidad 0,55) porque el aire aporta presión parcial sin que
+        // el refrigerante condense más caliente. Esa diferencia ES el síntoma.
+        T_condensacion_refrigerante_C: e.T_cond_ref_C,
+        T_liquido_C: e.T3_C,
         P_succion_kPa: e.P1_kPa, P_descarga_kPa: e.P2_kPa,
         T_agua_entrada_C: e.T_sec_in_ev, T_agua_salida_C: e.T_sec_out_ev,
         caudal_refrigerante_kg_s: e.m_r, caudal_agua_kg_s: e.caudal_sec_ev,
@@ -471,15 +483,22 @@ var FDD = (function () {
       return {N: n, decision: null, coinciden: false, rechazo: entrada.rechazo,
               lecturas: []};
     }
+    // Arranca en la realización que corresponde a la semilla pedida y avanza
+    // en círculo: así la LECTURA 1 es siempre, exactamente, la que devuelve
+    // diagnosticar() con esa misma semilla. La versión 1.0.0 usaba 0..N-1 e
+    // ignoraba la semilla, de modo que la primera lectura de diagnosticarN no
+    // era la que el usuario acababa de ver.
+    var r0 = realizacionDe(base.semilla);
     var lecturas = [], clases = {}, i;
     for (i = 0; i < n; i++) {
       var sim = simular({tAire: base.tAire, hr: base.hr, carga: base.carga,
-                         falla: base.falla, severidad: base.severidad, semilla: i});
+                         falla: base.falla, severidad: base.severidad,
+                         semilla: (r0 + i) % N_REAL});
       if (sim.rechazo) {
         return {N: n, decision: null, coinciden: false, rechazo: sim.rechazo, lecturas: []};
       }
       var d = clasificar(sim.residuosMapa);
-      lecturas.push({realizacion: i, clase: d.clase, clase_nombre: d.clase_nombre,
+      lecturas.push({realizacion: (r0 + i) % N_REAL, clase: d.clase, clase_nombre: d.clase_nombre,
                      confianza: d.confianza, votos: d.votos});
       clases[d.clase] = (clases[d.clase] || 0) + 1;
     }
@@ -495,8 +514,11 @@ var FDD = (function () {
       rechazo: null,
       politica: "se emite diagnóstico solo si las " + n + " lecturas coinciden en la " +
                 "misma clase; si no, no se emite (se mantiene la observación)",
-      nota: "las " + n + " lecturas son las " + n + " primeras realizaciones de ruido " +
-            "del mismo punto. Máximo " + N_REAL + "."
+      realizacion_inicial: r0,
+      nota: "las " + n + " lecturas son " + n + " realizaciones de ruido del mismo " +
+            "punto, empezando en la que marca la semilla (" + r0 + ") y avanzando " +
+            "en círculo. La lectura 1 coincide con diagnosticar() a esa semilla. " +
+            "Máximo " + N_REAL + "."
     };
   }
 

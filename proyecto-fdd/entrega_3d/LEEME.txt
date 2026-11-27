@@ -3,7 +3,19 @@ FDD_para_3D — motor de diagnóstico FDD para el modelo 3D de la sustentación.
 Enfriadora de 100 TR con R-134a, simulada; no es el equipo del KFC.
 
 Proyecto final, curso 0251, UTP. Sustentación del 2 de diciembre de 2026.
-Versión 1.0.0 del motor. Commit base: e80e296d68323efd412ab32ef9384fa3600b9b37.
+Versión 1.0.1 del motor.
+
+QUÉ CAMBIÓ EN 1.0.1 (dos defectos que encontró la auditoría de la 1.0.0)
+  1. T_condensacion_C estaba mal: devolvía la temperatura del líquido
+     subenfriado (34,81 °C en el punto sano) en lugar de la saturación a la
+     presión de descarga (40,07 °C). Ahora hay tres campos distintos:
+     T_condensacion_C, T_condensacion_refrigerante_C y T_liquido_C. Están
+     explicados en el §1 bis del informe.
+  2. diagnosticarN ignoraba la semilla: usaba siempre las realizaciones 0..N-1,
+     así que su primera lectura no era la que acababa de dar diagnosticar().
+     Ahora empieza en semilla % 6 y avanza en círculo.
+  Además, el modelo entrenado ya está en la rama, comprimido
+  (resultados/modelo_rf.joblib.xz, 44,8 MB): ya no vive solo en un contenedor.
 
 QUÉ HAY AQUÍ
   INFORME_FDD_PRESENTACION.md   Léelo primero. Es el contrato completo: la API,
@@ -19,7 +31,7 @@ QUÉ HAY AQUÍ
 
 CÓMO EMPEZAR
   Abre prueba.html con doble clic. No necesita internet ni servidor.
-  Debe decir "53 de 53 comprobaciones correctas".
+  Debe decir "59 de 59 comprobaciones correctas".
 
 CÓMO INCRUSTARLO
   <script src="fdd-modelo.js"></script>
@@ -35,7 +47,12 @@ CÓMO INCRUSTARLO
   en el §9 del informe.
 
   Carga los .js UNA vez al arrancar: parsearlos cuesta 233 ms, diagnosticar
-  cuesta 0,007 ms.
+  cuesta 0,006 ms.
+
+  OJO con lo que el modelo 3D muestra como "lo que marca el sensor":
+  sensores[].medido NO lleva ruido (es igual en las 6 semillas). Lo que el
+  clasificador ve son los 11 residuos CON ruido. Están en residuos[].con_ruido,
+  con su banda (fuera_de_banda). El §9 del informe lo explica.
 
 EL MOTOR ESTÁ CONGELADO
   Cualquier cambio exige un zip nuevo con versión nueva.

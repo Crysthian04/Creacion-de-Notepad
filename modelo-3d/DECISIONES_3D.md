@@ -1,0 +1,323 @@
+# Decisiones del modelo 3D — leer al empezar cada compuerta
+
+Fuente: prompt de construcción de Cristian del 27 nov 2026 (v3). Este archivo es
+la transcripción de lo que está decidido, para no volver a decidirlo ni
+inventarlo. Si algo de aquí choca con el Word, **se para y se pregunta**.
+
+Sustentación: **2 de diciembre de 2026**, curso 0251 UTP, KFC San Francisco.
+Guion de **10 minutos**.
+
+---
+
+## 0. Estado y bloqueos
+
+| | |
+|---|---|
+| Compuerta en curso | **ninguna**: C1 bloqueada, ver abajo |
+| Motor FDD | **1.0.1**, congelado. `proyecto-fdd/entrega_3d/` |
+| Carpeta de trabajo | `modelo-3d/` en la raíz del repositorio |
+| Rama | `claude/fdd-random-forest-audit-gjehhl` |
+
+### Bloqueos declarados al abrir la Parte 2
+
+1. **No llegó el Word** `Proyecto Final - Plan de Mantenimiento KFC San
+   Francisco.docx`. Es la fuente de **todos** los datos del KFC: tabla 5.2
+   (estados 1–4 del ciclo con P, T y h), COP 2,04, tabla 3.1 (equipos), anexo A,
+   tabla 7.3 (criticidad), tabla 8.5 (AMEF), tabla 12.5 (M16), tabla 12.6
+   (indicadores), tabla 12.7, sección 12.6, anexo C. **Sin él, la escena 1 no se
+   puede rotular**: sus números son de la tabla 5.2.
+2. **No llegó** `Recorrido_Integrado_-_Edificio_2_Postgrado.html`. De ahí sale
+   three.js r184 empaquetado en línea. Los CDN están cerrados por la política de
+   red de este contenedor (403 en el túnel CONNECT, probado con cdnjs y
+   jsdelivr), así que **no hay otra forma de conseguir three.js**.
+
+Hasta que lleguen los dos archivos no se puede entregar C1.
+
+---
+
+## 1. Reglas de trabajo, no negociables
+
+- Un commit por compuerta. Se entrega, se da el hash y **se para** hasta que
+  Cristian pase la auditoría del otro chat.
+- **No calificarse a uno mismo.** Se entrega evidencia; la auditoría decide.
+- Cada número en pantalla sale del Word o del motor, **con su origen visible**:
+  placa, catálogo, declarado, calculado, simulado, estimado, propuesta del grupo
+  o «no disponible». Si un dato no está, se escribe «no disponible»; **no se
+  completa**.
+- Lo que no viene de datos se rotula **«ilustrativo»**.
+- Siempre se declara que el FDD está entrenado sobre una **enfriadora simulada
+  (100 TR, R-134a)**, no sobre el equipo del local.
+- Español con **coma decimal**.
+- **Sin logos ni personajes de KFC. Sin fotos del sitio** dentro del modelo. Las
+  figuras del Word (secciones 3, 5 y 6) solo sirven para **forma y color** de los
+  equipos (Heatcraft, Carrier, Lennox, Climate Control, Friga-Bohn), **no para
+  medidas**.
+- **No se toca** el Word ni la presentación de diapositivas.
+- **No se modifica nada dentro de `proyecto-fdd/`** salvo lo que fue la PARTE 1.
+  El auditor lo comprueba con `git diff` entre compuertas.
+- El HTML construido y las capturas **sí se versionan** (no van a `.gitignore`):
+  el auditor lee la rama, no un zip.
+
+---
+
+## 2. El archivo
+
+- `modelo-3d/Modelo3D_KFC_GrupoA.html`: **un solo archivo autocontenido**, sin
+  internet, que abre con doble clic (`file://`).
+- three.js **empaquetado en línea**. Sin peticiones de red en tiempo de
+  ejecución. **Sin workers.**
+- Fuentes **Source Serif 4** y **Manrope** incrustadas.
+- El **motor FDD 1.0.1 va pegado en línea** (sin `<script src>`), **sin
+  modificar**.
+- Corre en la laptop de Cristian con Chrome. **Carga en menos de 3 s.**
+- Se miden los **fps a 1920 × 1080 y a 1280 × 720**.
+
+---
+
+## 3. Resolución y distribución
+
+- Diseño de referencia **1920 × 1080 (16:9)**, escalado uniforme a la ventana,
+  como una diapositiva. El 3D se dibuja a la resolución real de la pantalla, con
+  densidad de píxeles **limitada a 2**.
+- El proyector del salón es **1280 × 720**: **todo el texto debe medir 24 px o
+  más EN LA CAPTURA A 1280 × 720** (unos 36 px en la referencia de 1080).
+- El 3D ocupa unos **dos tercios del ancho** y **no lleva nada encima**, salvo
+  **4–5 rótulos** a la vez como máximo.
+- **Panel derecho** (cerca del **28 %** del ancho): título de la parada y **como
+  máximo 4 frases cortas**.
+- **Franja inferior delgada**: leyenda de los sellos de origen, posición
+  («Escena 4 · paso 2 de 4») y, cuando aplique, «Disposición provisional, no a
+  escala».
+- **Lo que no quepa con ese tamaño no va en pantalla**: va al guion de operación.
+- **Sellos de origen en cada rótulo**, al estilo «Dato real / Ilustrativo» de la
+  referencia, pero con nuestras categorías.
+- No copiar la densidad de la referencia: tiene demasiados paneles y rótulos
+  pequeños.
+
+---
+
+## 4. Temas (se decide en C1)
+
+- Un objeto **`TEMA`** con todos los colores. **Nada de colores sueltos en el
+  código.** La tecla **K** alterna.
+- **Claro** (paleta A, por defecto): fondo `#F6F5F0`, texto `#192E3C`, tarjeta
+  oscura `#142B3A`.
+- **Oscuro**: el de la referencia de investigación.
+- En los dos: alta presión **rojo `#C8102E`**, baja presión **azul `#1D9AB8`**,
+  alarma en **ámbar con ▲ y texto**, «cerrado» en **verde con ✓**.
+  **El rojo no se usa como alarma.**
+- Iluminación de **día y de noche** como en la referencia: la escena 3 «antes»
+  ocurre **de noche**.
+
+---
+
+## 5. Operación (la opera Cristian solo; nada depende de arrastrar el ratón)
+
+| tecla | qué hace |
+|---|---|
+| → / Espacio / AvPág | paso siguiente |
+| ← / RePág | paso anterior |
+| 1–5 | ir a una escena |
+| H | ayuda en pantalla |
+| A | animaciones sí/no |
+| F | pantalla completa |
+| V | vista 2D |
+| K | tema |
+| C | recentrar la cámara |
+
+**Escena 2:** Tab / Mayús+Tab recorren los equipos · Enter abre la ficha · Esc la
+cierra · P alterna planta, azotea o ambas.
+
+**Escena 4:** Q sano · W condensador sucio moderado · E incipiente · R ruido
+sí/no (en el incipiente) · T carga 0,30 · Y reserva (lecturas que discrepan) ·
+N alterna N = 3 / N = 5.
+
+- Cada paso tiene su **cámara predefinida**, con transición suave.
+- **Un control de diapositivas debe bastar para todo el guion.**
+- El ratón puede rotar (OrbitControls), pero **ningún paso lo necesita**.
+
+---
+
+## 6. Respaldo si falla WebGL
+
+- Se comprueba WebGL al abrir. Si no hay, o si se pierde el contexto
+  (`webglcontextlost`), el archivo **pasa solo** a una vista **2D en SVG** con
+  los mismos datos y las mismas teclas. **V** la fuerza.
+- La **escena 4 se construye con su panel en HTML/SVG**, de modo que el
+  diagnóstico funciona aunque no haya WebGL.
+
+---
+
+## 7. El plano (provisional hasta que llegue el de Nerio)
+
+- El plano de Nerio Araujo llega **a más tardar el sábado 28 nov**.
+- **Un solo objeto `PLANO`**, al principio del archivo, **en metros**:
+  `meta {estado: 'provisional' | 'real', escala, origen}`, `local`, `zonas`
+  (cocina, comedor, área de juegos, mostrador), `camaras` con puertas, `azotea`,
+  y la posición de cada equipo.
+- **Ninguna otra parte del código tiene coordenadas del local.**
+- Con `estado: 'provisional'` la franja dice «**Disposición provisional, no a
+  escala**». Con `'real'`, «**Plano de Nerio Araujo (declarado), medidas
+  aprox.**».
+- La disposición provisional es **genérica (rectángulos)**. **NO se infiere de
+  las fotos.**
+- **Función de validación al cargar**: zonas solapadas, cámaras fuera del local,
+  equipos fuera de la azotea. Si algo falla, **aviso visible**.
+- Cuando llegue el plano, **solo se cambia `PLANO`**.
+
+---
+
+## 8. Las cinco escenas (10 min)
+
+### 1. Ciclo general (1:30)
+Compresor → condensador → válvula de expansión → evaporador, en 3D, con flujo
+animado: **tubería roja en alta, azul en baja**. Los estados **1–4** aparecen
+paso a paso con **P (kPa abs.), T (°C) y h (kJ/kg) de la tabla 5.2**, rotulados
+«**Congelador RF-01 + EV-02, R-404A (calculado, tabla 5.2)**», y el **COP 2,04
+(calculado, sección 5)**.
+
+### 2. El sistema del KFC (2:00)
+Vista **explotada**: la planta abajo, con **muros bajos** para ver dentro, y la
+azotea encima.
+- Zonas: cocina, comedor, área de juegos, mostrador.
+- Tres cámaras: **congelados RF-01 + EV-02 · vegetales RF-02 · pollo RF-03**
+  (tabla 3.1, **declarado**).
+- Azotea: **RF-01, RF-02, RF-03, AA-01** (cocina), **AA-02** (comedor),
+  **AA-03** (área de juegos) y **EXT-01**.
+- Una **línea frigorífica** de cada condensadora a su cámara.
+- **EV-01 y EV-03 se rotulan «cámara no confirmada»** hasta que Nerio confirme.
+- El detalle va a la **refrigeración** (condensadoras, evaporadores, tuberías,
+  válvulas, puertas de cámara, sensores); el edificio y el mobiliario, **simples
+  pero bien hechos**.
+- **Ficha de cada equipo**: tabla 3.1 y anexo A con origen, criticidad (tabla
+  7.3) y los modos del AMEF relevantes (tabla 8.5).
+
+### 3. Antes y después (2:30)
+**Antes (de noche):** el ventilador de **EV-02** se detiene a una hora rotulada
+«**ilustrativa**». El indicador exterior **no registra**. No hay nadie de
+**12:00 a. m. a 8:00 a. m. (declarado)**; se descubre a las **8:00**. La cámara
+cambia de tono **de forma cualitativa**: **SIN curva ni números de temperatura**,
+rotulado «**ilustrativo, sin datos**».
+
+**Después:** medidor de corriente de los ventiladores de EV-02 marca **0 A**
+(tabla 12.5, M16) → aviso tras el **retardo general de 30 min** (sección 12.6) al
+teléfono del **supervisor de mantenimiento** y del **gerente de turno** → **meta
+de respuesta de 60 min** (propuesta del grupo) → contención dentro de la primera
+**hora y media** → el producto congelado **se traslada a otra sucursal**
+(declarado). El contratista llega en **2 h como máximo** (declarado, anexo C).
+
+**Nota aparte y separada:** «En las cámaras de **vegetales y pollo**, la cama de
+hielo deja unas **2,5 h de las 4 h** (calculado con el margen declarado)».
+**El margen de 4 h NO se atribuye al congelador.**
+
+**P1:** la visita del contratista deja su **orden de trabajo con lecturas** →
+bitácora y hoja de vida → indicador «**Visitas con orden de trabajo completa**»
+(tabla 12.6), **meta 100 %** (propuesta, sección 12.6).
+
+### 4. FDD en vivo (3:30) — empieza **solo** cuando el auditor apruebe el 1.0.1
+
+**Cambio visible a otra máquina:** la enfriadora del §10 de
+`INFORME_FDD_PRESENTACION.md` (compresor de tornillo, condensador de aire con
+ventiladores, evaporador de carcasa y tubos con su circuito de agua, válvula
+termostática), **sin marca**, con la franja fija «**Enfriadora de 100 TR con
+R-134a, simulada; no es el equipo del KFC**».
+
+**LO QUE VE EL MODELO SON LOS 11 RESIDUOS CON RUIDO, no los sensores.**
+`sensores[].medido` **no lleva ruido** (es igual en las 6 semillas) y su
+`fuera_del_ruido` se calcula sobre ese valor limpio: en el caso sano **no
+enciende ningún sensor** mientras el modelo ve **4 residuos fuera de banda**, y
+en el incipiente **enciende 6** mientras el modelo dice «sano». Por eso:
+- a) los **13 sensores** van montados en su sitio (§5 c del informe del motor)
+  como **etiquetas pequeñas en gris**;
+- b) se encienden en **ámbar** los sensores que forman un residuo con
+  `fuera_de_banda = true` (`residuos[].sensores`);
+- c) el panel muestra **solo los residuos fuera de banda**, con su nombre,
+  unidad, valor `con_ruido`, **▲/▼** y, si la clase verdadera tiene signo
+  esperado, **✓** cuando el signo coincide;
+- d) **no se presenta `sensores[].medido` como «lo que marca el sensor»**.
+
+**Panel «el modelo»:** **100 casillas** pintadas con `diagnostico.votos` (votos
+duros, suman 100), rotuladas «**votos de los 100 árboles**». **No se rotula la
+confianza como probabilidad**; si aparece, «**confianza (media de los
+árboles)**». Se muestra el **tiempo de cálculo medido en vivo**.
+
+**Nunca se muestra una clase como diagnóstico a partir de una sola lectura.**
+Cada caso, en cuatro pasos:
+1. **la falla**: el componente afectado cambia a la vista; el público sabe qué
+   falla es y el modelo no;
+2. **lectura 1**: residuos y votos;
+3. **lecturas 2 y 3** (`diagnosticarN` con N = 3; **N** alterna a 5): **solo si
+   coinciden se emite la orden**; si no, «**Sin diagnóstico: las lecturas
+   discrepan**»;
+4. **¿acertó?**: si se emitió y coincide, **✓ verde** y se ilumina el componente;
+   si no, quedan iluminados **el real y el señalado**.
+
+**Casos del recorrido principal (4, cubren los seis puntos del guion):**
+
+| tecla | caso | qué debe pasar |
+|---|---|---|
+| **Q** | Sano en el punto nominal | la lectura 1 dice una avería (**falsa alarma**) y las siguientes discrepan → **no se emite**. Es el argumento de la persistencia. Si se citan cifras: «en el informe, exigir 3 lecturas baja las falsas alarmas de **0,36 a 0,08** (tabla I.4, **variante con pesos por clase**)» |
+| **W** | Condensador sucio moderado | las tres lecturas **coinciden y aciertan**; se ilumina el condensador |
+| **E** | Incipiente (condensador sucio, severidad 0,15) | con ruido, la lectura 1 dice «**sano**»: no se detecta. **R** lo muestra sin ruido: **sí** se detecta. Se cierra con **0,7156 frente a 0,7920** (sección 12.6) y con **detección 0,695 y diagnóstico 0,477** (tabla 12.7) |
+| **T** | Carga 0,30 | la máquina **en gris** con «**Fuera de lo que el modelo aprendió: no diagnostica**»; **sin casillas** ni estado sano dibujado |
+| **Y** | reserva para preguntas | el escenario de **persistencia discrepante** |
+
+**Se declara en pantalla** qué es **en vivo** (la votación del bosque sobre los
+11 residuos) y qué es **precalculado** (los estados de la malla y el ruido).
+
+**Cifras de resumen: solo las del bosque que corre en pantalla.** **F1 macro
+0,7543** en la prueba balanceada (tabla 12.7; **simulado**). **El 0,5835 de
+prevalencia es de la variante con pesos por clase, que no corre en el navegador:
+no se muestra en esta escena.**
+
+### 5. Cierre (0:30)
+Tres frases y «**¿Preguntas?**».
+
+---
+
+## 9. Compuertas
+
+Cada una se entrega con **un commit y push a la rama**, se da el **hash**, y
+**se para** hasta que Cristian pase la auditoría.
+
+| | contenido | depende de |
+|---|---|---|
+| **C1** | esqueleto (escalado, teclas, temas, respaldo 2D, validador de `PLANO`) + **escena 1** | PARTE 1 terminada ✔ · **el Word** (tabla 5.2) ✘ · **la referencia HTML** (three.js) ✘ |
+| **C2** | **escena 4**, con el motor 1.0.1 **aprobado** por el auditor | C1 + aprobación del motor |
+| **C3** | **escena 3** + **escena 2** con el plano provisional | C1, C2 |
+| **C4** | **plano real** (si llegó), versión final y **`GUION_OPERACION.md`** (por paso: tecla, qué se ve, qué digo en no más de dos frases y duración; **total 10:00**) | C3 + plano de Nerio |
+
+### Cada compuerta deja en `modelo-3d/`
+
+| archivo | contenido |
+|---|---|
+| `Modelo3D_KFC_GrupoA.html` | el modelo |
+| `CHANGELOG.md` | lo de esa compuerta |
+| `REGISTRO_CIFRAS.md` | **cada número que aparece en pantalla**, con valor, unidad, origen, tabla o sección del Word (o campo del motor), escena y paso |
+| `capturas/` | un **PNG de cada paso a 1280 × 720** (en C1, con **los dos temas**) |
+| `MEDICIONES.md` | **fps, tiempo de carga y tamaño del archivo** |
+| `PENDIENTES.md` | lo que no se pudo hacer o quedó pendiente |
+
+---
+
+## 10. Lo que el motor 1.0.1 ofrece al 3D
+
+Resumen de dónde buscar; el detalle está en
+`proyecto-fdd/entrega_3d/INFORME_FDD_PRESENTACION.md`.
+
+| necesidad | de dónde sale |
+|---|---|
+| rangos y nodos del dominio | `FDD.dominio()` |
+| estado del ciclo en un punto | `FDD.simular({...}).estado` |
+| 13 sensores con **ubicación física** | `FDD.sensores()`, §5 c del informe |
+| 11 residuos con fórmula y sensores | `FDD.residuos()`, §5 b |
+| banda de ruido por residuo (**p95**) | `FDD.banda()`, y `residuos[].fuera_de_banda` |
+| 11 clases con componente y parámetro | `FDD.clases()`, §7 e |
+| tabla de signos esperados | `FDD.clases()[k].firma`, §7 f |
+| votos de los 100 árboles | `diagnostico.votos` (suman 100), §8 g |
+| persistencia | `FDD.diagnosticarN(sim, {}, N)`, N ≤ 6 |
+| los seis escenarios con su respuesta esperada | `FDD_ESCENARIOS` |
+| datos para dibujar la enfriadora | §10 i del informe |
+| motivos de rechazo con su texto | `FDD.motivos` |
+
+**Tres globales y nada más:** `FDD_DATOS`, `FDD`, `FDD_ESCENARIOS`.

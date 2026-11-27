@@ -149,7 +149,7 @@ var FDD_ESCENARIOS = [
  {
   "id": "incipiente_con_ruido",
   "titulo": "Defecto incipiente que el ruido esconde",
-  "para_que": "El límite del método. Hay un condensador sucio naciente y el motor dice `sano`. Es el 0,6951 de detección incipiente del informe, visto en un caso concreto.",
+  "para_que": "El límite del método. Hay un condensador sucio naciente y el motor dice `sano`. Es el 0,6951 de detección incipiente del informe, visto en un caso concreto. Este es además el caso que destapó el defecto 2 de la versión 1.0.0: la lectura 1 decía `sano` y diagnosticarN, que ignoraba la semilla, respondía `condensador_sucio`. Ahora la lectura 1 es la misma que da diagnosticar() y las lecturas discrepan, así que no se emite diagnóstico.",
   "regla_de_seleccion": "mediana de confianza entre los 2525 casos de severidad 0.15 que el bosque NO acierta dentro del dominio de entrenamiento.",
   "entradas": {
    "tAire": 32,
@@ -185,7 +185,41 @@ var FDD_ESCENARIOS = [
     "res_SH_evap",
     "res_rp",
     "res_approach_ev"
-   ]
+   ],
+   "persistencia": {
+    "N3": {
+     "coinciden": false,
+     "decision": null,
+     "clases": [
+      "sano",
+      "condensador_sucio",
+      "condensador_sucio"
+     ]
+    },
+    "N5": {
+     "coinciden": false,
+     "decision": null,
+     "clases": [
+      "sano",
+      "condensador_sucio",
+      "condensador_sucio",
+      "condensador_sucio",
+      "sano"
+     ]
+    },
+    "N6": {
+     "coinciden": false,
+     "decision": null,
+     "clases": [
+      "sano",
+      "condensador_sucio",
+      "condensador_sucio",
+      "condensador_sucio",
+      "sano",
+      "sano"
+     ]
+    }
+   }
   }
  },
  {

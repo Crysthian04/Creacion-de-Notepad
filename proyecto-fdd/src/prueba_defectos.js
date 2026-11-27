@@ -41,7 +41,13 @@ chk("diagnosticarN(6) usa las 6",F.diagnosticarN(sb,{},6).lecturas.length,6);
 chk("diagnosticarN topa en 6",F.diagnosticarN(sb,{},99).N,6);
 console.log("  => CORREGIDO: 6 realizaciones por nodo, elegidas por `semilla % 6`.");
 
-console.log("\nDEFECTO (c) — guarda de capacidad: 519 nodos marcados `ciclado`.");
+console.log("\nDEFECTO (c) — guarda de capacidad: 567 nodos marcados `ciclado`.");
+console.log("  Nota sobre los números: el Word dice 519. Allí se contaron los nodos");
+console.log("  con y_capacidad < y_min sobre las 4 620 ranuras del array, duplicados");
+console.log("  de `sano` incluidos, y salen exactamente 519. Los marcados `ciclado`");
+console.log("  son 623 sobre esas mismas 4 620 ranuras y 567 sobre las 4 284");
+console.log("  alcanzables (a `sano` solo se le consulta la severidad 0). Los 519 son");
+console.log("  un subconjunto de los 623. El número que usa este motor es 567.");
 console.log("  NO corregido, por decisión del proyecto: exige tocar src/ciclo.py.");
 console.log("  Causa raíz: en src/ciclo.py:571-581 la bandera `ciclado` se pone ANTES");
 console.log("  del reintento a y_min, y el reintento se rechaza porque");

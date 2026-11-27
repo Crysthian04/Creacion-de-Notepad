@@ -1,5 +1,7 @@
 # Motor FDD para el modelo 3D — informe de entrega
 
+**Versión 1.0.1.**
+
 **Enfriadora de 100 TR con R-134a, simulada; no es el equipo del KFC.**
 
 Proyecto final, curso 0251, UTP. Sustentación del 2 de diciembre de 2026.
@@ -10,26 +12,115 @@ necesita saber está aquí, y nada de lo que está aquí se decide en el 3D.
 El motor queda **congelado** con la entrega de `FDD_para_3D.zip`. Cualquier
 cambio posterior exige un zip nuevo con versión nueva.
 
+La 1.0.1 corrige dos defectos que encontró la auditoría independiente de la
+1.0.0 y pone el modelo entrenado en la rama. Está en el §1 bis.
+
 ---
 
 ## 0. Resumen de una página
 
 | | |
 |---|---|
+| Versión | **1.0.1** (`FDD_DATOS.version`) |
 | Qué se entrega | tres `.js` sin dependencias + dos páginas de prueba |
 | Nombres globales | `FDD_DATOS`, `FDD`, `FDD_ESCENARIOS` (uno por archivo) |
-| Tamaño total | 8,96 MB (de los cuales 8,92 MB son datos) |
-| `diagnosticar()` en Chromium | 0,007 ms |
+| Tamaño total | 9,03 MB en tres .js (de los cuales 9,00 MB son datos) |
+| `diagnosticar()` en Chromium | 0,006 ms |
 | Carga completa de la página | 233 ms con `<script src>`, 326 ms en línea |
-| Pruebas de aceptación | 53 de 53 correctas, en las dos formas de carga |
+| Pruebas de aceptación | **59 de 59** correctas, en las dos formas de carga |
 | Suite de Python | 213 pasadas, 0 fallidas |
-| Defectos de la auditoría | (a) corregido · (b) corregido · (c) **documentado y cercado, no corregido** · (d) corregido |
+| Defectos de la auditoría de la 1.0.0 | (a) corregido · (b) corregido · (c) **documentado y cercado, no corregido** · (d) corregido |
+| Defectos de la auditoría de la 1.0.1 | rótulo de la temperatura de condensación: **corregido** · `diagnosticarN` ignoraba la semilla: **corregido** |
 | Cifras del informe | las seis reproducidas desde el `.joblib`, coinciden a 1e-12 |
+| Modelo entrenado | **en la rama**: `resultados/modelo_rf.joblib.xz`, 44,8 MB, sin Git LFS |
 
 Lo que el motor hace: interpola un mapa de 4 284 estados termodinámicos ya
 resueltos, arma once residuos, los pasa por un bosque de 100 árboles y devuelve
 una clase con sus votos. Lo que el motor **no** hace: resolver termodinámica en
 el navegador, y responder fuera del dominio en que se entrenó.
+
+---
+
+## 1 bis. Qué cambió en la versión 1.0.1
+
+Tres cosas, ni una más.
+
+### Defecto 1 — `T_condensacion_C` estaba mal rotulado. Corregido.
+
+La 1.0.0 ponía `T_condensacion_C: e.T3_C`, y `T3_C` es `med["T_liq"]`
+(`src/exportador_web.py:458`): la temperatura del **líquido subenfriado**. En el
+punto sano de referencia daba 34,81 °C con la descarga a 1 018,39 kPa, es decir
+un condensador de aire condensando a 4,81 K por encima del aire, que no existe.
+
+Corregido con dos campos nuevos, precalculados en Python, porque son dos cosas
+distintas y conviene no confundirlas:
+
+| campo del motor | qué es | en el punto sano |
+|---|---|---|
+| `T_condensacion_C` | saturación del R-134a a `P_descarga`, por CoolProp (campo de malla `T_cond_sat_C`) | **40,0658 °C** |
+| `T_condensacion_refrigerante_C` | la que resuelve el solver para el refrigerante (`T_cond_ref_C`) | 40,0658 °C |
+| `T_liquido_C` | lo que marca `T_liq`, el valor que la 1.0.0 rotulaba mal | 34,8059 °C |
+
+El approach del condensador al aire pasa de un imposible 4,81 K a **10,07 K**.
+
+**Por qué dos campos y no uno.** Coinciden en **10 de las 11 clases**. Divergen
+solo en `incondensables`, y a propósito: `src/ciclo.py:167` sube `P_des` *sin*
+alterar `T_cond`, porque el aire atrapado aporta presión parcial mientras el
+refrigerante sigue condensando a su propia saturación. A severidad 0,55 la
+diferencia es de **2,9895 K** (43,2016 frente a 40,2121 °C). Esa diferencia **es**
+el síntoma de la falla, así que borrarla sería perder información.
+
+Para el 3D: `T_condensacion_C` es lo que deduciría quien lee el manómetro de
+alta, y es la que conviene mostrar. `T_condensacion_refrigerante_C` está ahí
+para quien quiera explicar por qué en `incondensables` las dos no cuadran.
+
+### Defecto 2 — `diagnosticarN` ignoraba la semilla. Corregido.
+
+La 1.0.0 usaba siempre las realizaciones 0 a N−1, de modo que la **lectura 1 de
+`diagnosticarN` no era la lectura que acababa de dar `diagnosticar()`** con esa
+semilla. Ahora empieza en `semilla % 6` y avanza en círculo, así que la lectura 1
+coincide siempre con `diagnosticar()`.
+
+**Qué valores de N cambiaron, escenario por escenario:**
+
+| escenario | semilla | N que cambió | antes | ahora |
+|---|---|---|---|---|
+| 1 `sano_nominal` | 0 | ninguno | — | — |
+| 2 `condensador_sucio_claro` | 5 | ninguna **decisión**; cambia el orden de lecturas (ahora 5, 0, 1) | `condensador_sucio` | `condensador_sucio` |
+| 3 `incipiente_con_ruido` | 5 | **N = 3** | `condensador_sucio` | **no emite** |
+| 3 `incipiente_con_ruido` | 5 | N = 5 y N = 6: decisión igual, orden distinto | no emite | no emite |
+| 4 `incipiente_sin_ruido` | 5 | no aplica (sin ruido) | — | — |
+| 5 `fuera_de_dominio` | 0 | no aplica (se rechaza antes) | — | — |
+| 6 `persistencia_discrepante` | 0 | ninguno | — | — |
+
+El único cambio de decisión está en el escenario 3, y es exactamente el que la
+auditoría señaló: la lectura suelta decía `sano` y `diagnosticarN(…, 3)`
+respondía `condensador_sucio`, usando tres lecturas que el público no había
+visto. Ahora las lecturas son `sano`, `condensador_sucio`, `condensador_sucio`:
+discrepan, y **no se emite diagnóstico**. La historia cuadra.
+
+Que solo cambiara un N tiene una razón: de los seis escenarios, el único que
+combinaba semilla distinta de 0 **con** bloque de persistencia era el 2, donde
+las seis lecturas coinciden y el orden no importa. El escenario 3 no llevaba
+bloque de persistencia en la 1.0.0; se le añadió en la 1.0.1 justamente para que
+este caso quede probado. Las comprobaciones de `prueba.html` pasaron de 53 a 59.
+
+### El número de los nodos ciclados: 519, 567 y 623
+
+Los tres números son correctos y cuentan cosas distintas. Comprobado sobre la
+malla:
+
+| qué se cuenta | sobre las 4 620 ranuras del array | sobre las 4 284 alcanzables |
+|---|---|---|
+| `y_capacidad < y_min` | **519** | 463 |
+| `ciclado == 1` | **623** | **567** |
+
+El Word dice **519**: allí se contaron los nodos con `y_capacidad < y_min` sobre
+las 4 620 ranuras, duplicados incluidos. Los 519 son un subconjunto de los 623.
+Las 336 ranuras de diferencia entre 4 620 y 4 284 son copias de `sano` en las
+severidades 1 a 4, que nunca se consultan porque a `sano` solo se le pide la
+severidad 0. **El número que usa este motor es 567**, y el encabezado de
+`src/prueba_defectos.js` ya lo dice (en la 1.0.0 decía 519).
 
 ---
 
@@ -148,6 +239,46 @@ de `resultados/metricas.json` en más de 1e-12 (`src/figuras_informe.py`).
 
 Las seis coinciden. Ninguna hubo que ajustar.
 
+### Cuál de los dos bosques da cada cifra
+
+Esto importa para la sustentación, porque **el bosque que corre en el navegador
+no es el que da todas las cifras del Word.** El paquete entrenado lleva dos:
+
+| clave del paquete | `class_weight` | qué cifras da | ¿corre en el navegador? |
+|---|---|---|---|
+| `modelo` | sin pesos | F1 macro **0,7543** y exactitud 0,7376 en la prueba balanceada; detección incipiente **0,6951**; diagnóstico incipiente **0,4770**. En prevalencia daría **0,5851**, que es la fila `prevalencia_sin_class_weight` del informe | **sí**: es el que viaja dentro de `fdd-modelo.js` |
+| `modelo_balanceado` | `"balanced"` | F1 macro **0,5835** en prevalencia realista y la **tabla I.4** de persistencia (las tasas de falsa alarma de 0,36 · 0,15 · 0,08 · 0,03) | **no** |
+
+Consecuencia práctica, para no decir algo que no se sostenga: en pantalla, con
+este motor, se pueden citar el 0,7543, el 0,6951 y el 0,4770, porque los produce
+el mismo bosque que está votando ahí. **El 0,5835 y la tabla I.4 son de la
+variante con pesos por clase, que no corre en el navegador**; si se citan, se
+dice de dónde salen.
+
+### Dónde vive el modelo entrenado
+
+Ya no vive solo en un contenedor. `resultados/modelo_rf.joblib.xz` está **en la
+rama**, 44 787 148 bytes (44,8 MB), SHA-256
+`ed222d8df0756ad46161a1706a761594478592a46ac32ca9b4bb317bd23bf7af`, sin Git LFS
+y de una sola pieza. El original sin comprimir pesa 69 941 924 bytes (69,9 MB) y
+sigue fuera del repositorio; se reconstruye con
+`python -m src.descomprimir_modelo`. Los detalles, las versiones con que carga y
+el resultado de la comprobación están en `resultados/VERIFICAR_MODELO.md`.
+
+Comprobado que el comprimido es el mismo modelo: los **200 árboles** (100 por
+bosque) tienen idénticos `threshold`, `feature`, `children_left`,
+`children_right`, `value` y `n_node_samples`, y `predict_proba` coincide
+**bit a bit, 0,000e+00**, en los dos bosques y los dos conjuntos de prueba.
+
+Un detalle que apareció al comprobarlo y conviene saber: **`predict_proba` con
+`n_jobs=-1` no es reproducible en el último bit.** scikit-learn reparte los 100
+árboles entre hilos y los suma en el orden en que terminan, así que el *mismo*
+modelo, llamado dos veces, difiere de sí mismo en 1 ULP (hasta 3,3e-16). No es
+la compresión; con `n_jobs=1` el orden es fijo y la diferencia desaparece. No
+mueve ninguna cifra del informe (las seis coinciden a 0,0e+00), y explica por
+qué el JavaScript, que acumula en orden lineal, coincide exactamente con Python
+en un hilo.
+
 **Configuración del ruido y de la discrepancia: el demo usa la misma que el
 informe.** Factor de ruido de instrumento 1,0 (las σ de la tabla del §5) y
 discrepancia modelo-planta δ = 0,05 en modo `por_condicion`, es decir
@@ -163,11 +294,11 @@ informe usa `por_condicion`, que es el caso más exigente, y el demo también.
 
 | archivo | tamaño | global que crea | qué es |
 |---|---|---|---|
-| `fdd-modelo.js` | 8,92 MB | `FDD_DATOS` | bosque (100 árboles, profundidad 16) + malla + física + métricas + metadatos |
-| `fdd-motor.js` | 22,6 kB | `FDD` | la API. Sin DOM: no toca `document` ni `window` salvo para publicarse |
-| `fdd-escenarios.js` | 8,1 kB | `FDD_ESCENARIOS` | los seis casos fijos con su respuesta esperada |
+| `fdd-modelo.js` | 9,00 MB | `FDD_DATOS` | bosque (100 árboles, profundidad 16) + malla (73 campos) + física + métricas + metadatos |
+| `fdd-motor.js` | 23,9 kB | `FDD` | la API. Sin DOM: no toca `document` ni `window` salvo para publicarse |
+| `fdd-escenarios.js` | 8,8 kB | `FDD_ESCENARIOS` | los seis casos fijos con su respuesta esperada |
 | `prueba.html` | 10,5 kB | — | prueba de aceptación, carga con `<script src>` |
-| `prueba_en_linea.html` | 8,97 MB | — | la misma prueba con los tres `.js` pegados dentro |
+| `prueba_en_linea.html` | 9,04 MB | — | la misma prueba con los tres `.js` pegados dentro |
 
 Un global por archivo, exactamente tres en total. Verificado con `grep`:
 
@@ -207,11 +338,11 @@ devuelve solo las dos líneas de comentario que dicen que no se usan. Sin
 
 | | `prueba.html` (`<script src>`) | `prueba_en_linea.html` (pegado) |
 |---|---|---|
-| comprobaciones | **53 de 53** | **53 de 53** |
+| comprobaciones | **59 de 59** | **59 de 59** |
 | errores de consola | ninguno | ninguno |
 | carga completa | 233 ms | 326 ms |
-| `simular()` | 0,022 ms | 0,034 ms |
-| `diagnosticar()` | 0,007 ms | 0,009 ms |
+| `simular()` | 0,018 ms | 0,019 ms |
+| `diagnosticar()` | 0,006 ms | 0,007 ms |
 | desborde horizontal a 390 px | 0 px | 0 px |
 
 ---
@@ -355,7 +486,7 @@ para que quepa. Se genera con `src/gen_ejemplos_api.js`.
   "modo_discrepancia": "por_condicion"
  },
  "equipo": "Enfriadora de 100 TR con R-134a, simulada; no es el equipo del KFC.",
- "version": "1.0.0"
+ "version": "1.0.1"
 }
 ```
 
@@ -371,7 +502,9 @@ para que quepa. Se genera con `src/gen_ejemplos_api.js`.
  "retorno_liquido": false,
  "y_capacidad": 0.6037,
  "T_evaporacion_C": 5.3677,
- "T_condensacion_C": 37.6955,
+ "T_condensacion_C": 43.4653,
+ "T_condensacion_refrigerante_C": 43.4653,
+ "T_liquido_C": 37.6955,
  "P_succion_kPa": 354.1507,
  "P_descarga_kPa": 1114.4165,
  "T_agua_entrada_C": 10.5006,
@@ -745,7 +878,8 @@ para que quepa. Se genera con `src/gen_ejemplos_api.js`.
  },
  "rechazo": null,
  "politica": "se emite diagnóstico solo si las 5 lecturas coinciden en la misma clase; si no, no se emite (se mantiene la observación)",
- "nota": "las 5 lecturas son las 5 primeras realizaciones de ruido del mismo punto. Máximo 6."
+ "realizacion_inicial": 0,
+ "nota": "las 5 lecturas son 5 realizaciones de ruido del mismo punto, empezando en la que marca la semilla (0) y avanzando en círculo. La lectura 1 coincide con diagnosticar() a esa semilla. Máximo 6."
 }
 ```
 ## 5. b) y c) Residuos, sensores y ruido
@@ -1011,6 +1145,7 @@ evaporador / entrada al compresor), **2** descarga (salida del compresor),
 la válvula).
 
 ### Punto sano de referencia
+
 | magnitud | valor | unidad | de dónde sale |
 |---|---|---|---|
 | Presión de succión | 36,6488 | psig | sensor `P_suc` de la malla |
@@ -1018,7 +1153,10 @@ la válvula).
 | Presión de succión (abs) | 354,0 | kPa | estado del ciclo, `P1_kPa` |
 | Presión de descarga (abs) | 1018,4 | kPa | estado del ciclo, `P2_kPa` |
 | Temperatura de evaporación | 5,36 | °C | estado del ciclo, `T4_C` |
-| Temperatura de condensación | 34,81 | °C | estado del ciclo, `T3_C` |
+| Temperatura de condensación | 40,07 | °C | saturación del R-134a a P_descarga, CoolProp, campo `T_cond_sat_C` |
+| Temperatura de condensación del refrigerante | 40,07 | °C | la que resuelve el solver, campo `T_cond_ref_C`. Igual a la anterior salvo en `incondensables` |
+| Temperatura del líquido | 34,81 | °C | sensor `T_liq`, campo `T3_C`. **La versión 1.0.0 rotulaba ESTE valor como condensación** |
+| Approach del condensador al aire | 10,07 | K | T_condensación − tAire. Con el valor equivocado daba 4,81 K, que ningún condensador de aire da |
 | Agua helada, entrada | 10,50 | °C | sensor `T_agua_in_ev` |
 | Agua helada, salida | 7,00 | °C | sensor `T_agua_out_ev` (consigna 7,0) |
 | Caudal de agua helada | 16,80 | kg/s | `m_w_ev` de `config/params.py` |
@@ -1036,8 +1174,15 @@ la válvula).
 Obtenido con `FDD.simular({tAire: 30, hr: 80, carga: 0.70, falla: "sano"})`.
 Las presiones de sensor van en **psig** (es lo que lee un manómetro de
 servicio); las del estado del ciclo en **kPa absolutos**. Las dos son
-coherentes: 36,6488 psig × 6,894757 + 101,325 = 1 018,39 kPa frente a los
-1 018,3886 kPa del estado, 0,0003 kPa de diferencia por redondeo.
+coherentes, y aquí va la cuenta bien hecha —la versión 1.0.0 de este informe
+cogía el valor de la **succión** para comprobar la **descarga**:
+
+| | psig × 6,894757 + 101,325 | estado del ciclo | diferencia |
+|---|---|---|---|
+| succión | 36,6488 → **354,01 kPa** | 354,0099 kPa | 0,0003 kPa |
+| descarga | 133,0088 → **1 018,39 kPa** | 1 018,3886 kPa | 0,0003 kPa |
+
+Las dos diferencias son redondeo del psig a cuatro decimales, no desacuerdo.
 
 ---
 
@@ -1084,26 +1229,29 @@ Medido en Chromium bajo `file://`, media de 200 llamadas (`prueba.html`):
 
 | | `<script src>` | en línea |
 |---|---|---|
-| `simular()` | 0,022 ms | 0,034 ms |
-| `diagnosticar()` | **0,007 ms** | 0,009 ms |
+| `simular()` | 0,018 ms | 0,019 ms |
+| `diagnosticar()` | **0,006 ms** | 0,007 ms |
 | carga completa de la página | 233 ms | 326 ms |
 
-El presupuesto era 100 ms para `diagnosticar()`; sobra factor 14 000. Lo que
-cuesta es la **carga inicial**: 233 ms para leer y parsear 8,96 MB. Para el 3D:
+El presupuesto era 100 ms para `diagnosticar()`; sobra factor 16 000. Lo que
+cuesta es la **carga inicial**: 233 ms para leer y parsear 9,04 MB. Para el 3D:
 cargar los `.js` una vez al arrancar, no por escenario.
 
 | archivo | bytes | MB |
 |---|---|---|
-| `fdd-modelo.js` | 8 924 266 | 8,92 |
-| `fdd-motor.js` | 22 615 | 0,02 |
-| `fdd-escenarios.js` | 8 089 | 0,01 |
+| `fdd-modelo.js` | 8 996 107 | 9,00 |
+| `fdd-motor.js` | 24 005 | 0,02 |
+| `fdd-escenarios.js` | 8 972 | 0,01 |
 | `prueba.html` | 10 504 | 0,01 |
-| `prueba_en_linea.html` | 8 965 558 | 8,97 |
-| **total de la carpeta** | | **18 MB** |
+| `prueba_en_linea.html` | 9 039 672 | 9,04 |
+| `INFORME_FDD_PRESENTACION.md` | 63 541 | 0,06 |
+| `LEEME.txt` | 2 932 | 0,00 |
+| **total de la carpeta** | **18 145 733** | **18,15** |
 
 Nota sobre el tamaño: en el plan estimé ~7,9 MB para `fdd-modelo.js` y salieron
-**8,92 MB**, un 13 % más. La diferencia son las 6 realizaciones de ruido (la
-malla pasó de 4,4 a 5,26 MB), los 13 campos `sano_*` y el bloque de metadatos.
+**9,00 MB**, un 14 % más. La diferencia son las 6 realizaciones de ruido (la
+malla pasó de 4,4 a 5,34 MB), los 13 campos `sano_*`, los dos campos de
+temperatura de condensación de la 1.0.1 y el bloque de metadatos.
 Si hiciera falta recortar, el camino es bajar de 6 a 3 realizaciones (−0,9 MB
 aproximadamente), al coste de que `diagnosticarN` se limite a N = 3.
 
@@ -1134,8 +1282,10 @@ verificada bit a bit: 100 % idéntica, diferencia máxima 0,000e+00.
 | | |
 |---|---|
 | Rama | `claude/fdd-random-forest-audit-gjehhl` |
-| Commit base de esta entrega | `e80e296d68323efd412ab32ef9384fa3600b9b37` |
-| Modelo | `resultados/modelo_rf.joblib`, 69 941 924 bytes |
+| Commit de la 1.0.0 | `673de3a` |
+| Commit base de la 1.0.1 | se indica al entregar |
+| Modelo, sin comprimir | `resultados/modelo_rf.joblib`, 69 941 924 bytes, SHA-256 `27fb5066…0ec1` (fuera del repositorio) |
+| Modelo, en la rama | `resultados/modelo_rf.joblib.xz`, 44 787 148 bytes, SHA-256 `ed222d8d…f7af` |
 | Bosque | 100 árboles, profundidad máxima 16, 96 202 nodos, 48 151 hojas |
 | Semilla maestra | 20260902 · semilla del ruido de malla 20261110 |
 
@@ -1148,6 +1298,10 @@ Scripts que generan la entrega, todos reproducibles:
 | `src/gen_prueba_en_linea.py` | `prueba_en_linea.html` |
 | `src/gen_tablas_informe.js` | las tablas de datos de este informe |
 | `src/prueba_defectos.js` | la prueba de los cuatro defectos del §1 |
+| `src/comprimir_modelo.py` | `resultados/modelo_rf.joblib.xz` |
+| `src/descomprimir_modelo.py` | el `.joblib` de vuelta, en un clon limpio |
+| `src/reunir_modelo.py` | reúne las piezas, si alguna vez hiciera falta partirlo |
+| `src/verificar_modelo.py` | la comprobación de `resultados/VERIFICAR_MODELO.md` |
 
 ### Suite completa de Python
 
@@ -1219,7 +1373,7 @@ TODAS LAS COMPROBACIONES PASAN
 
 ### Prueba de aceptación en Chromium
 
-`prueba.html` y `prueba_en_linea.html`, las dos: **53 de 53 comprobaciones
+`prueba.html` y `prueba_en_linea.html`, las dos: **59 de 59 comprobaciones
 correctas**, sin errores de consola, sin desborde horizontal a 390 px. Las 53
 comprobaciones son, por cada escenario, la clase, la confianza a cuatro
 decimales, que los votos sumen 100, los once conteos de votos, los residuos
@@ -1256,7 +1410,24 @@ la semilla 13 dé la realización 1); más el tiempo de `diagnosticar()`.
 8. **A.5 sigue abierto:** la malla guarda 6 realizaciones de ruido por nodo,
    pero `consultar()` solo expone la 0 por la vía directa; las otras cinco se
    alcanzan por `semilla`. No afecta a ningún resultado.
-9. **`V_agua_ev` está en kg/s con un nombre volumétrico.** Defecto de
+9. **`sensores[].medido` NO lleva ruido, y `fuera_del_ruido` tampoco sirve
+   para encender nada.** Los campos `med_*` salen de la malla limpia: son
+   idénticos en las seis semillas. Y `fuera_del_ruido` compara `medido` con
+   `sano_predicho`, los dos sin ruido, así que en un punto sano la diferencia es
+   exactamente 0 y **no enciende ningún sensor**, mientras el clasificador está
+   viendo cuatro residuos fuera de banda. En el caso incipiente pasa lo
+   contrario: enciende seis sensores y el modelo dice `sano`.
+
+   **Lo que el clasificador ve son los once residuos CON ruido**
+   (`residuos[].con_ruido` y su `fuera_de_banda`), no los sensores. Quien
+   construya una interfaz no debe presentar `sensores[].medido` como «lo que
+   marca el sensor»: para encender un sensor, úsense los `residuos[].sensores`
+   de los residuos que tengan `fuera_de_banda = true`. Se deja así, sin cambiar
+   la API, porque el motor está congelado; queda documentado aquí.
+10. **`predict_proba` con `n_jobs=-1` no es reproducible en el último bit**
+   (hasta 3,3e-16 entre dos llamadas al mismo modelo), por el orden de la suma
+   entre hilos. No mueve ninguna cifra; se comprueba con `n_jobs=1`.
+11. **`V_agua_ev` está en kg/s con un nombre volumétrico.** Defecto de
    nomenclatura, no de cálculo; no se corrige para no romper la equivalencia
    bit a bit con el modelo entrenado.
 
@@ -1266,7 +1437,7 @@ la semilla 13 dé la realización 1); más el tiempo de `diagnosticar()`.
 
 Con la entrega de `FDD_para_3D.zip`, la API, los datos y los seis escenarios
 quedan fijos. Si hace falta cambiar algo, se entrega un zip nuevo con versión
-nueva (`FDD_DATOS.version`, hoy `1.0.0`) y se dice qué cambió. El modelo 3D
+nueva (`FDD_DATOS.version`, hoy `1.0.1`) y se dice qué cambió. El modelo 3D
 puede construirse contra esta versión sin miedo a que se mueva debajo.
 
 **Enfriadora de 100 TR con R-134a, simulada; no es el equipo del KFC.**

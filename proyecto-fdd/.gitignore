@@ -4,10 +4,12 @@ __pycache__/
 resultados/log_*.txt
 data/*_rapido.parquet
 data/*_humo.parquet
+# El .joblib sin comprimir no entra (69,9 MB). El .xz SÍ entra: `*.joblib` no
+# lo capta, y es a propósito — es el único sitio donde vive `modelo_balanceado`.
 resultados/*.joblib
 
 # Artefactos reconstruibles de la entrega del motor 3D:
 #   python -m src.gen_prueba_en_linea   -> entrega_3d/prueba_en_linea.html
 #   zip desde entrega_3d/               -> FDD_para_3D.zip
-FDD_para_3D.zip
+FDD_para_3D*.zip
 entrega_3d/prueba_en_linea.html

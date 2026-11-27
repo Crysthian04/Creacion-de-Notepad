@@ -76,10 +76,14 @@ const DEF = [
    regla: "mediana de confianza entre los " + g3.length + " casos de severidad " +
           sevMin + " que el bosque NO acierta dentro del dominio de entrenamiento.",
    e: {tAire: c3.t, hr: 80, carga: c3.q, falla: c3.cl, severidad: c3.sv, semilla: c3.r},
-   ruido: true,
+   ruido: true, N: [3, 5, 6],
    para_que: "El límite del método. Hay un condensador sucio naciente y el motor " +
              "dice `sano`. Es el 0,6951 de detección incipiente del informe, visto " +
-             "en un caso concreto."},
+             "en un caso concreto. Este es además el caso que destapó el defecto 2 " +
+             "de la versión 1.0.0: la lectura 1 decía `sano` y diagnosticarN, que " +
+             "ignoraba la semilla, respondía `condensador_sucio`. Ahora la lectura 1 " +
+             "es la misma que da diagnosticar() y las lecturas discrepan, así que no " +
+             "se emite diagnóstico."},
   {id: "incipiente_sin_ruido", titulo: "El mismo punto, con residuos limpios",
    regla: "mismas entradas que `incipiente_con_ruido`, diagnosticado con " +
           "ruido:false. Aísla el efecto del ruido de instrumento: no es otro defecto.",

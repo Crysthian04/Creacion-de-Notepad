@@ -364,6 +364,14 @@ CAMPOS_ESTADO = (
     "y_capacidad", "m_r", "caudal_sec_ev", "caudal_sec_cd",
     "P1_kPa", "P2_kPa", "P3_kPa", "P4_kPa",
     "T1_C", "T2_C", "T3_C", "T4_C",
+    # Temperatura de condensación. Dos campos porque son dos cosas distintas:
+    #   T_cond_sat_C  = saturación del refrigerante a P_descarga (lo que deduce
+    #                   quien lee el manómetro de alta).
+    #   T_cond_ref_C  = la que el solver resuelve para el refrigerante.
+    # Coinciden en 10 de las 11 clases. En `incondensables` divergen a propósito:
+    # `src/ciclo.py:167` sube P_des SIN alterar T_cond, porque el aire aporta
+    # presión parcial y el refrigerante sigue condensando a su propia saturación.
+    "T_cond_sat_C", "T_cond_ref_C",
     "h1_kJkg", "h2_kJkg", "h3_kJkg", "h4_kJkg",
     "T_sec_in_ev", "T_sec_out_ev", "desviacion_setpoint",
     "W_elec_W", "Q_L_W", "COP", "fraccion_marcha",
@@ -403,6 +411,23 @@ def mapa_residuo_ruidoso(topo) -> dict[str, str]:
     """
     from src.features import columnas_residuos
     return dict(zip(columnas_residuos(topo), columnas_ruidosas(topo)))
+
+
+_CACHE_TSAT: dict[tuple[float, str], float] = {}
+
+
+def _t_sat(p_pa: float, refrigerante: str) -> float:
+    """Temperatura de saturación a la presión dada, en °C, por CoolProp.
+
+    R-134a es puro, así que burbuja y rocío coinciden; se usa Q=0. Con memoria
+    porque la malla pregunta lo mismo muchas veces y PropsSI no es gratis.
+    """
+    import CoolProp.CoolProp as CP
+
+    clave = (round(p_pa, 6), refrigerante)
+    if clave not in _CACHE_TSAT:
+        _CACHE_TSAT[clave] = CP.PropsSI("T", "P", p_pa, "Q", 0, refrigerante) - 273.15
+    return _CACHE_TSAT[clave]
 
 
 def _estado_punto(t_amb: float, carga: float, clase: str, f: float, p,
@@ -456,6 +481,11 @@ def _estado_punto(t_amb: float, carga: float, clase: str, f: float, p,
         "P1_kPa": deg.P_suc_pa / 1000.0, "P2_kPa": deg.P_des_pa / 1000.0,
         "P3_kPa": deg.P_des_pa / 1000.0, "P4_kPa": deg.P_suc_pa / 1000.0,
         "T1_C": med["T_suc"], "T2_C": med["T_des"], "T3_C": med["T_liq"], "T4_C": deg.T_evap,
+        # T3_C es la temperatura del LÍQUIDO subenfriado, no la de condensación:
+        # no debe rotularse como condensación (defecto detectado en la auditoría
+        # del motor 1.0.0).
+        "T_cond_sat_C": _t_sat(deg.P_des_pa, p.refrigerante),
+        "T_cond_ref_C": deg.T_cond,
         "h1_kJkg": deg.h1 / 1000.0, "h2_kJkg": deg.h2a / 1000.0,
         "h3_kJkg": deg.h3 / 1000.0, "h4_kJkg": deg.h4 / 1000.0,
         "T_sec_in_ev": deg.T_sec_in_ev, "T_sec_out_ev": deg.T_sec_out_ev,

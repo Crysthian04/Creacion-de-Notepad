@@ -267,16 +267,34 @@ ancho de teléfono y con tema claro y oscuro según el sistema.
 
 ### Qué se puede correr en un clon limpio, y qué no
 
-`resultados/modelo_rf.joblib` **está excluido del repositorio** (`.gitignore`): el modelo
-serializado pesaba 244 MB, por encima del límite de 100 MB de GitHub. Consecuencia práctica:
+**El modelo ya está en la rama**, comprimido: `resultados/modelo_rf.joblib.xz`.
 
-| | En un clon limpio |
-|---|---|
-| `pytest tests/` menos `test_exportador.py` | **corre** |
-| `pytest tests/test_inferencia_js.py` | **corre** — el contrato del visualizador se verifica siempre |
-| `pytest tests/test_exportador.py` (5 pruebas) | **NO corre**: `FileNotFoundError` del `.joblib` |
-| `python -m src.exportador_web` | **NO corre**: carga el `.joblib` antes de nada |
-| `python -m src.exportador_web --solo-malla` | **corre**: la malla depende del solver, no del modelo |
+Corrección de un dato que este README daba mal: el `.joblib` **no pesa 244 MB**. El artefacto
+actual pesa **69 941 924 bytes (69,9 MB / 66,7 MiB)**, y comprimido con `xz` entra en el
+repositorio sin Git LFS. El 244 MB venía de una serialización anterior y no corresponde a
+ningún archivo del proyecto hoy.
+
+En un clon limpio, antes de correr cualquier cosa que cargue el modelo:
+
+```bash
+python -m src.descomprimir_modelo    # escribe resultados/modelo_rf.joblib desde el .xz
+python -m src.verificar_modelo       # comprueba sha256, versiones y las seis cifras
+```
+
+| | En un clon limpio, sin descomprimir | después de `descomprimir_modelo` |
+|---|---|---|
+| `pytest tests/` menos `test_exportador.py` | **corre** | corre |
+| `pytest tests/test_inferencia_js.py` | **corre** | corre |
+| `pytest tests/test_exportador.py` (5 pruebas) | **NO corre**: `FileNotFoundError` del `.joblib` | **corre** |
+| `python -m src.exportador_web` | **NO corre**: carga el `.joblib` antes de nada | **corre** |
+| `python -m src.exportador_web --solo-malla` | **corre**: la malla depende del solver, no del modelo | corre |
+
+El paquete lleva **dos** bosques y no son intercambiables:
+
+| clave del paquete | `class_weight` | qué cifras da | ¿corre en el navegador? |
+|---|---|---|---|
+| `modelo` | sin pesos | F1 macro 0,7543 en la prueba balanceada; detección incipiente 0,6951; diagnóstico 0,4770. En prevalencia daría 0,5851 (`prevalencia_sin_class_weight`) | **sí**: es el que viaja dentro de `entrega_3d/fdd-modelo.js` |
+| `modelo_balanceado` | `"balanced"` | F1 macro **0,5835** en prevalencia realista y la **tabla I.4** de persistencia | no |
 
 Las cinco pruebas que no corren son precisamente las que verifican la **equivalencia exacta entre el
 JavaScript y scikit-learn**. Ese resultado se obtuvo y está declarado más abajo, pero **no es

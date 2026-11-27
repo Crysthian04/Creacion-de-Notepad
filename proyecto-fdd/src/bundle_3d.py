@@ -271,7 +271,7 @@ def construir(verbose: bool = True) -> Path:
         f"  var meta = {meta};\n"
         "  return {modelo: modelo, malla: malla, fisica: fisica,\n"
         "          metricas: metricas, meta: meta,\n"
-        "          version: \"1.0.0\",\n"
+        "          version: \"1.0.1\",\n"
         "          equipo: \"Enfriadora de 100 TR con R-134a, simulada; "
         "no es el equipo del KFC.\"};\n"
         "})();\n"
