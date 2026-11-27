@@ -79,6 +79,14 @@ SEMILLA_MALLA = 20261110          # propia y EXPORTADA; ver nota de abajo
 FACTOR_RUIDO_MALLA = 1.0          # el mismo del caso base del informe
 PREFIJO_RUIDOSO = "res_ruidoso_"
 DECIMALES_RUIDOSO = 6             # dos más que los campos de visualización
+# Realizaciones de ruido por nodo. Seis porque `diagnosticarN` del motor de la
+# sustentación admite N <= 6: una política de persistencia necesita N lecturas
+# INDEPENDIENTES del mismo punto, y entre dos lecturas de la misma máquina en el
+# mismo punto de operación lo único que cambia es el ruido de instrumento.
+# La realización 0 es, bit a bit, la que ya existía: se sortea del mismo
+# generador y en primer lugar.
+N_REALIZACIONES_RUIDO = 6
+PREFIJO_SANO = "sano_"
 # `SEMILLA_MALLA` NO se deriva de `SEMILLA_MAESTRA`: añadir un flujo al árbol de
 # semillas del generador cambiaría las semillas con las que se generaron los
 # datasets ya reportados. Esta malla tiene su propio árbol.
@@ -370,6 +378,22 @@ def columnas_ruidosas(topo) -> tuple[str, ...]:
     return tuple(PREFIJO_RUIDOSO + c[len("res_"):] for c in columnas_residuos(topo))
 
 
+def columnas_sanas(topo) -> tuple[str, ...]:
+    """`sano_P_suc`, … : lo que el gemelo SANO predice que mediría cada sensor.
+
+    El modelo 3D dibuja, sensor a sensor, el valor medido junto al valor sano
+    esperado. Hasta ahora la malla solo llevaba el medido.
+
+    OJO al interpretarlos: los residuos NO son la resta de estas dos columnas.
+    Se calculan sobre variables DERIVADAS —sobrecalentamiento, subenfriamiento,
+    COP…—, no sobre las mediciones crudas, y además el bloque ruidoso usa como
+    referencia el gemelo DESAFINADO, no este. Sirven para mostrar la desviación
+    de cada sensor, no para recomponer el residuo.
+    """
+    from src.topologia import variables_medibles
+    return tuple(PREFIJO_SANO + k for k in variables_medibles(topo))
+
+
 def mapa_residuo_ruidoso(topo) -> dict[str, str]:
     """`res_SH_evap` -> `res_ruidoso_SH_evap`.
 
@@ -444,6 +468,9 @@ def _estado_punto(t_amb: float, carga: float, clase: str, f: float, p,
         "fraccion_marcha": min(1.0, q_demandada / deg.Q_L) if deg.Q_L > 0 else float("nan"),
     }
     fila.update({f"med_{k}": med[k] for k in variables_medibles(topo)})
+    # Lo que el gemelo SANO predice para cada sensor, en las mismas condiciones.
+    med_sano = sano.dict_medible()
+    fila.update({PREFIJO_SANO + k: med_sano[k] for k in variables_medibles(topo)})
     fila.update(res)
 
     if eps is not None:
@@ -454,14 +481,23 @@ def _estado_punto(t_amb: float, carga: float, clase: str, f: float, p,
         # `diagnosticar` la rechaza, igual que un punto sin estado estacionario.
         sano_modelo = resolver_ciclo(cond, p_modelo, AjustesCiclo())
         if sano_modelo.convergio:
+            # UN solo generador para las N realizaciones: la primera consume
+            # exactamente los mismos números que antes, así que la realización 0
+            # reproduce bit a bit el bloque `res_ruidoso_*` ya publicado.
             rng = rng_desde(semilla_ruido)
-            medido = aplicar_ruido(deg.dict_medible(), rng, factor_ruido)
-            res_r = calcular_residuos(
-                derivadas_desde_medicion(medido, p),
-                derivadas_desde_medicion(sano_modelo.dict_medible(), p_modelo), topo)
-            fila.update({PREFIJO_RUIDOSO + k[len("res_"):]: v for k, v in res_r.items()})
+            der_ref = derivadas_desde_medicion(sano_modelo.dict_medible(), p_modelo)
+            medible_deg = deg.dict_medible()
+            realizaciones = []
+            for _ in range(N_REALIZACIONES_RUIDO):
+                medido = aplicar_ruido(medible_deg, rng, factor_ruido)
+                realizaciones.append(calcular_residuos(
+                    derivadas_desde_medicion(medido, p), der_ref, topo))
+            fila.update({PREFIJO_RUIDOSO + k[len("res_"):]: v
+                         for k, v in realizaciones[0].items()})
+            fila["_realizaciones"] = realizaciones
         else:
             fila.update({c: float("nan") for c in columnas_ruidosas(topo)})
+            fila["_realizaciones"] = None
     return fila
 
 
@@ -473,6 +509,8 @@ def _fila_vacia(p) -> dict:
     fila.update({c: float("nan") for c in CAMPOS_ESTADO})
     fila.update({f"med_{k}": float("nan") for k in variables_medibles(p.topologia)})
     fila.update({c: float("nan") for c in columnas_ruidosas(p.topologia)})
+    fila.update({c: float("nan") for c in columnas_sanas(p.topologia)})
+    fila["_realizaciones"] = None
     fila.update({c: float("nan") for c in columnas_residuos(p.topologia)})
     return fila
 
@@ -523,8 +561,14 @@ def generar_malla(p, temperaturas=TEMPERATURAS, cargas=CARGAS,
 
     campos = (list(CAMPOS_ESTADO)
               + [f"med_{k}" for k in variables_medibles(topo)]
+              + list(columnas_sanas(topo))
               + list(columnas_residuos(topo))
               + list(columnas_ruidosas(topo)))
+    cols_ruido = list(columnas_ruidosas(topo))
+    # Las N realizaciones van en un bloque aparte, indexado `nodo*N + r`.
+    # La realización 0 queda DUPLICADA en `datos.res_ruidoso_*`: se verifica
+    # más abajo que ambas coinciden, para que la duplicación no pueda derivar.
+    realiz = {c: np.full(len(tareas) * N_REALIZACIONES_RUIDO, np.nan) for c in cols_ruido}
     datos = {c: np.full(len(tareas), np.nan) for c in campos}
     discretos = {c: np.zeros(len(tareas), dtype=int) for c in CAMPOS_DISCRETOS}
     regimenes: list[str] = []
@@ -544,7 +588,22 @@ def generar_malla(p, temperaturas=TEMPERATURAS, cargas=CARGAS,
             discretos[c][k] = fila[c]
         for c in campos:
             datos[c][k] = fila.get(c, np.nan)
+        reals = fila.get("_realizaciones")
+        if reals is not None:
+            for r, res_r in enumerate(reals):
+                base = k * N_REALIZACIONES_RUIDO + r
+                for limpio, ruidoso in zip(columnas_residuos(topo), cols_ruido):
+                    realiz[ruidoso][base] = res_r[limpio]
 
+    # La realización 0 del bloque debe ser, valor a valor, `datos.res_ruidoso_*`.
+    for c in cols_ruido:
+        a = datos[c]
+        b = realiz[c][0::N_REALIZACIONES_RUIDO]
+        iguales = (a == b) | (np.isnan(a) & np.isnan(b))
+        if not iguales.all():
+            raise AssertionError(
+                f"la realización 0 de `{c}` no coincide con datos.{c} en "
+                f"{int((~iguales).sum())} nodos")
     sin_ruidoso = int(np.isnan(datos[columnas_ruidosas(topo)[0]]).sum())
     if verbose:
         print(f"  puntos sin estado estacionario: {sin_estado} "
@@ -557,7 +616,8 @@ def generar_malla(p, temperaturas=TEMPERATURAS, cargas=CARGAS,
             "severidades": list(severidades), "clases": list(nombres),
             "campos": campos, "datos": datos, "discretos": discretos,
             "regimenes": regimenes, "sin_estado": sin_estado, "n": len(tareas),
-            "sin_ruidoso": sin_ruidoso,
+            "sin_ruidoso": sin_ruidoso, "realizaciones": realiz,
+            "n_realizaciones": N_REALIZACIONES_RUIDO,
             "ruido": {"semilla": SEMILLA_MALLA,
                       "factor_ruido": FACTOR_RUIDO_MALLA,
                       "nivel_discrepancia": NIVEL_DISCREPANCIA,
@@ -700,6 +760,9 @@ def exportar_malla(malla: dict, p, ruta: Path | None = None) -> Path:
     # El bloque ruidoso alimenta al clasificador, no a una etiqueta de pantalla:
     # lleva dos decimales más que los campos de visualización.
     dec.update({c: DECIMALES_RUIDOSO for c in columnas_ruidosas(p.topologia)})
+    reals = malla.get("realizaciones") or {}
+    n_real = malla.get("n_realizaciones", 1)
+    realiz_js = ",".join(f'"{c}":{_arr(v, DECIMALES_RUIDOSO)}' for c, v in reals.items())
     celdas = malla.get("celda_bilineal")
     if celdas is None:
         celdas = decidir_celdas(malla)
@@ -743,6 +806,16 @@ def exportar_malla(malla: dict, p, ruta: Path | None = None) -> Path:
               f'nodos reduciria la desviacion tipica a la mitad y desharia en silencio el '
               f'efecto que el bloque existe para representar.",\n'
               f'  "residuo_ruidoso": {json.dumps(mapa_residuo_ruidoso(p.topologia))},\n'
+              f'  "columnas_sanas": {json.dumps(list(columnas_sanas(p.topologia)))},\n'
+              f'  "nota_columnas_sanas": "sano_X es lo que el gemelo SANO predice que '
+              f'mediria el sensor X. Los residuos NO son la resta de med_X menos sano_X: '
+              f'se calculan sobre variables derivadas, y el bloque ruidoso usa como '
+              f'referencia el gemelo desafinado.",\n'
+              f'  "realizaciones_ruido": {{"n":{n_real},'
+              f'"indice":"idx = nodo*{n_real} + r, con r en [0,{n_real - 1}]",'
+              f'"nota":"la realizacion 0 es identica a datos.res_ruidoso_*; se verifica '
+              f'en la exportacion",'
+              f'"campos":{{{realiz_js}}}}},\n'
               f'  "unidades_residuos": {json.dumps(unidades_residuos(p.topologia), ensure_ascii=False)},\n'
               f'  "ruido_malla": {json.dumps(malla.get("ruido", {}))},\n'
               f'  "nota_ruido_malla": "`res_*` son limpios y sirven para el diagrama P-h. '

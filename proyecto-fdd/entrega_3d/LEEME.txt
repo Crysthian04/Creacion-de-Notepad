@@ -1,0 +1,41 @@
+FDD_para_3D — motor de diagnóstico FDD para el modelo 3D de la sustentación.
+
+Enfriadora de 100 TR con R-134a, simulada; no es el equipo del KFC.
+
+Proyecto final, curso 0251, UTP. Sustentación del 2 de diciembre de 2026.
+Versión 1.0.0 del motor. Commit base: e80e296d68323efd412ab32ef9384fa3600b9b37.
+
+QUÉ HAY AQUÍ
+  INFORME_FDD_PRESENTACION.md   Léelo primero. Es el contrato completo: la API,
+                                los residuos, los sensores y dónde van montados,
+                                las clases, la tabla de signos, los seis
+                                escenarios, los datos para dibujar la máquina,
+                                el rendimiento y las limitaciones.
+  fdd-modelo.js                 Los datos. Crea el global FDD_DATOS.
+  fdd-motor.js                  La API. Crea el global FDD. Sin DOM.
+  fdd-escenarios.js             Los seis casos fijos. Crea FDD_ESCENARIOS.
+  prueba.html                   Prueba de aceptación, con <script src>.
+  prueba_en_linea.html          La misma, con los tres .js pegados dentro.
+
+CÓMO EMPEZAR
+  Abre prueba.html con doble clic. No necesita internet ni servidor.
+  Debe decir "53 de 53 comprobaciones correctas".
+
+CÓMO INCRUSTARLO
+  <script src="fdd-modelo.js"></script>
+  <script src="fdd-motor.js"></script>
+  <script src="fdd-escenarios.js"></script>
+  ...en ese orden. Después:
+     var sim = FDD.simular({tAire: 30, carga: 0.70, falla: "condensador_sucio",
+                            severidad: 0.55, semilla: 0});
+     var dia = FDD.diagnosticarN(sim, {}, 3);
+
+  Usa diagnosticarN con N >= 3, no diagnosticar() a secas: con una sola lectura
+  ruidosa la clase "sano" solo acierta el 58,93 % de las veces. Está explicado
+  en el §9 del informe.
+
+  Carga los .js UNA vez al arrancar: parsearlos cuesta 233 ms, diagnosticar
+  cuesta 0,007 ms.
+
+EL MOTOR ESTÁ CONGELADO
+  Cualquier cambio exige un zip nuevo con versión nueva.
