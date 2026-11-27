@@ -1283,7 +1283,7 @@ verificada bit a bit: 100 % idéntica, diferencia máxima 0,000e+00.
 |---|---|
 | Rama | `claude/fdd-random-forest-audit-gjehhl` |
 | Commit de la 1.0.0 | `673de3a` |
-| Commit base de la 1.0.1 | se indica al entregar |
+| Commit de la 1.0.1 | `4375d284308c9fb42a21f4075049fd201605502c` |
 | Modelo, sin comprimir | `resultados/modelo_rf.joblib`, 69 941 924 bytes, SHA-256 `27fb5066…0ec1` (fuera del repositorio) |
 | Modelo, en la rama | `resultados/modelo_rf.joblib.xz`, 44 787 148 bytes, SHA-256 `ed222d8d…f7af` |
 | Bosque | 100 árboles, profundidad máxima 16, 96 202 nodos, 48 151 hojas |
@@ -1315,7 +1315,7 @@ tests/test_exportador.py::test_el_conjunto_evaluado_es_el_completo
   sklearn/utils/validation.py:2827: UserWarning: X does not have valid feature
   names, but RandomForestClassifier was fitted with feature names
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-213 passed, 2 warnings in 174.83s (0:02:54)
+213 passed, 2 warnings in 144.68s (0:02:24)
 ```
 
 ### Prueba de los cuatro defectos (`node src/prueba_defectos.js`)
@@ -1369,6 +1369,37 @@ DEFECTO (d) — ¿el muestreo LHS de entrenamiento incluyó cargas < 0,40?
   => CORREGIDO: el motor se niega en toda la franja no entrenada.
 
 TODAS LAS COMPROBACIONES PASAN
+```
+
+### Verificación del modelo comprimido (`python -m src.verificar_modelo --con-i4`)
+
+```
+=== 1. el bosque, bit a bit ===
+  1a. arrays internos de los árboles
+      modelo               100 de 100 árboles idénticos
+      modelo_balanceado    100 de 100 árboles idénticos
+  1b. predict_proba con n_jobs=1 (orden de suma fijo)
+      modelo               prueba balanceada  IDÉNTICO  máx |dif| 0.000e+00
+      modelo               prevalencia        IDÉNTICO  máx |dif| 0.000e+00
+      modelo_balanceado    prueba balanceada  IDÉNTICO  máx |dif| 0.000e+00
+      modelo_balanceado    prevalencia        IDÉNTICO  máx |dif| 0.000e+00
+  1c. modelo original, dos llamadas con n_jobs=-1: difiere  máx |dif| 3.331e-16
+
+=== 2. las seis cifras, desde el comprimido ===
+  F1 macro, prueba balanceada    0.7542799882  esperado 0.7542799882  dif 0.0e+00  OK
+  exactitud, prueba balanceada   0.7376064096  esperado 0.7376064096  dif 0.0e+00  OK
+  F1 macro, prevalencia          0.5835489759  esperado 0.5835489759  dif 0.0e+00  OK
+  detección incipiente           0.6950819672  esperado 0.6950819672  dif 0.0e+00  OK
+  diagnóstico incipiente         0.4770491803  esperado 0.4770491803  dif 0.0e+00  OK
+
+=== 3. tabla I.4 de persistencia, desde el comprimido ===
+   N  falsa alarma   falla perdida   precisión orden   cobertura
+   1  0.360374  0.121080  0.473104  0.772741   OK
+   2  0.154827  0.185967  0.834378  0.702266   OK
+   3  0.081714  0.217324  0.944840  0.659423   OK
+   5  0.033368  0.263893  0.991862  0.605402   OK
+
+TODO COINCIDE
 ```
 
 ### Prueba de aceptación en Chromium
