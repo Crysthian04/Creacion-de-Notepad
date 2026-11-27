@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="es" data-tema="claro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modelo 3D · Plan de mantenimiento KFC San Francisco</title>
+<style>
+  /* ---- fuentes (el empaquetador las convierte en data URI) ---- */
+  @font-face { font-family: 'Source Serif 4'; font-style: normal; font-weight: 400;
+    font-display: block; src: url("assets/fonts/source-serif-4-latin-400-normal.woff2") format('woff2'); }
+  @font-face { font-family: 'Source Serif 4'; font-style: normal; font-weight: 600;
+    font-display: block; src: url("assets/fonts/source-serif-4-latin-600-normal.woff2") format('woff2'); }
+  @font-face { font-family: 'Manrope'; font-style: normal; font-weight: 400;
+    font-display: block; src: url("assets/fonts/manrope-latin-400-normal.woff2") format('woff2'); }
+  @font-face { font-family: 'Manrope'; font-style: normal; font-weight: 600;
+    font-display: block; src: url("assets/fonts/manrope-latin-600-normal.woff2") format('woff2'); }
+  @font-face { font-family: 'Manrope'; font-style: normal; font-weight: 700;
+    font-display: block; src: url("assets/fonts/manrope-latin-700-normal.woff2") format('woff2'); }
+
+  /* ---- escenario de 1920 x 1080, escalado uniforme como una diapositiva ---- */
+  :root {
+    --serif: 'Source Serif 4', Georgia, serif;
+    --sans: 'Manrope', system-ui, -apple-system, sans-serif;
+    /* tamaños en px del DISEÑO de 1920: 36 px aquí = 24 px a 1280 x 720 */
+    --t-min: 36px;      /* mínimo legible en el proyector */
+    --t-frase: 38px;
+    --t-titulo: 56px;
+    --t-dato: 36px;
+    --t-sello: 36px;
+    --t-franja: 36px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; background: #000; }
+  body { font-family: var(--sans); }
+
+  #escenario {
+    position: absolute; left: 50%; top: 50%;
+    width: 1920px; height: 1080px;
+    transform-origin: center center;
+    background: var(--fondo); color: var(--texto);
+    display: grid;
+    grid-template-columns: 1fr 538px;
+    grid-template-rows: 1fr 84px;
+    column-gap: 36px;
+    padding: 36px 36px 0 36px;
+  }
+
+  /* ---- zona 3D ---- */
+  #zona3d { position: relative; grid-row: 1; grid-column: 1; min-width: 0; }
+  #lienzo3d, #lienzo2d {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    border-radius: 14px; overflow: hidden; display: block;
+  }
+  #lienzo2d { background: var(--fondo3d); }
+  .svg2d { width: 100%; height: 100%; display: block; }
+  .svg2d__nombre { font-family: var(--sans); font-size: 36px; font-weight: 700; }
+  .svg2d__sello  { font-family: var(--sans); font-size: 34px; font-weight: 600; }
+  .svg2d__rot-t  { font-family: var(--sans); font-size: 34px; font-weight: 700; }
+  .svg2d__rot-d  { font-family: var(--sans); font-size: 40px; font-weight: 600; }
+  .svg2d__rot-s  { font-family: var(--sans); font-size: 34px; font-weight: 600; }
+  .svg2d__pie    { font-family: var(--sans); font-size: 34px; font-weight: 600; }
+  .svg2d__fijo   { font-family: var(--sans); font-size: 34px; font-weight: 700; }
+  .svg2d__fijo-s { font-family: var(--sans); font-size: 34px; font-weight: 600; }
+
+  #capa-rotulos { position: absolute; inset: 0; pointer-events: none; }
+
+  /* ---- rótulos sobre el 3D ---- */
+  .rotulo { position: absolute; top: 0; left: 0; will-change: transform; }
+  .rotulo__punta {
+    position: absolute; left: -9px; top: -9px; width: 18px; height: 18px;
+    border-radius: 50%; background: var(--texto); box-shadow: 0 0 0 5px var(--fondo);
+  }
+  .rotulo--alta .rotulo__punta { background: var(--alta); }
+  .rotulo--baja .rotulo__punta { background: var(--baja); }
+  .rotulo__hilo {
+    position: absolute; left: 0; top: 0; height: 3px; transform-origin: 0 50%;
+    background: var(--texto); opacity: .45;
+  }
+  .rotulo--alta .rotulo__hilo { background: var(--alta); opacity: .75; }
+  .rotulo--baja .rotulo__hilo { background: var(--baja); opacity: .75; }
+  .rotulo__caja {
+    position: absolute; left: 22px; top: -26px; display: block;
+    white-space: nowrap;
+    background: var(--tarjeta); color: var(--tarjetaTexto);
+    border-radius: 12px; padding: 13px 18px 11px 18px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .28);
+  }
+  .rotulo__titulo {
+    display: block; font-size: var(--t-min); font-weight: 700; line-height: 1.15;
+    letter-spacing: .01em;
+  }
+  .rotulo__dato {
+    display: block; font-size: var(--t-dato); font-weight: 600; line-height: 1.16;
+    font-variant-numeric: tabular-nums;
+  }
+  .rotulo--alta .rotulo__dato:first-of-type { color: #FFD9DE; }
+  .rotulo--baja .rotulo__dato:first-of-type { color: #CDEEF5; }
+
+  /* ---- sellos de origen ---- */
+  .sello {
+    display: inline-block; margin-top: 8px; padding: 4px 11px 3px 11px;
+    font-size: var(--t-sello); font-weight: 600; line-height: 1.1;
+    border-radius: 8px; background: rgba(255, 255, 255, .14); color: var(--tarjetaTenue);
+  }
+  .sello--leyenda { background: var(--sello); color: var(--selloTexto); margin: 0 10px 0 0; }
+
+  /* ---- rótulo fijo de la escena ---- */
+  #rotulo-fijo {
+    position: absolute; left: 20px; bottom: 20px; max-width: 70%;
+    background: var(--tarjeta); color: var(--tarjetaTexto);
+    font-size: var(--t-min); font-weight: 600; line-height: 1.2;
+    padding: 14px 20px; border-radius: 12px;
+  }
+
+  /* ---- panel derecho ---- */
+  #panel {
+    grid-row: 1; grid-column: 2; background: var(--panel);
+    border: 2px solid var(--linea); border-radius: 14px;
+    padding: 30px 28px; display: flex; flex-direction: column; gap: 20px;
+    overflow: hidden;
+  }
+  #panel-titulo {
+    font-family: var(--serif); font-size: var(--t-titulo); font-weight: 600;
+    line-height: 1.08; letter-spacing: -.01em;
+  }
+  /* Títulos largos a cuerpo menor: 44 px sigue muy por encima del mínimo
+     (29 px en la captura a 1280) y deja sitio a las frases y a los sellos. */
+  #panel-titulo.largo { font-size: 44px; }
+  #panel-frases { list-style: none; display: flex; flex-direction: column; gap: 18px; }
+  .frase {
+    font-size: var(--t-frase); line-height: 1.28; padding-left: 26px; position: relative;
+  }
+  .frase::before {
+    content: ''; position: absolute; left: 0; top: .52em; width: 12px; height: 12px;
+    border-radius: 50%; background: var(--baja);
+  }
+  #panel-sellos { margin-top: auto; padding-top: 16px; border-top: 2px solid var(--linea);
+    display: flex; flex-direction: column; gap: 12px; }
+  .panel__sellos-t { font-size: var(--t-min); color: var(--textoTenue); }
+  .panel__sellos-f { display: flex; flex-wrap: wrap; gap: 10px; }
+  .sello--panel { background: var(--sello); color: var(--selloTexto); margin: 0; }
+  .frase--pendiente { color: var(--textoTenue); }
+  .frase--pendiente::before { background: var(--textoTenue); }
+
+  /* ---- franja inferior ---- */
+  #franja {
+    grid-row: 2; grid-column: 1 / -1;
+    display: flex; align-items: center; gap: 22px;
+    font-size: var(--t-franja); font-weight: 600; color: var(--textoTenue);
+    border-top: 2px solid var(--linea); margin-top: 20px;
+    overflow: hidden; white-space: nowrap;
+  }
+  #franja-leyenda { display: flex; align-items: center; gap: 10px;
+    flex: 0 1 auto; min-width: 0; overflow: hidden; }
+  #franja-posicion { color: var(--texto); flex: 0 0 auto; }
+  #franja-plano { flex: 0 0 auto; }
+  #franja-fps { margin-left: auto; flex: 0 0 auto;
+    font-variant-numeric: tabular-nums; opacity: .7; }
+  .franja__sep { opacity: .4; flex: 0 0 auto; }
+  .sello--leyenda { margin: 0; }
+
+  /* ---- avisos, ayuda, indicadores ---- */
+  #aviso {
+    position: absolute; left: 36px; right: 610px; top: 36px; z-index: 9;
+    display: flex; gap: 16px; align-items: flex-start;
+    font-size: var(--t-min); font-weight: 600; line-height: 1.25;
+    padding: 18px 22px; border-radius: 12px;
+  }
+  .aviso--alarma { background: #FFF1DC; color: #6B3E00; border: 3px solid var(--alarma); }
+  .aviso--nota { background: var(--tarjeta); color: var(--tarjetaTexto); }
+  .aviso__icono { color: var(--alarma); font-size: 42px; line-height: 1; }
+  [data-tema="oscuro"] .aviso--alarma { background: #2A1C08; color: #FFD9A6; }
+
+  #ayuda {
+    position: absolute; inset: 0; z-index: 20; display: none;
+    background: color-mix(in srgb, var(--fondo) 94%, transparent);
+    padding: 90px 120px;
+  }
+  #ayuda.abierta { display: block; }
+  #ayuda h2 { font-family: var(--serif); font-size: 64px; margin-bottom: 30px; }
+  #ayuda { overflow: auto; }
+  #ayuda dl { display: grid; grid-template-columns: 360px 1fr; gap: 12px 32px;
+    font-size: var(--t-min); margin-bottom: 8px; }
+  .ayuda__h2b { margin-top: 34px; }
+  #ayuda dt { font-weight: 700; }
+  #ayuda dd { color: var(--textoTenue); }
+  .ayuda__pie { margin-top: 38px; font-size: var(--t-min); color: var(--textoTenue); }
+
+  .indicador {
+    position: absolute; top: 36px; right: 610px; z-index: 8;
+    background: var(--tarjeta); color: var(--tarjetaTexto);
+    font-size: var(--t-min); font-weight: 700; padding: 10px 18px; border-radius: 10px;
+  }
+  #indicador-anim { display: none; }
+  #indicador-2d { display: none; top: 108px; }
+</style>
+</head>
+<body>
+<div id="escenario">
+  <div id="zona3d">
+    <canvas id="lienzo3d" width="1255" height="940"></canvas>
+    <div id="lienzo2d"></div>
+    <div id="capa-rotulos"></div>
+    <div id="rotulo-fijo"></div>
+  </div>
+  <aside id="panel">
+    <h1 id="panel-titulo">—</h1>
+    <ul id="panel-frases"></ul>
+    <div id="panel-sellos"></div>
+  </aside>
+  <footer id="franja">
+    <span id="franja-posicion">—</span>
+    <span class="franja__sep">·</span>
+    <span id="franja-leyenda"></span>
+    <span class="franja__sep">·</span>
+    <span id="franja-plano">—</span>
+    <span id="franja-fps"></span>
+  </footer>
+  <div id="aviso" style="display:none"></div>
+  <div id="indicador-anim" class="indicador">Animaciones en pausa</div>
+  <div id="indicador-2d" class="indicador">Vista 2D de respaldo</div>
+  <div id="ayuda"></div>
+</div>
+<!-- DEV: en desarrollo se carga el módulo; el empaquetador sustituye este bloque. -->
+<script type="importmap">
+{"imports": {
+  "three": "./vendor/three.module.js",
+  "three/core": "./vendor/three.core.js",
+  "three/addons/controls/OrbitControls.js": "./vendor/addons/controls/OrbitControls.js"
+}}
+</script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

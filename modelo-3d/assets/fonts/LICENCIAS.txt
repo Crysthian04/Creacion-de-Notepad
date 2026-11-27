@@ -1,0 +1,12 @@
+Las dos familias se usan bajo la SIL Open Font License, Version 1.1.
+Solo se incluye el subconjunto `latin`, obtenido del registro de npm:
+
+  Source Serif 4   @fontsource/source-serif-4   pesos 400 y 600
+                   Copyright 2014-2023 Adobe (http://www.adobe.com/),
+                   con Reserved Font Name 'Source'.
+
+  Manrope          @fontsource/manrope          pesos 400, 600 y 700
+                   Copyright 2019 The Manrope Project Authors
+                   (https://github.com/sharanda/manrope)
+
+Texto completo de la licencia: https://openfontlicense.org

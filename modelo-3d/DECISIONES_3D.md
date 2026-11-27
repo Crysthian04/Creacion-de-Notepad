@@ -1,6 +1,39 @@
 # Decisiones del modelo 3D — leer al empezar cada compuerta
 
-Fuente: prompt de construcción de Cristian del 27 nov 2026 (v3). Este archivo es
+## 0. REGLA OBLIGATORIA: datos personales. Por encima de todo lo demás.
+
+- **Ningún dato personal se guarda en ningún sitio**: ni en el código, ni en el
+  HTML, ni en las capturas, ni en los informes, ni en los commits, ni en ninguna
+  carpeta del repositorio. Eso incluye **nombres de personas, cédulas,
+  teléfonos, correos y direcciones**.
+- **Las personas se nombran solo por su rol**: «supervisor de mantenimiento»,
+  «gerente de turno», «contratista», «profesora».
+- El rótulo del plano real es
+  **«Plano del supervisor de mantenimiento (declarado), medidas aprox.»**
+- **El Word se lee solo desde el adjunto**, en una carpeta **fuera del
+  repositorio** o ignorada por git. **Nunca** se sube a la rama: ni completo, ni
+  en partes, ni en PDF, ni ninguna copia.
+- **Antes de cada commit** se buscan cédulas, teléfonos, correos y los nombres
+  de las personas que aparecen en el Word, y el resultado se anota en el
+  CHANGELOG de la compuerta. Si aparece algo, **no se hace commit** hasta
+  quitarlo.
+
+```bash
+python3 -I scripts/buscar_datos_personales.py "/ruta/fuera/del/repo/informe.docx"
+# código de salida 0 = limpio · 1 = hay hallazgos, no hagas commit
+```
+
+El script **no lleva ningún nombre escrito**: los extrae del Word en cada
+corrida, porque escribir la lista aquí sería exactamente lo que la regla
+prohíbe. Compara por palabra completa, revisa el contenido y también el nombre
+de los archivos, y se niega a seguir si el Word está dentro del repositorio.
+
+- Si el Word no llega, **no se pide subirlo a la rama**: se avisa y se espera un
+  archivo solo con las tablas necesarias, sin nombres.
+
+---
+
+Fuente: prompt de construcción del 27 nov 2026 (v3). Este archivo es
 la transcripción de lo que está decidido, para no volver a decidirlo ni
 inventarlo. Si algo de aquí choca con el Word, **se para y se pregunta**.
 
@@ -38,7 +71,7 @@ Hasta que lleguen los dos archivos no se puede entregar C1.
 ## 1. Reglas de trabajo, no negociables
 
 - Un commit por compuerta. Se entrega, se da el hash y **se para** hasta que
-  Cristian pase la auditoría del otro chat.
+  quien coordina el proyecto pase la auditoría del otro chat.
 - **No calificarse a uno mismo.** Se entrega evidencia; la auditoría decide.
 - Cada número en pantalla sale del Word o del motor, **con su origen visible**:
   placa, catálogo, declarado, calculado, simulado, estimado, propuesta del grupo
@@ -69,7 +102,7 @@ Hasta que lleguen los dos archivos no se puede entregar C1.
 - Fuentes **Source Serif 4** y **Manrope** incrustadas.
 - El **motor FDD 1.0.1 va pegado en línea** (sin `<script src>`), **sin
   modificar**.
-- Corre en la laptop de Cristian con Chrome. **Carga en menos de 3 s.**
+- Corre en la laptop desde la que se sustenta con Chrome. **Carga en menos de 3 s.**
 - Se miden los **fps a 1920 × 1080 y a 1280 × 720**.
 
 ---
@@ -111,7 +144,7 @@ Hasta que lleguen los dos archivos no se puede entregar C1.
 
 ---
 
-## 5. Operación (la opera Cristian solo; nada depende de arrastrar el ratón)
+## 5. Operación (la opera quien coordina el proyecto solo; nada depende de arrastrar el ratón)
 
 | tecla | qué hace |
 |---|---|
@@ -148,17 +181,16 @@ N alterna N = 3 / N = 5.
 
 ---
 
-## 7. El plano (provisional hasta que llegue el de Nerio)
+## 7. El plano (provisional hasta que llegue el de el supervisor de mantenimiento)
 
-- El plano de Nerio Araujo llega **a más tardar el sábado 28 nov**.
+- El plano del **supervisor de mantenimiento** llega **a más tardar el sábado 28 nov**.
 - **Un solo objeto `PLANO`**, al principio del archivo, **en metros**:
   `meta {estado: 'provisional' | 'real', escala, origen}`, `local`, `zonas`
   (cocina, comedor, área de juegos, mostrador), `camaras` con puertas, `azotea`,
   y la posición de cada equipo.
 - **Ninguna otra parte del código tiene coordenadas del local.**
 - Con `estado: 'provisional'` la franja dice «**Disposición provisional, no a
-  escala**». Con `'real'`, «**Plano de Nerio Araujo (declarado), medidas
-  aprox.**».
+  escala**». Con `'real'`, «**Plano del supervisor de mantenimiento (declarado), medidas aprox.**».
 - La disposición provisional es **genérica (rectángulos)**. **NO se infiere de
   las fotos.**
 - **Función de validación al cargar**: zonas solapadas, cámaras fuera del local,
@@ -185,7 +217,7 @@ azotea encima.
 - Azotea: **RF-01, RF-02, RF-03, AA-01** (cocina), **AA-02** (comedor),
   **AA-03** (área de juegos) y **EXT-01**.
 - Una **línea frigorífica** de cada condensadora a su cámara.
-- **EV-01 y EV-03 se rotulan «cámara no confirmada»** hasta que Nerio confirme.
+- **EV-01 y EV-03 se rotulan «cámara no confirmada»** hasta que el supervisor de mantenimiento confirme.
 - El detalle va a la **refrigeración** (condensadoras, evaporadores, tuberías,
   válvulas, puertas de cámara, sensores); el edificio y el mobiliario, **simples
   pero bien hechos**.
@@ -278,14 +310,14 @@ Tres frases y «**¿Preguntas?**».
 ## 9. Compuertas
 
 Cada una se entrega con **un commit y push a la rama**, se da el **hash**, y
-**se para** hasta que Cristian pase la auditoría.
+**se para** hasta que llegue la auditoría.
 
 | | contenido | depende de |
 |---|---|---|
 | **C1** | esqueleto (escalado, teclas, temas, respaldo 2D, validador de `PLANO`) + **escena 1** | PARTE 1 terminada ✔ · **el Word** (tabla 5.2) ✘ · **la referencia HTML** (three.js) ✘ |
 | **C2** | **escena 4**, con el motor 1.0.1 **aprobado** por el auditor | C1 + aprobación del motor |
 | **C3** | **escena 3** + **escena 2** con el plano provisional | C1, C2 |
-| **C4** | **plano real** (si llegó), versión final y **`GUION_OPERACION.md`** (por paso: tecla, qué se ve, qué digo en no más de dos frases y duración; **total 10:00**) | C3 + plano de Nerio |
+| **C4** | **plano real** (si llegó), versión final y **`GUION_OPERACION.md`** (por paso: tecla, qué se ve, qué digo en no más de dos frases y duración; **total 10:00**) | C3 + plano de el supervisor de mantenimiento |
 
 ### Cada compuerta deja en `modelo-3d/`
 

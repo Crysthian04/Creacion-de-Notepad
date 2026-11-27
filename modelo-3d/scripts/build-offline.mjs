@@ -1,0 +1,107 @@
+// Genera Modelo3D_KFC_GrupoA.html: UN solo archivo autocontenido, sin internet,
+// que abre con doble clic (file://). Empaqueta three.js r184, la aplicación y
+// las dos fuentes.
+//
+// Misma técnica que recorrido-3d/scripts/build-offline.mjs del proyecto de
+// referencia (rama mantenimiento-sistemas-refrigeracion-aire-acondicionado).
+//
+// Uso:  node scripts/build-offline.mjs
+
+import * as esbuild from 'esbuild';
+import { readFile, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
+const r = p => join(raiz, p);
+
+const SALIDA = 'Modelo3D_KFC_GrupoA.html';
+
+const alias = {
+  'three': r('vendor/three.module.js'),
+  'three/core': r('vendor/three.core.js'),
+  'three/addons/controls/OrbitControls.js': r('vendor/addons/controls/OrbitControls.js'),
+};
+
+const resolutor = {
+  name: 'mapa-de-importaciones',
+  setup(b) {
+    b.onResolve({ filter: /^three(\/|$)/ }, a =>
+      alias[a.path] ? { path: alias[a.path] } : { errors: [{ text: 'Sin alias: ' + a.path }] });
+  },
+};
+
+const paquete = (await esbuild.build({
+  entryPoints: [r('src/main.js')],
+  bundle: true, format: 'esm', target: 'es2022', minify: true, write: false,
+  plugins: [resolutor], legalComments: 'none', charset: 'utf8',
+})).outputFiles[0].text;
+
+let html = await readFile(r('index.html'), 'utf8');
+
+// --- las fuentes, a data URI -----------------------------------------------
+const fuentes = [...html.matchAll(/url\("(assets\/fonts\/[^"]+\.woff2)"\)/g)];
+for (const m of fuentes) {
+  const b64 = (await readFile(r(m[1]))).toString('base64');
+  html = html.replace(m[0], `url("data:font/woff2;base64,${b64}")`);
+}
+
+// --- el bloque DEV se sustituye por el paquete -----------------------------
+// Escapar `</script` es obligatorio: si aparece dentro del <script>, el
+// navegador cierra la etiqueta ahí y el archivo deja de funcionar.
+const escapar = s => s.replace(/<\/script/gi, '<\\/script');
+const ini = html.indexOf('<!-- DEV:');
+const fin = html.indexOf('</script>', html.indexOf('src="./src/main.js"'));
+if (ini < 0 || fin < 0) throw new Error('No se encontró el bloque DEV en index.html');
+html = html.slice(0, ini) +
+       `<script type="module">${escapar(paquete)}</script>` +
+       html.slice(fin + '</script>'.length);
+
+// --- comprobaciones antes de escribir --------------------------------------
+//
+// Qué se comprueba y qué no, con su motivo:
+//
+//  * `</script` sin escapar: rompería la etiqueta y el archivo no abriría.
+//  * fetch / XMLHttpRequest / Worker / importScripts: son las vías por las que
+//    el archivo dejaría de ser autocontenido. Se buscan en TODO el paquete.
+//  * Math.random: se busca solo en NUESTRO código (src/). three.js lo usa para
+//    generar UUID de objetos, y eso no afecta a ningún resultado que se muestre.
+//    Lo que tiene que ser determinista es el motor FDD, que no lo usa (verificado
+//    en la entrega del motor 1.0.1) y que se incrusta en la compuerta C2.
+//  * referencias de red: se buscan en atributos que el navegador SÍ descargaría
+//    (src, href, url()). Una dirección dentro de un comentario o una cadena de
+//    three.js no es una petición; buscarla daba un falso positivo
+//    (https://jcgt.org/..., una cita en el código de three.js).
+//  * que no quede ninguna fuente sin incrustar.
+const fallos = [];
+if (/<\/script(?!>)/i.test(html.replace(/<\\\/script/gi, ''))) {
+  fallos.push('queda un `</script` sin escapar');
+}
+for (const p of [/\bfetch\s*\(/, /\bXMLHttpRequest\b/, /new\s+Worker\b/, /\bimportScripts\b/]) {
+  const m = html.match(p);
+  if (m) fallos.push('aparece `' + m[0].trim() + '`, que haría peticiones o abriría un worker');
+}
+const nuestro = await Promise.all(
+  ['src/main.js', 'src/app/escalado.js', 'src/app/visor3d.js', 'src/app/rotulos.js',
+   'src/app/respaldo2d.js', 'src/app/ui.js', 'src/escenas/escena1.js',
+   'src/datos/tema.js', 'src/datos/plano.js', 'src/datos/cifras.js', 'src/datos/guion.js']
+    .map(async f => [f, await readFile(r(f), 'utf8')]));
+for (const [f, txt] of nuestro) {
+  if (/Math\.random/.test(txt)) fallos.push(`${f} usa Math.random`);
+}
+const redes = [...html.matchAll(/(?:src|href)\s*=\s*["']\s*(https?:)?\/\//gi),
+               ...html.matchAll(/url\(\s*["']?\s*(?:https?:)?\/\//gi)];
+if (redes.length) fallos.push(`${redes.length} referencia(s) de red en src/href/url()`);
+if (html.includes('assets/fonts/')) fallos.push('alguna fuente quedó sin incrustar');
+
+await writeFile(r(SALIDA), html, 'utf8');
+const mb = (Buffer.byteLength(html, 'utf8') / 1048576).toFixed(2);
+console.log(`${SALIDA}  ${mb} MB  (paquete ${(paquete.length / 1048576).toFixed(2)} MB, ` +
+            `${fuentes.length} fuentes incrustadas)`);
+if (fallos.length) {
+  console.error('COMPROBACIONES FALLIDAS:');
+  for (const f of fallos) console.error('  - ' + f);
+  process.exit(1);
+}
+console.log('comprobaciones: sin `</script` suelto · sin fetch/XHR/workers · ' +
+            'sin Math.random en nuestro código · sin referencias de red · fuentes incrustadas');

@@ -1,0 +1,111 @@
+// Genera REGISTRO_CIFRAS.md: cada número que aparece en pantalla, con su valor,
+// unidad, origen, tabla o sección del informe, escena y paso.
+//
+// Se genera desde src/datos/, no a mano: si una cifra cambia en los datos,
+// cambia aquí, y si alguien escribe un número suelto en una escena, no aparece
+// en este registro y la auditoría lo ve.
+//
+// Uso:  node scripts/registro-cifras.mjs
+
+import { writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+import { ESCENAS, pasosPlanos } from '../src/datos/guion.js';
+import { CICLO_RF01, BALANCE_RF01, COMPONENTES_RF01, SUPUESTOS_RF01, METODO_RF01,
+         num, numMil } from '../src/datos/cifras.js';
+import { ORIGENES } from '../src/datos/tema.js';
+import { PLANO, validarPlano } from '../src/datos/plano.js';
+
+const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
+const sello = k => ORIGENES[k] ? ORIGENES[k].etiqueta : k;
+
+const filas = [];
+const anota = (valor, unidad, origen, fuente, donde, que) =>
+  filas.push({ que, valor, unidad, origen: sello(origen), fuente, donde });
+
+// --- los cuatro estados del ciclo -----------------------------------------
+const pasoDePunto = { 1: '1 · pasos 2 a 6', 2: '1 · pasos 3 a 6', 3: '1 · pasos 4 a 6',
+                      4: '1 · pasos 5 y 6' };
+for (const p of CICLO_RF01.puntos) {
+  anota(numMil(p.P, 1), 'kPa abs.', CICLO_RF01.origen, CICLO_RF01.fuente,
+        `escena ${pasoDePunto[p.n]}`, `Punto ${p.n} · presión (${p.donde})`);
+  anota(num(p.T, 2), '°C', CICLO_RF01.origen, CICLO_RF01.fuente,
+        `escena ${pasoDePunto[p.n]}`, `Punto ${p.n} · temperatura`);
+  anota(numMil(p.h, 3), 'kJ/kg', CICLO_RF01.origen, CICLO_RF01.fuente,
+        `escena ${pasoDePunto[p.n]}`, `Punto ${p.n} · entalpía`);
+}
+
+// --- el balance ------------------------------------------------------------
+const B = BALANCE_RF01;
+anota(numMil(B.q_evaporador.valor, 3), B.q_evaporador.unidad, B.q_evaporador.origen,
+      B.q_evaporador.fuente, 'escena 1 · paso 6', 'Calor absorbido en el evaporador');
+anota(numMil(B.w_compresion.valor, 3), B.w_compresion.unidad, B.w_compresion.origen,
+      B.w_compresion.fuente, 'escena 1 · paso 6', 'Trabajo de compresión');
+anota(numMil(B.q_condensador.valor, 2), B.q_condensador.unidad, B.q_condensador.origen,
+      B.q_condensador.fuente, 'escena 1 · paso 4', 'Calor rechazado en el condensador');
+anota(num(B.COP.valor, 2), B.COP.unidad, B.COP.origen, B.COP.fuente,
+      'escena 1 · paso 6', 'COP frigorífico');
+anota(num(B.COP_carnot.valor, 2), B.COP_carnot.unidad, B.COP_carnot.origen,
+      B.COP_carnot.fuente, 'escena 1 · paso 6', 'COP de Carnot');
+anota(num(B.rel_presiones.valor, 2), B.rel_presiones.unidad, B.rel_presiones.origen,
+      B.rel_presiones.fuente, 'escena 1 · paso 3', 'Relación de presiones');
+
+// --- lo que no es cifra pero lleva sello ----------------------------------
+for (const c of COMPONENTES_RF01) {
+  anota('—', '—', c.origen, c.fuente, 'escena 1 · todos los pasos (vista 2D)',
+        `${c.nombre}: ${c.detalle}`);
+}
+
+const md = `# Registro de cifras — compuerta C1
+
+Cada número que aparece en pantalla, con su origen. Lo genera
+\`scripts/registro-cifras.mjs\` a partir de \`src/datos/\`; **no se escribe a
+mano**. Si una cifra no está en esta tabla, es que no sale de los datos, y eso
+es un fallo que la auditoría debe marcar.
+
+Todas las cifras de la escena 1 salen del **informe final del proyecto**
+(tabla 5.2 y sección 5). El informe en Word **no** está en este repositorio y no
+debe subirse.
+
+## Las cifras
+
+| magnitud | valor | unidad | origen | tabla o sección | dónde aparece |
+|---|---|---|---|---|---|
+${filas.map(f => `| ${f.que} | ${f.valor} | ${f.unidad} | ${f.origen} | ${f.fuente} | ${f.donde} |`).join('\n')}
+
+## Comprobación interna
+
+El balance del informe se puede rehacer desde la propia tabla 5.2, y cuadra:
+
+| | de la tabla 5.2 | lo que dice el informe |
+|---|---|---|
+| q evaporador = h₁ − h₄ | ${numMil(CICLO_RF01.puntos[0].h - CICLO_RF01.puntos[3].h, 3)} kJ/kg | ${numMil(B.q_evaporador.valor, 3)} kJ/kg |
+| w compresión = h₂ − h₁ | ${numMil(CICLO_RF01.puntos[1].h - CICLO_RF01.puntos[0].h, 3)} kJ/kg | ${numMil(B.w_compresion.valor, 3)} kJ/kg |
+| q condensador = h₂ − h₃ | ${numMil(CICLO_RF01.puntos[1].h - CICLO_RF01.puntos[2].h, 3)} kJ/kg | ${numMil(B.q_condensador.valor, 2)} kJ/kg |
+| COP = q evaporador / w | ${num((CICLO_RF01.puntos[0].h - CICLO_RF01.puntos[3].h) / (CICLO_RF01.puntos[1].h - CICLO_RF01.puntos[0].h), 4)} | ${num(B.COP.valor, 2)} |
+| P₂ / P₁ | ${num(CICLO_RF01.puntos[1].P / CICLO_RF01.puntos[0].P, 2)} | ${num(B.rel_presiones.valor, 2)} |
+
+## Supuestos del ciclo (tabla 5.1)
+
+No aparecen en pantalla en C1; se listan porque son el origen de los estados y
+la escena 1 los menciona en una de sus frases.
+
+| supuesto | valor | origen | fuente |
+|---|---|---|---|
+${SUPUESTOS_RF01.map(s => `| ${s.que} | ${s.valor === null ? '**no disponible**' : s.valor} | ${sello(s.origen)} | ${s.fuente} |`).join('\n')}
+
+## Método
+
+${METODO_RF01.herramienta}. ${METODO_RF01.nota}
+Origen: ${sello(METODO_RF01.origen)} · ${METODO_RF01.fuente}.
+
+## Cifras que NO aparecen en C1
+
+- Todo lo de las escenas 2 a 5: llegan en C2, C3 y C4.
+- El plano está en estado \`${PLANO.meta.estado}\`, así que **ninguna medida del
+  local se muestra como dato**. La franja lo dice en cada pantalla.
+${validarPlano().avisos.map(a => `- ${a}`).join('\n')}
+`;
+
+await writeFile(join(raiz, 'REGISTRO_CIFRAS.md'), md, 'utf8');
+console.log(`REGISTRO_CIFRAS.md: ${filas.length} filas`);
