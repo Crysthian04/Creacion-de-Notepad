@@ -1,4 +1,87 @@
-# CHANGELOG — compuerta C3
+# CHANGELOG — compuerta C4
+
+Primera parte: las correcciones que pidió la auditoría de C3. La escena 5 va
+después, en esta misma compuerta.
+
+## A · Obligatorio
+
+| # | qué pedía | qué se hizo |
+|---|---|---|
+| 1 | La ficha de equipo y la tecla P, que `DECISIONES_3D.md` exigía y no estaban | **Tab** y **Mayús+Tab** recorren los diez equipos en la escena 2, **Enter** abre su ficha y **Esc** la cierra. **P** alterna planta, azotea y las dos. Las tres están en la ayuda (H), y la franja dice qué equipo está elegido y qué vista está puesta |
+| 2 | EV-02 con origen «placa» siendo que la placa no se pudo leer | `origen: 'nd'`. El sello dice **«No disponible»** y la nota, «placa cubierta de escarcha, no legible; identificado por descarte» |
+| 3 | «al fondo» no está en el Word | Fuera. Queda «Las tres cámaras están en el pasillo de servicio» |
+| 4 | El minuto 0 no es una cifra calculada | Sello **«Propuesta · tabla 12.5»**: la tabla da el criterio de alarma, no la hora. La franja del paso enseña además **«Ilustrativo»** |
+| 5 | El minuto 150 no es una hora de llegada | «El contratista, en sitio **a más tardar** (máximo 2 h tras el reporte, anexo C)» |
+| 6 | `MODOS_F1` decía «los seis de mayor NPR» y no lo era | Se usa el **núcleo** de la tabla 8.5 con su criterio escrito: **S′ = S − 1; entra si S′ × O × D ≥ 150 o S′ ≥ 9**. Da M02, M12, M16, M17, M25, M26, M30 y M31 |
+
+### La ficha
+
+Enseña, cada línea con su sello: modelo, serie, servicio, año, refrigerante,
+**carga** (separada del refrigerante), datos eléctricos y capacidad (tabla 3.1 y
+anexo A); la función y su criticidad (tabla 7.3); y los modos del AMEF con su
+NPR, S, O, D y prioridad (tabla 8.5), separados en «sus modos» y «de la función
+F1», con el criterio al pie.
+
+La tabla 8.5 es de la **función** F1, no de cada equipo: el reparto por equipo
+es nuestra lectura del nombre del componente y así se dice en el código. Los
+equipos que no son de F1 muestran «Sin AMEF».
+
+`capturas.mjs` **falla** si la ficha no se abre, si le falta cualquiera de esas
+partes o si no se cierra con Esc. En C3 la captura de la ficha era idéntica a la
+del paso 1 porque la ficha no existía; ahora eso no puede pasar sin que la
+corrida se caiga.
+
+### El criterio del núcleo de la 8.5
+
+`scripts/prueba-modos.mjs` trae los 23 modos «en Acción» de la tabla con su S, O
+y D, aplica el criterio y comprueba que da **exactamente** la lista de la escena.
+Deja ver por qué M28 (NPR 162) y M21 (NPR 180) quedan fuera —S′ × O × D = 144—
+y por qué M25, M30 y M31 entran aunque su NPR sea menor: por severidad.
+
+## B · Visual
+
+| # | qué se hizo |
+|---|---|
+| 7 | Comprobación nueva **punto de anclaje contra texto**. Encontró los dos casos de la auditoría y uno más. Los rótulos ahora se apartan de TODOS los puntos, no solo del suyo |
+| 8 | Los hitos alternan ancla alta y baja: a 30 minutos de distancia las dos tarjetas ya no se tocan |
+| 9 | Escena 3 recompuesta: la línea de tiempo manda el encuadre, con marcas de hora y punta de flecha; las cámaras llevan **puerta y manilla**, el congelador va en otro tono y el hito del contratista tiene el poste más alto. Sin añadir más texto |
+| 10 | La tarjeta de residuos dice **«Los 3 más alejados de los 5 · con ruido»** cuando se salen más de los que caben; cuando caben todos, sigue diciendo «Residuos con ruido» |
+
+También: los rótulos del 3D, el panel y la franja se esconden mientras hay una
+capa encima (ayuda o ficha), que antes se leían a través.
+
+## C · Entrega
+
+- El HTML listo para descargar queda en
+  **`/home/user/Creacion-de-Notepad/modelo-3d/Modelo3D_KFC_GrupoA.html`**.
+- `MEDICIONES.md` registra las llamadas de dibujo y los triángulos por escena.
+
+## Medición
+
+| | |
+|---|---|
+| Texto más pequeño a 1280 × 720 | **24,0 px** |
+| Textos por debajo de 24 px | **0** |
+| Desbordes · choques · componentes tapados | **0 · 0 · 0** |
+| Ficha de equipo | **bien** |
+| Errores de consola | **0** |
+| Pasos sin dibujo 2D al bloquear WebGL | **0** |
+
+| escena | llamadas de dibujo | triángulos |
+|---|---|---|
+| 1 | 98 | 18 586 |
+| 2 | 40 | 506 |
+| 3 | 13 | 182 |
+| 4 | 92 | 14 550 |
+
+Datos personales: 0 nombres, 0 cédulas, 0 teléfonos, 0 correos, con el Word
+leído desde fuera del repositorio.
+
+Las capturas pasan a `c4-…` (64, con la de la ficha).
+
+---
+
+# CHANGELOG — compuerta C3 (anterior)
 
 Escenas 2 y 3, la distribución «escenario completo» en las cuatro escenas, y
 los tres detalles que pidió la auditoría de las correcciones de C2. Un commit.

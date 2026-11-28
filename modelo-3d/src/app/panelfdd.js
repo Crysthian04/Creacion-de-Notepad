@@ -75,12 +75,22 @@ export function crearPanelFDD(raiz) {
         : '<p class="fdd__nada">Ningún residuo se sale de su banda de ruido.</p>') +
       // El rótulo dice CUÁL de los dos juegos de residuos se está mirando: con
       // la tecla R se muestran los limpios, y decir «con ruido» ahí era falso.
-      (ruido
-        ? `<p class="fdd__pie" title="lo que el modelo lee son los residuos, ` +
-          `no las lecturas de los sensores">Residuos <b>con ruido</b></p>`
-        : `<p class="fdd__pie fdd__pie--sinruido" title="lo que el modelo lee son ` +
-          `los residuos, no las lecturas de los sensores">Residuos ` +
-          `<b>sin ruido</b> (R)</p>`);
+      // Cuando se salen más de los que caben, el pie lo dice: si no, la
+      // tarjeta decía «5 de 11» y enseñaba tres sin avisar.
+      (lista.length > MAX
+        ? (ruido
+            ? `<p class="fdd__pie" title="se salen ${lista.length}; se ven los ` +
+              `${MAX} que más se alejan de su banda">Los ${MAX} más alejados ` +
+              `de los ${lista.length} · <b>con ruido</b></p>`
+            : `<p class="fdd__pie fdd__pie--sinruido" title="se salen ${lista.length}; ` +
+              `se ven los ${MAX} que más se alejan de su banda">Los ${MAX} más ` +
+              `alejados de los ${lista.length} · <b>sin ruido</b> (R)</p>`)
+        : (ruido
+            ? `<p class="fdd__pie" title="lo que el modelo lee son los residuos, ` +
+              `no las lecturas de los sensores">Residuos <b>con ruido</b></p>`
+            : `<p class="fdd__pie fdd__pie--sinruido" title="lo que el modelo lee son ` +
+              `los residuos, no las lecturas de los sensores">Residuos ` +
+              `<b>sin ruido</b> (R)</p>`));
   }
 
   /** Tarjeta 2: los votos de los 100 árboles y la decisión. */

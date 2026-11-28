@@ -13,6 +13,8 @@ import { crearEscena2 } from './escenas/escena2.js';
 import { crearEscena3 } from './escenas/escena3.js';
 import { crearEscena4 } from './escenas/escena4.js';
 import { crearPanelFDD } from './app/panelfdd.js';
+import { crearFicha } from './app/ficha.js';
+import { EQUIPOS } from './datos/equipos.js';
 // `escenario` ya es el div del escenario, así que el del motor entra con otro
 // nombre.
 import { CASOS, escenario as escenarioFDD, leer, persistencia,
@@ -31,6 +33,10 @@ const estado = {
   // escena 4
   ruido: true,       // R alterna, solo en el caso incipiente
   N: 3,              // N alterna entre 3 y 5
+  // escena 2
+  equipo: 0,         // índice en EQUIPOS_TAB; Tab y Mayús+Tab lo mueven
+  verEquipo: false,  // si hay un equipo seleccionado (lo enciende Tab)
+  vista2: 'ambas',   // tecla P: planta, azotea o las dos
 };
 
 const lista = pasosPlanos(ESCENAS);
@@ -46,6 +52,10 @@ const ui = crearUI({
 const rotulos = crearRotulos($('#capa-rotulos'));
 const panelFDD = crearPanelFDD($('#fdd'));
 const vista2d = crear2D($('#lienzo2d'));
+const ficha = crearFicha($('#ficha'));
+
+/** Los equipos que recorre Tab en la escena 2, en el orden del plano. */
+const EQUIPOS_TAB = Object.keys(EQUIPOS);
 
 // --- el plano se valida al cargar; si falla, se ve --------------------------
 const chequeo = validarPlano(PLANO);
@@ -152,17 +162,37 @@ function desplazamientoCamara() {
  * no aparecía al pulsar R.
  */
 function modosActuales() {
+  const enEscena2 = actual().escena.n === 2 && !actual().pendiente;
+  const cod = equipoActivo();
   return [
     estado.modo2d ? 'Vista 2D de respaldo' : '',
     estado.animar ? '' : 'Animaciones en pausa',
     (actual().paso?.ruidoAlterna && !estado.ruido) ? 'Sin ruido de instrumento' : '',
+    (enEscena2 && estado.vista2 !== 'ambas')
+      ? (estado.vista2 === 'planta' ? 'Solo la planta' : 'Solo la azotea') : '',
+    // Solo el código: con «Enter abre su ficha» la franja se desbordaba 149 px.
+    // Lo que hace cada tecla está en la ayuda.
+    (enEscena2 && cod) ? `Equipo ${cod}` : '',
   ].filter(Boolean);
+}
+
+/**
+ * Los rótulos del 3D se esconden mientras hay una capa encima (la ayuda o la
+ * ficha): si no, se leen a través y se mezclan con el texto de la capa.
+ */
+function aplicarVelos() {
+  const tapado = estado.ayuda || ficha.abierta;
+  $('#capa-rotulos').style.display = (tapado || estado.modo2d) ? 'none' : '';
+  // El panel y la franja también se esconden: la capa los cubre y, con el
+  // fondo semitransparente, su texto se leía a través del de la capa.
+  $('#panel').style.display = tapado ? 'none' : '';
+  $('#franja').style.display = tapado ? 'none' : '';
 }
 
 function aplicarModo() {
   $('#lienzo3d').style.display = estado.modo2d ? 'none' : '';
   $('#lienzo2d').style.display = estado.modo2d ? '' : 'none';
-  $('#capa-rotulos').style.display = estado.modo2d ? 'none' : '';
+  aplicarVelos();
   ui.modos = modosActuales();
   // en 2D el rótulo fijo se dibuja dentro del SVG, así que el de HTML sobra
   const rf = $('#rotulo-fijo');
@@ -271,6 +301,32 @@ function soloVisible(n) {
   if (escena4) escena4.raiz.visible = n === 4;
 }
 
+// La cuenta del pie solo mira los pasos del RECORRIDO: los de reserva no suman,
+// y por eso el pie decía «13 de 15» en el último paso del recorrido.
+function nPasosDe(e = actual()) {
+  return e.escena.pasos.filter(p => !p.reserva).length || 1;
+}
+
+function datosPaso(e = actual()) {
+  const delRecorrido = e.escena.pasos.filter(p => !p.reserva);
+  return { ...e, iPaso: e.paso ? delRecorrido.indexOf(e.paso) : 0,
+           reserva: !!e.paso?.reserva };
+}
+
+/**
+ * Qué sellos de origen aparecen en este paso: los de sus rótulos, el del
+ * rótulo fijo de la escena y, con un equipo seleccionado, el suyo.
+ */
+function origenesDe(e = actual()) {
+  const origenes = new Set();
+  for (const r of (e.paso?.rotulos || [])) if (r.origen) origenes.add(r.origen);
+  for (const k of (e.paso?.sellos || [])) origenes.add(k);
+  if (e.escena.rotuloFijo?.origen) origenes.add(e.escena.rotuloFijo.origen);
+  const cod = equipoActivo();
+  if (cod && e.escena.n === 2 && EQUIPOS[cod]) origenes.add(EQUIPOS[cod].origen);
+  return origenes;
+}
+
 function irAPaso(i, { saltarCamara = false } = {}) {
   const antes = estado.i;
   estado.i = Math.max(0, Math.min(i, lista.length - 1));
@@ -278,20 +334,9 @@ function irAPaso(i, { saltarCamara = false } = {}) {
   // comparación, no un modo que deba arrastrarse al resto del recorrido.
   if (estado.i !== antes) estado.ruido = true;
   const e = actual();
-  // La cuenta del pie solo mira los pasos del RECORRIDO: los de reserva no
-  // suman, y por eso el pie decía «13 de 15» en el último paso del recorrido.
-  const delRecorrido = e.escena.pasos.filter(p => !p.reserva);
-  const nPasos = delRecorrido.length || 1;
-  const iRecorrido = e.paso ? delRecorrido.indexOf(e.paso) : 0;
-  // Qué sellos de origen aparecen en este paso: los de sus rótulos, el del
-  // rótulo fijo de la escena y los de los componentes que estén a la vista.
-  const origenes = new Set();
-  for (const r of (e.paso?.rotulos || [])) if (r.origen) origenes.add(r.origen);
-  for (const k of (e.paso?.sellos || [])) origenes.add(k);
-  if (e.escena.rotuloFijo?.origen) origenes.add(e.escena.rotuloFijo.origen);
   ui.modos = modosActuales();
-  ui.pintarPaso({ ...e, iPaso: iRecorrido, reserva: !!e.paso?.reserva },
-                nPasos, origenes, { N: estado.N, ruido: estado.ruido });
+  ui.pintarPaso(datosPaso(e), nPasosDe(e), origenesDe(e),
+                { N: estado.N, ruido: estado.ruido });
 
   const esFDD = e.escena.n === 4 && !e.pendiente;
   $('#zona3d').classList.toggle('zona3d--fdd', esFDD);
@@ -299,6 +344,8 @@ function irAPaso(i, { saltarCamara = false } = {}) {
   if (e.escena.n !== 4 || e.pendiente) panelFDD.limpiar();
 
   soloVisible(e.pendiente ? 0 : e.escena.n);
+  // Fuera de la escena 2 no hay equipo seleccionado ni ficha que enseñar.
+  if (e.escena.n !== 2 || e.pendiente) { estado.verEquipo = false; ficha.cerrar(); aplicarVelos(); }
   if (e.pendiente) {
     rotulos.definir([]);
   } else if (e.escena.n === 4) {
@@ -314,10 +361,7 @@ function irAPaso(i, { saltarCamara = false } = {}) {
     rotulos.definir(e.paso.rotulos || []);
   } else if (e.escena.n === 2) {
     if (visor) visor.invalidar();
-    if (escena2) {
-      escena2.raiz.visible = true;
-      escena2.mostrar(e.paso.muestra || {});
-    }
+    pintarEscena2();
     rotulos.definir(e.paso.rotulos || []);
   } else if (e.escena.n === 3) {
     if (visor) visor.invalidar();
@@ -345,6 +389,29 @@ function irAPaso(i, { saltarCamara = false } = {}) {
  * Dónde cae en la pantalla cada componente que el paso pide no tapar. En
  * píxeles del lienzo, que ahora es la pantalla entera.
  */
+/** El equipo que Tab tiene seleccionado, o null. */
+function equipoActivo() {
+  return estado.verEquipo ? EQUIPOS_TAB[estado.equipo] : null;
+}
+
+/**
+ * Pinta la escena 2 con lo que pide el paso MÁS lo que piden las teclas: el
+ * equipo seleccionado con Tab se resalta, y P decide si se ve la planta, la
+ * azotea o las dos.
+ */
+function pintarEscena2() {
+  if (!escena2) return;
+  const e = actual();
+  if (e.escena.n !== 2 || e.pendiente) return;
+  escena2.raiz.visible = true;
+  const base = e.paso.muestra || {};
+  const cod = equipoActivo();
+  escena2.vista(estado.vista2);
+  escena2.mostrar({ ...base,
+    destacar: cod ? [...(base.destacar || []), cod] : (base.destacar || []) });
+  if (visor) visor.invalidar();
+}
+
 /** Las anclas de la escena que se está viendo. */
 function anclasActuales() {
   const n = actual().escena.n;
@@ -383,6 +450,51 @@ const ANTERIOR = ['ArrowLeft', 'PageUp'];
 window.addEventListener('keydown', ev => {
   if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
   const k = ev.key;
+
+  // --- escena 2: elegir equipo, abrir su ficha y cambiar de vista ---------
+  // Tab recorre los diez equipos del plano. Solo tiene sentido en la escena 2,
+  // que es la que los dibuja; en las demás se deja pasar.
+  if (k === 'Tab') {
+    if (actual().escena.n === 2 && !actual().pendiente) {
+      const n = EQUIPOS_TAB.length;
+      estado.equipo = estado.verEquipo
+        ? (estado.equipo + (ev.shiftKey ? -1 : 1) + n) % n
+        : estado.equipo;
+      estado.verEquipo = true;
+      pintarEscena2();
+      ficha.refrescar(equipoActivo());
+      ui.modos = modosActuales();
+      ui.pintarPaso(datosPaso(), nPasosDe(actual()), origenesDe(actual()),
+                    { N: estado.N, ruido: estado.ruido });
+      ev.preventDefault();
+    }
+    return;
+  }
+  if (k === 'Enter') {
+    if (actual().escena.n === 2 && !actual().pendiente) {
+      if (!estado.verEquipo) { estado.verEquipo = true; pintarEscena2(); }
+      ficha.abrir(equipoActivo());
+      aplicarVelos();
+      ev.preventDefault();
+    }
+    return;
+  }
+  if (k === 'Escape') {
+    if (ficha.abierta) { ficha.cerrar(); aplicarVelos(); ev.preventDefault(); return; }
+    if (estado.ayuda) {
+      estado.ayuda = false; ui.mostrarAyuda(false); aplicarVelos(); ev.preventDefault();
+    }
+    return;
+  }
+  if (k.toLowerCase() === 'p') {
+    const ORDEN = ['ambas', 'planta', 'azotea'];
+    estado.vista2 = ORDEN[(ORDEN.indexOf(estado.vista2) + 1) % ORDEN.length];
+    pintarEscena2();
+    ui.modos = modosActuales();
+    ui.pintarPaso(datosPaso(), nPasosDe(actual()), origenesDe(actual()),
+                  { N: estado.N, ruido: estado.ruido });
+    ev.preventDefault(); return;
+  }
   // El avance salta los pasos de reserva: están ahí para las preguntas, no
   // para el recorrido. Y a ellos se llega con su tecla.
   if (SIGUIENTE.includes(k)) { irAPaso(siguienteVisible(estado.i, +1)); ev.preventDefault(); return; }
@@ -412,7 +524,7 @@ window.addEventListener('keydown', ev => {
   }
   switch (k.toLowerCase()) {
     case 'h':
-      estado.ayuda = !estado.ayuda; ui.mostrarAyuda(estado.ayuda); break;
+      estado.ayuda = !estado.ayuda; ui.mostrarAyuda(estado.ayuda); aplicarVelos(); break;
     case 'a':
       estado.animar = !estado.animar;
       // al apagar las animaciones hay que dibujar una última vez el estado

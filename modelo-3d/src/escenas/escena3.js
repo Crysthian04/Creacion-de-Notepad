@@ -15,8 +15,12 @@
 import * as THREE from 'three';
 import { DESPUES } from '../datos/respuesta.js';
 
-const LARGO = 6.4;             // largo de la regla, en unidades
+// La regla manda en la composición: va centrada y es lo más grande de la
+// escena. Las cámaras quedan detrás y más pequeñas.
+const LARGO = 6.0;             // largo de la regla, en unidades
 const MEDIO = LARGO / 2;
+const Y_REGLA = 1.25;          // altura de la regla
+const Y_CAMARAS = 2.75;        // altura del centro de las cámaras
 
 export function crearEscena3() {
   const raiz = new THREE.Group();
@@ -32,7 +36,10 @@ export function crearEscena3() {
     hitoFoco: new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0.1 }),
     margen: new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.8 }),
     camara: new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0 }),
+    camaraFria: new THREE.MeshStandardMaterial({ roughness: 0.8, metalness: 0.2 }),
     camaraFoco: new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0 }),
+    puerta: new THREE.MeshStandardMaterial({ roughness: 0.8, metalness: 0.1 }),
+    manilla: new THREE.MeshStandardMaterial({ roughness: 0.4, metalness: 0.6 }),
     cadena: new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0.1 }),
   };
 
@@ -42,25 +49,38 @@ export function crearEscena3() {
 
   // --- las tres cámaras, como tres bultos que se nombran -----------------
   const CAMARAS3 = [
-    { id: 'congelados', nombre: 'Congelados', x: -1.9 },
+    { id: 'congelados', nombre: 'Congelados', x: -2.0 },
     { id: 'vegetales', nombre: 'Vegetales', x: 0.0 },
-    { id: 'pollo', nombre: 'Pollo', x: 1.9 },
+    { id: 'pollo', nombre: 'Pollo', x: 2.0 },
   ];
   const bultos = {};
   for (const c of CAMARAS3) {
-    const malla = new THREE.Mesh(new THREE.BoxGeometry(1.25, 1.0, 1.0), mats.camara);
-    malla.position.set(c.x, 2.15, -0.5);
-    malla.castShadow = true;
-    malla.receiveShadow = true;
-    raiz.add(malla);
-    bultos[c.id] = malla;
+    // Cada cámara es una caja CON PUERTA: sin ella eran cubos grises y no se
+    // leía qué eran. El congelador va en otro tono, como en la escena 2.
+    const g = new THREE.Group();
+    g.position.set(c.x, Y_CAMARAS, -0.9);
+    const caja = new THREE.Mesh(new THREE.BoxGeometry(1.35, 1.05, 0.9),
+      c.id === 'congelados' ? mats.camaraFria : mats.camara);
+    caja.castShadow = true;
+    caja.receiveShadow = true;
+    g.add(caja);
+    const puerta = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.82, 0.06), mats.puerta);
+    puerta.position.set(0, -0.05, 0.47);
+    g.add(puerta);
+    const manilla = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.2, 0.06), mats.manilla);
+    manilla.position.set(0.19, -0.05, 0.52);
+    g.add(manilla);
+    raiz.add(g);
+    // Se guarda el grupo Y su caja: el color de foco se cambia en la caja, no
+    // en el grupo, que no tiene material.
+    bultos[c.id] = { grupo: g, caja, frio: c.id === 'congelados' };
   }
 
   // --- regla «antes»: un día entero --------------------------------------
   const antes = new THREE.Group();
   raiz.add(antes);
   const railDia = new THREE.Mesh(new THREE.BoxGeometry(LARGO, 0.12, 0.3), mats.rail);
-  railDia.position.set(0, 0.62, 0);
+  railDia.position.set(0, Y_REGLA, 0);
   antes.add(railDia);
   // La franja cerrada: de 12:00 a. m. a 8:00 a. m. son 8 de las 24 horas.
   const anchoCerrado = LARGO * (8 / 24);
@@ -68,31 +88,46 @@ export function crearEscena3() {
     new THREE.BoxGeometry(anchoCerrado, 0.2, 0.36), mats.noche);
   // El día se dibuja de 8:00 a. m. (izquierda) a 8:00 a. m. (derecha): la
   // franja cerrada queda al final.
-  cerrado.position.set(MEDIO - anchoCerrado / 2, 0.62, 0);
+  cerrado.position.set(MEDIO - anchoCerrado / 2, Y_REGLA, 0);
   antes.add(cerrado);
 
   // --- regla «después»: las cuatro horas del protocolo -------------------
   const despues = new THREE.Group();
   raiz.add(despues);
   const railProt = new THREE.Mesh(new THREE.BoxGeometry(LARGO, 0.12, 0.3), mats.rail);
-  railProt.position.set(0, 0.62, 0);
+  railProt.position.set(0, Y_REGLA, 0);
   despues.add(railProt);
   const enX = min => -MEDIO + LARGO * (min / DESPUES.margen.minutos);
   // La barra del margen: las 4 h de las cámaras de media temperatura.
   const margen = new THREE.Mesh(new THREE.BoxGeometry(LARGO, 0.16, 0.5), mats.margen);
-  margen.position.set(0, 0.3, 0);
+  margen.position.set(0, Y_REGLA - 0.42, 0);
   despues.add(margen);
+
+  // Marcas de hora (0, 60, 120, 180 y 240 min) y punta de flecha: así la barra
+  // se lee como una línea de TIEMPO y no como un listón.
+  for (let min = 0; min <= DESPUES.margen.minutos; min += 60) {
+    const marca = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.3, 0.32), mats.rail);
+    marca.position.set(-MEDIO + LARGO * (min / DESPUES.margen.minutos), Y_REGLA - 0.16, 0);
+    despues.add(marca);
+  }
+  const flecha = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.42, 4), mats.rail);
+  flecha.rotation.z = -Math.PI / 2;
+  flecha.position.set(MEDIO + 0.24, Y_REGLA, 0);
+  despues.add(flecha);
 
   const hitos = {};
   for (const h of DESPUES.hitos) {
     const g = new THREE.Group();
-    g.position.set(enX(h.t), 0.62, 0);
-    const poste = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.9, 0.1), mats.hito);
-    poste.position.y = 0.45;
+    g.position.set(enX(h.t), Y_REGLA, 0);
+    // El último hito (el contratista) lleva poste más alto: es el único que
+    // no depende del sistema, sino de que alguien llegue.
+    const alto = h === DESPUES.hitos[DESPUES.hitos.length - 1] ? 1.25 : 0.85;
+    const poste = new THREE.Mesh(new THREE.BoxGeometry(0.1, alto, 0.1), mats.hito);
+    poste.position.y = alto / 2;
     poste.castShadow = true;
     g.add(poste);
-    const bola = new THREE.Mesh(new THREE.SphereGeometry(0.16, 20, 14), mats.hito);
-    bola.position.y = 0.95;
+    const bola = new THREE.Mesh(new THREE.SphereGeometry(0.17, 20, 14), mats.hito);
+    bola.position.y = alto + 0.1;
     bola.castShadow = true;
     g.add(bola);
     g.userData.t = h.t;
@@ -121,16 +156,21 @@ export function crearEscena3() {
   }
 
   const anclas = {
-    congelados: new THREE.Vector3(-1.9, 2.75, -0.5),
-    vegetales: new THREE.Vector3(0.0, 2.75, -0.5),
-    pollo: new THREE.Vector3(1.9, 2.75, -0.5),
-    cerrado: new THREE.Vector3(cerrado.position.x, 0.78, 0),
-    margen: new THREE.Vector3(0, 0.22, 0.3),
+    congelados: new THREE.Vector3(-2.0, Y_CAMARAS + 0.6, -0.9),
+    vegetales: new THREE.Vector3(0.0, Y_CAMARAS + 0.6, -0.9),
+    pollo: new THREE.Vector3(2.0, Y_CAMARAS + 0.6, -0.9),
+    cerrado: new THREE.Vector3(cerrado.position.x, Y_REGLA + 0.3, 0),
+    margen: new THREE.Vector3(0, Y_REGLA - 0.62, 0.3),
     orden: new THREE.Vector3(-2.3, 2.1, 1.6),
     bitacora: new THREE.Vector3(0, 1.0, 1.6),
     indicador: new THREE.Vector3(2.3, 2.1, 1.6),
   };
-  for (const h of DESPUES.hitos) anclas['t' + h.t] = new THREE.Vector3(enX(h.t), 1.75, 0);
+  // Los hitos alternan ancla alta y baja: el minuto 0 y el 30 están a 0,75
+  // unidades y con las dos tarjetas a la misma altura casi se tocaban.
+  DESPUES.hitos.forEach((h, i) => {
+    anclas['t' + h.t] = new THREE.Vector3(enX(h.t),
+      i % 2 ? Y_REGLA + 1.35 : Y_REGLA - 0.30, 0);
+  });
 
   let foco = new Set();
 
@@ -155,6 +195,9 @@ export function crearEscena3() {
       mats.hitoFoco.color.set(tema.foco);
       mats.margen.color.set(tema.cerrado);
       mats.camara.color.set(tema.aislante);
+      mats.camaraFria.color.set(tema.metal);
+      mats.puerta.color.set(tema.metalOscuro);
+      mats.manilla.color.set(tema.metal);
       mats.camaraFoco.color.set(tema.foco);
       mats.cadena.color.set(tema.metal);
       for (const g of Object.values(hitos)) {
@@ -175,9 +218,10 @@ export function crearEscena3() {
       despues.visible = !esAntes && muestra.modo !== 'cadena';
       cadena.visible = muestra.modo === 'cadena';
       foco = new Set(muestra.foco || []);
-      for (const [id, malla] of Object.entries(bultos)) {
-        malla.material = foco.has(id) ? mats.camaraFoco : mats.camara;
-        malla.visible = muestra.modo !== 'cadena';
+      for (const [id, b] of Object.entries(bultos)) {
+        b.caja.material = foco.has(id) ? mats.camaraFoco
+                        : (b.frio ? mats.camaraFria : mats.camara);
+        b.grupo.visible = muestra.modo !== 'cadena';
       }
       const hasta = muestra.hasta == null ? 10000 : muestra.hasta;
       for (const g of Object.values(hitos)) {

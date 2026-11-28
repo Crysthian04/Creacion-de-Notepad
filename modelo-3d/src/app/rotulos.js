@@ -190,6 +190,42 @@ export function crearRotulos(capa) {
         colocadas.push(c);
       }
 
+      // Ninguna caja puede quedarse encima de un punto de anclaje: ni del suyo
+      // ni del de otro rótulo. El punto se come una letra y deja de verse de
+      // qué cuelga cada caja. La auditoría de C3 lo encontró en «placa no
+      // legible» y en «Minuto 0»; `capturas.mjs` lo comprueba desde entonces.
+      const RADIO = 13;
+      const puntas = cajas.map(c => ({ x: c.px - RADIO, y: c.py - RADIO,
+                                       w: RADIO * 2, h: RADIO * 2 }));
+      const sobrePunta = (cx, cy, c) => puntas.some(p =>
+        cx < p.x + p.w && p.x < cx + c.w && cy < p.y + p.h && p.y < cy + c.h);
+      const sobreOtra = (cx, cy, c) => cajas.some(o => o !== c &&
+        cx < o.cx + o.w && o.cx < cx + c.w && cy < o.cy + o.h && o.cy < cy + c.h);
+      for (const c of cajas) {
+        if (!sobrePunta(c.cx, c.cy, c)) continue;
+        // Las salidas se calculan también RESPECTO AL PUNTO QUE ESTORBA: con
+        // tres rótulos juntos, moverse solo respecto al propio no basta.
+        const estorban = puntas.filter(p =>
+          c.cx < p.x + p.w && p.x < c.cx + c.w && c.cy < p.y + p.h && p.y < c.cy + c.h);
+        const salidas = [
+          { cx: c.px + 22, cy: c.cy }, { cx: c.px - 22 - c.w, cy: c.cy },
+          { cx: c.cx, cy: c.py + 24 }, { cx: c.cx, cy: c.py - 24 - c.h },
+          { cx: c.cx, cy: c.cy + c.h + 16 }, { cx: c.cx, cy: c.cy - c.h - 16 },
+          ...estorban.flatMap(p => [
+            { cx: p.x + p.w + 14, cy: c.cy }, { cx: p.x - c.w - 14, cy: c.cy },
+            { cx: c.cx, cy: p.y + p.h + 14 }, { cx: c.cx, cy: p.y - c.h - 14 },
+          ]),
+        ].filter(o => o.cx >= MARGEN && o.cx + c.w <= ancho - MARGEN &&
+                      o.cy >= MARGEN && o.cy + c.h <= alto - MARGEN &&
+                      libre({ ...c, cx: o.cx, cy: o.cy }) &&
+                      !sobreOtra(o.cx, o.cy, c) && !sobrePunta(o.cx, o.cy, c));
+        if (!salidas.length) continue;
+        salidas.sort((a, b) =>
+          (Math.abs(a.cx - c.cx) + Math.abs(a.cy - c.cy)) -
+          (Math.abs(b.cx - c.cx) + Math.abs(b.cy - c.cy)));
+        c.cx = salidas[0].cx; c.cy = salidas[0].cy;
+      }
+
       for (const c of cajas) {
         c.reg.el.style.transform = `translate(${c.px}px, ${c.py}px)`;
         const caja = c.reg.el.querySelector('.rotulo__caja');

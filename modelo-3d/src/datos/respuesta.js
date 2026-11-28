@@ -30,10 +30,12 @@ export const DESPUES = {
   titulo: 'Con monitoreo',
   // El reloj del protocolo, en minutos desde que empieza la desviación.
   hitos: [
+    // El instante es ilustrativo: la tabla 12.5 da el CRITERIO de alarma
+    // (corriente cero), no la hora a la que empieza la desviación.
     { t: 0, titulo: 'Empieza la desviación',
       detalle: 'Los ventiladores de EV-02 se detienen: corriente cero con el ' +
                'compresor en marcha y fuera de deshielo.',
-      origen: 'calculado', fuente: 'tabla 12.5, modo M16' },
+      origen: 'propuesta', fuente: 'tabla 12.5, modo M16' },
     { t: 30, titulo: 'Sale el aviso',
       detalle: 'Retardo general de 30 minutos antes de avisar, para no disparar ' +
                'con cada apertura de puerta.',
@@ -42,7 +44,7 @@ export const DESPUES = {
       detalle: 'Meta de respuesta de 60 minutos: la confirmación y la contención ' +
                'caben en la primera hora y media.',
       origen: 'propuesta', fuente: 'sección 12.6' },
-    { t: 150, titulo: 'El contratista puede estar en sitio',
+    { t: 150, titulo: 'El contratista, en sitio a más tardar',
       detalle: 'Máximo 2 horas después del reporte.',
       origen: 'declarado', fuente: 'anexo C' },
   ],

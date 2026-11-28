@@ -78,8 +78,8 @@
   /* El reloj del navegador no resuelve una sola llamada, así que a veces el
      tiempo es la media de 50. Se dice, para no presentarlo como una medición
      única. Va en su propia línea: en la cabecera no cabía. */
-  .fdd__repeticiones { font-size: var(--t-min); font-weight: 600;
-    color: var(--textoTenue); margin: -4px 0 10px 0; }
+  .fdd__repeticiones { font-size: var(--t-min); font-weight: 600; line-height: 1.1;
+    color: var(--textoTenue); margin: -6px 0 6px 0; }
   .fdd__lista { list-style: none; display: flex; flex-direction: column; gap: 9px; }
   .fdd__res { display: flex; justify-content: space-between; gap: 14px;
     font-size: var(--t-min); line-height: 1.12; }
@@ -109,9 +109,9 @@
   .fdd__clase--no { color: var(--alarma); }
   .fdd__sub { display: block; font-size: var(--t-min); font-weight: 600;
     color: var(--textoTenue); margin-top: 4px; line-height: 1.12; }
-  .fdd__lecturas { list-style: none; margin-top: 8px; display: flex;
-    flex-direction: column; gap: 2px; font-size: var(--t-min); color: var(--textoTenue);
-    line-height: 1.1; }
+  .fdd__lecturas { list-style: none; margin-top: 6px; display: flex;
+    flex-direction: column; gap: 0; font-size: var(--t-min); color: var(--textoTenue);
+    line-height: 1.06; }
   .fdd__lecturas b { color: var(--texto); margin-right: 8px; }
   .fdd__lecturas li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .fdd__rechazo { font-size: var(--t-min); line-height: 1.25; }
@@ -129,6 +129,34 @@
   .svg2d__pie    { font-family: var(--sans); font-size: 42px; font-weight: 600; }
   .svg2d__fijo   { font-family: var(--sans); font-size: 42px; font-weight: 700; }
   .svg2d__fijo-s { font-family: var(--sans); font-size: 42px; font-weight: 600; }
+
+  /* ---- ficha de equipo (Tab para elegir, Enter para abrir) ---- */
+  #ficha { position: absolute; inset: 0; z-index: 21; display: none;
+    background: color-mix(in srgb, var(--fondo) 92%, transparent);
+    padding: 40px 56px; }
+  #ficha.abierta { display: block; }
+  .ficha__caja { height: 100%; display: flex; flex-direction: column; gap: 18px;
+    background: var(--panel); border: 2px solid var(--linea); border-radius: 18px;
+    padding: 30px 34px; overflow: hidden; }
+  .ficha__t { font-family: var(--serif); font-size: 52px; font-weight: 600;
+    line-height: 1.06; }
+  .ficha__cols { display: grid; grid-template-columns: 1.55fr 0.85fr 0.85fr; gap: 28px;
+    min-height: 0; flex: 1 1 auto; }
+  .ficha__datos { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .ficha__fila { display: grid; grid-template-columns: 215px 1fr; gap: 14px;
+    font-size: var(--t-min); line-height: 1.18; }
+  .ficha__fila dt { font-weight: 700; }
+  .ficha__fila dd { color: var(--texto); }
+  .ficha__amef { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+  .ficha__h { font-size: 40px; font-weight: 700; display: flex; gap: 10px;
+    align-items: baseline; flex-wrap: wrap; line-height: 1.1; }
+  .ficha__modos { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .ficha__modo { font-size: var(--t-min); line-height: 1.12; }
+  .ficha__modo b { margin-right: 10px; }
+  .ficha__npr { display: block; color: var(--textoTenue); }
+  .ficha__sub, .ficha__nada { font-size: var(--t-min); color: var(--textoTenue);
+    line-height: 1.2; }
+  .ficha__pie { font-size: var(--t-min); color: var(--textoTenue); }
 
   #capa-rotulos { position: absolute; inset: 0; pointer-events: none; }
 
@@ -218,7 +246,7 @@
      también en la franja. */
   .escenario--fdd #panel-sellos { padding-top: 10px; gap: 0; }
   .escenario--fdd .panel__sellos-t { display: none; }
-  .escenario--fdd #panel { gap: 8px; padding: 20px 24px; }
+  .escenario--fdd #panel { gap: 8px; padding: 16px 24px; }
   /* Los últimos píxeles del paso más cargado (tres residuos, cien casillas,
      clase, confianza y la línea de «media de 50 repeticiones»). */
   .escenario--fdd .fdd__h { margin-bottom: 6px; }
@@ -274,25 +302,27 @@
   #ayuda {
     position: absolute; inset: 0; z-index: 20; display: none;
     background: color-mix(in srgb, var(--fondo) 96%, transparent);
-    padding: 40px 64px 32px 64px;
+    padding: 30px 60px 26px 60px;
     overflow: hidden;
   }
   /* Dos columnas: con una sola, los nueve sellos no cabían a 1280 x 720; con
      tres, las columnas quedaban tan estrechas que todo partía en dos líneas y
      se salía por abajo. Teclas y Colores van en la primera, los sellos en la
      segunda. Que quepa lo comprueba `revisar('#ayuda')`. */
-  #ayuda.abierta { display: grid; grid-template-columns: 0.85fr 1.15fr;
+  #ayuda.abierta { display: grid; grid-template-columns: 1fr 1fr;
     column-gap: 56px; align-content: start; }
   /* Los colores van en una tira a todo lo ancho, debajo de las dos columnas:
      en una columna propia no cabían y quedaban cortados por abajo. */
-  .ayuda__colores { grid-column: 1 / -1; margin-top: 20px; }
-  .ayuda__colores h2 { font-family: var(--sans); font-size: 40px; margin-bottom: 10px; }
+  .ayuda__colores { grid-column: 1 / -1; margin-top: 12px; }
+  .ayuda__colores h2 { font-family: var(--sans); font-size: 40px; margin-bottom: 8px;
+    display: flex; align-items: baseline; gap: 20px; flex-wrap: wrap; }
+  .ayuda__cierra { font-size: var(--t-min); font-weight: 400; color: var(--textoTenue); }
   .ayuda__tira { display: flex; flex-wrap: wrap; gap: 12px 36px;
     font-size: var(--t-min); color: var(--textoTenue); }
   .ayuda__color { display: flex; align-items: center; gap: 12px; }
-  #ayuda h2 { font-family: var(--serif); font-size: 46px; margin-bottom: 14px; }
+  #ayuda h2 { font-family: var(--serif); font-size: 46px; margin-bottom: 10px; }
   #ayuda dl { display: grid; grid-template-columns: max-content 1fr;
-    gap: 10px 26px; font-size: var(--t-min); align-content: start; }
+    gap: 8px 26px; font-size: var(--t-min); align-content: start; }
   #ayuda dt { font-weight: 700; white-space: nowrap; }
   #ayuda dd { color: var(--textoTenue); }
   .ayuda__col { min-width: 0; }
@@ -333,6 +363,7 @@
   </footer>
   <div id="aviso" style="display:none"></div>
   <div id="ayuda"></div>
+  <div id="ficha"></div>
 </div>
 <!-- MOTOR-FDD -->
 <!-- En desarrollo el motor se carga con <script src>; el empaquetador lo pega

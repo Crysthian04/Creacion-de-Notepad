@@ -1,4 +1,4 @@
-# Mediciones — compuerta C2
+# Mediciones — compuerta C4
 
 Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 `file://`, sin servidor y sin red. Lo genera `scripts/capturas.mjs`.
@@ -7,7 +7,7 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| `Modelo3D_KFC_GrupoA.html` | 9.806.690 bytes (9,35 MB) |
+| `Modelo3D_KFC_GrupoA.html` | 9.816.333 bytes (9,36 MB) |
 | three.js incrustado | r184, del proyecto de referencia |
 | Fuentes incrustadas | 5 archivos woff2, subconjunto latin (84 kB) |
 
@@ -15,7 +15,7 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| Tiempo hasta que la escena responde | **2575 ms** |
+| Tiempo hasta que la escena responde | **2937 ms** |
 | Presupuesto del prompt | menos de 3 000 ms |
 | Veredicto | **cumple** |
 
@@ -27,10 +27,10 @@ llamadas de dibujo y sus triángulos, que es lo que se puede medir sin GPU.
 
 | escena | llamadas de dibujo | triángulos | geometrías |
 |---|---|---|---|
-| 1 | 98 | 18.586 | 186 |
-| 2 | 40 | 506 | 186 |
-| 3 | 7 | 110 | 186 |
-| 4 | 92 | 14.550 | 186 |
+| 1 | 98 | 18.586 | 198 |
+| 2 | 40 | 506 | 198 |
+| 3 | 13 | 182 | 198 |
+| 4 | 92 | 14.550 | 198 |
 
 ## Fotogramas por segundo
 
@@ -58,7 +58,7 @@ visible y se multiplica su `font-size` por la escala del escenario (y por la del
 
 | | |
 |---|---|
-| Textos medidos | 3106 en 119 pantallas |
+| Textos medidos | 3142 en 120 pantallas |
 | Texto más pequeño encontrado | **24,0 px** |
 | Por debajo de 24 px | **ninguno** |
 
@@ -74,6 +74,22 @@ su contenedor. Un texto cortado por el borde no se ve en la sustentación.
 | Elementos desbordados | **ninguno** |
 
 Cumple.
+
+## Ficha de equipo
+
+Se abre con Tab (elegir) y Enter, y se cierra con Esc. La corrida FALLA si no
+aparece o si le falta algo de lo que tiene que enseñar.
+
+| | |
+|---|---|
+| Se abrió | **sí** |
+| Equipo | RF-01 · Condensadora de baja temperatura |
+| Modelo, refrigerante, carga y datos eléctricos | sí |
+| Función y criticidad (tabla 7.3) | sí |
+| Modos del AMEF con su NPR (tabla 8.5) | sí |
+| Criterio del núcleo de la 8.5 | sí |
+| Sellos de origen a la vista | 11 |
+| Cierra con Esc | sí |
 
 ## Componentes tapados por el panel flotante
 
@@ -119,39 +135,39 @@ Ninguno.
 33 pasos en tema claro, las escenas 1 y 4 también en oscuro, más la
 vista 2D de respaldo (2 temas) y la ayuda. Todas a 1280 × 720, en `capturas/`.
 
-- `c3-e1p1-claro.png`
-- `c3-e1p2-claro.png`
-- `c3-e1p3-claro.png`
-- `c3-e1p4-claro.png`
-- `c3-e1p5-claro.png`
-- `c3-e1p6-claro.png`
-- `c3-e2p1-claro.png`
-- `c3-e2p2-claro.png`
-- `c3-e2p3-claro.png`
-- `c3-e2p4-claro.png`
-- `c3-e2p5-claro.png`
-- `c3-e2p6-claro.png`
-- `c3-e3p1-claro.png`
-- `c3-e3p2-claro.png`
-- `c3-e3p3-claro.png`
-- `c3-e3p4-claro.png`
-- `c3-e3p5-claro.png`
-- `c3-e4p1-claro.png`
-- `c3-e4p2-claro.png`
-- `c3-e4p3-claro.png`
-- `c3-e4p4-claro.png`
-- `c3-e4p5-claro.png`
-- `c3-e4p6-claro.png`
-- `c3-e4p7-claro.png`
-- `c3-e4p8-claro.png`
-- `c3-e4p9-claro.png`
-- `c3-e4p10-claro.png`
-- `c3-e4p11-claro.png`
-- `c3-e4p12-claro.png`
-- `c3-e4p13-claro.png`
-- `c3-e4p14-claro.png` (paso de reserva)
-- `c3-e4p15-claro.png` (paso de reserva)
-- `c3-e5p1-claro.png`
+- `c4-e1p1-claro.png`
+- `c4-e1p2-claro.png`
+- `c4-e1p3-claro.png`
+- `c4-e1p4-claro.png`
+- `c4-e1p5-claro.png`
+- `c4-e1p6-claro.png`
+- `c4-e2p1-claro.png`
+- `c4-e2p2-claro.png`
+- `c4-e2p3-claro.png`
+- `c4-e2p4-claro.png`
+- `c4-e2p5-claro.png`
+- `c4-e2p6-claro.png`
+- `c4-e3p1-claro.png`
+- `c4-e3p2-claro.png`
+- `c4-e3p3-claro.png`
+- `c4-e3p4-claro.png`
+- `c4-e3p5-claro.png`
+- `c4-e4p1-claro.png`
+- `c4-e4p2-claro.png`
+- `c4-e4p3-claro.png`
+- `c4-e4p4-claro.png`
+- `c4-e4p5-claro.png`
+- `c4-e4p6-claro.png`
+- `c4-e4p7-claro.png`
+- `c4-e4p8-claro.png`
+- `c4-e4p9-claro.png`
+- `c4-e4p10-claro.png`
+- `c4-e4p11-claro.png`
+- `c4-e4p12-claro.png`
+- `c4-e4p13-claro.png`
+- `c4-e4p14-claro.png` (paso de reserva)
+- `c4-e4p15-claro.png` (paso de reserva)
+- `c4-e5p1-claro.png`
 - las escenas 1 y 4, además, en tema oscuro (`-oscuro.png`)
-- `c3-respaldo2d-e1-claro.png` y las de las escenas 2, 3 y 4 (sin WebGL)
-- `c3-ayuda-claro.png`
+- `c4-respaldo2d-e1-claro.png` y las de las escenas 2, 3 y 4 (sin WebGL)
+- `c4-ayuda-claro.png`

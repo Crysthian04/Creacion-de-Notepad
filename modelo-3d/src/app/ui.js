@@ -28,7 +28,11 @@ const TECLAS_AYUDA = [
   ['V', 'vista 2D de respaldo'],
   ['K', 'cambiar el tema'],
   ['C', 'recentrar la cámara'],
-  ['D', 'contador de fotogramas'],
+  ['D', 'contador de fps'],
+  // Las tres de la escena 2. Fuera de ella no hacen nada.
+  ['Tab · Mayús+Tab', 'elegir equipo · escena 2'],
+  ['Enter · Esc', 'abrir y cerrar su ficha'],
+  ['P', 'planta, azotea o las dos'],
 ];
 
 /** Los números que aparecen en los textos se escriben con letra. */
@@ -92,12 +96,13 @@ export function crearUI(refs) {
     '<div class="ayuda__col"><h2>Sellos de origen</h2><dl>' +
       ORDEN.map(k => `<dt>${ORIGENES[k].etiqueta}</dt><dd>${ORIGENES[k].ayuda}</dd>`).join('') +
     '</dl></div>' +
-    '<div class="ayuda__colores"><h2>Colores</h2><div class="ayuda__tira">' +
+    '<div class="ayuda__colores"><h2>Colores<span class="ayuda__cierra">' +
+      'H cierra esta ayuda · ningún paso necesita el ratón</span></h2>' +
+      '<div class="ayuda__tira">' +
       COLORES_AYUDA.map(([k, q]) =>
         `<span class="ayuda__color"><span class="ayuda__muestra" ` +
         `style="background:var(--${k})"></span>${q}</span>`).join('') +
-    '</div></div>' +
-    '<p class="ayuda__pie">H cierra esta ayuda. Ningún paso necesita el ratón.</p>';
+    '</div></div>';
 
   return {
     /** Pinta el paso actual en el panel y la franja. */

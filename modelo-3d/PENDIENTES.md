@@ -54,6 +54,9 @@ informe y no del código:
 |---|---|---|
 | **C4** | escena 5 (cierre), plano real, versión final y `GUION_OPERACION.md` | el plano del supervisor de mantenimiento |
 
+La primera parte de C4 (las correcciones de la auditoría de C3) ya está; falta
+la escena 5.
+
 ### Lo que ya está apalabrado para C4
 
 - La escena 5 lleva una línea con el sello **«propuesta del grupo»**: «Uso del

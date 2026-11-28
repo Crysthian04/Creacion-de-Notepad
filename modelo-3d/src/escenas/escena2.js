@@ -26,6 +26,10 @@ export function crearEscena2() {
   const centrar = new THREE.Group();
   centrar.position.set(m(-L.ancho / 2), 0, m(-L.fondo / 2));
   raiz.add(centrar);
+  // Todo lo que NO es azotea va en `base`: la tecla P enseña la planta, la
+  // azotea o las dos.
+  const base = new THREE.Group();
+  centrar.add(base);
 
   const mats = {
     losa: new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 }),
@@ -49,12 +53,12 @@ export function crearEscena2() {
     new THREE.BoxGeometry(m(L.ancho), m(0.3), m(L.fondo)), mats.losa);
   losa.position.set(m(L.ancho / 2), m(-0.15), m(L.fondo / 2));
   losa.receiveShadow = true;
-  centrar.add(losa);
+  base.add(losa);
 
   // Muros del perímetro: sin ellos, la losa y la azotea se leían como dos
   // placas flotando. Son bajos y mates: el protagonista es lo que hay dentro.
   const muros = new THREE.Group();
-  centrar.add(muros);
+  base.add(muros);
   for (const [cx, cz, an, fo] of [[L.ancho / 2, 0, L.ancho, 0.25],
                                   [L.ancho / 2, L.fondo, L.ancho, 0.25],
                                   [0, L.fondo / 2, 0.25, L.fondo],
@@ -75,7 +79,7 @@ export function crearEscena2() {
     g.position.set(m(z.x + z.ancho / 2), m(0.03), m(z.z + z.fondo / 2));
     g.receiveShadow = true;
     g.userData.id = z.id;
-    centrar.add(g);
+    base.add(g);
     zonas[z.id] = g;
   }
 
@@ -103,7 +107,7 @@ export function crearEscena2() {
                         m(dz + (p.lado.startsWith('x') ? a : 0)));
     g.add(puerta);
     g.userData.id = c.id;
-    centrar.add(g);
+    base.add(g);
     camaras[c.id] = g;
   }
 
@@ -121,7 +125,7 @@ export function crearEscena2() {
                        m(destino.z + destino.fondo / 2));
     malla.castShadow = true;
     malla.userData.cod = e.cod;
-    centrar.add(malla);
+    base.add(malla);
     evaporadores[e.cod] = malla;
   }
 
@@ -225,15 +229,23 @@ export function crearEscena2() {
   }
 
   let explosion = 0;          // 0 = cerrado, 1 = azotea arriba
+  let vista = 'ambas';        // 'planta' | 'azotea' | 'ambas' (tecla P)
   let destacados = new Set();
   let verLineas = false;
 
+  function aplicarVista() {
+    base.visible = vista !== 'azotea';
+    azotea.visible = vista !== 'planta';
+    lineas.visible = verLineas && vista === 'ambas';
+  }
+
   function aplicarExplosion() {
-    azotea.position.y = m(SUBIDA) * explosion;
+    azotea.position.y = m(SUBIDA) * (vista === 'azotea' ? 0 : explosion);
     losaAzotea.material.opacity = 0.96 - 0.36 * explosion;
     azotea.updateWorldMatrix(true, true);
     rehacerLineas();
     refrescarAnclasEquipos();
+    aplicarVista();
   }
   aplicarExplosion();
 
@@ -286,11 +298,14 @@ export function crearEscena2() {
      * Qué se ve. `explosion` 0 o 1, `destacar` una lista de códigos de equipo y
      * `lineas` enciende las líneas de refrigerante.
      */
+    /** La tecla P: 'planta', 'azotea' o 'ambas'. */
+    vista(modo) { vista = modo; aplicarExplosion(); },
+    get vistaActual() { return vista; },
+
     mostrar(muestra = {}) {
       explosion = muestra.explosion ? 1 : 0;
       verLineas = !!muestra.lineas;
       destacados = new Set(muestra.destacar || []);
-      lineas.visible = verLineas;
       for (const [cod, g] of Object.entries(equipos)) {
         g.children[0].material = destacados.has(cod) ? mats.destacado : mats.equipo;
       }

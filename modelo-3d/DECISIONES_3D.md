@@ -423,3 +423,33 @@ repeticiones», para no presentar como una sola medición lo que es un promedio.
 De C3 salieron cuatro: una tarjeta de rótulo encima de otra, el panel tapando un
 componente protegido, la ayuda desbordada y las cajas que un contenedor recorta.
 Cada una se verificó rompiendo el archivo a propósito.
+
+---
+
+## 13. Decisiones de las correcciones de C3
+
+**El núcleo de la tabla 8.5 se elige con un criterio escrito, no por NPR.**
+S′ = S − 1; entra el modo si S′ × O × D ≥ 150 o S′ ≥ 9. Ordenar por NPR metía
+M28 y dejaba fuera a M25, M30 y M31, que entran por severidad.
+`scripts/prueba-modos.mjs` repite la selección sobre los 23 modos de la tabla.
+
+**La tabla 8.5 es de la FUNCIÓN F1, no de cada equipo.** El reparto de modos por
+equipo que enseña la ficha es nuestra lectura del nombre del componente, y el
+código lo dice. Lo que no es del equipo va aparte, como «de la función F1».
+
+**El origen de un dato es de dónde SALE, no de dónde debería salir.** EV-02
+tenía sello «placa» con la placa cubierta de escarcha: ahora dice «No
+disponible». Lo mismo con el minuto 0 de la escena 3, que es un instante
+ilustrativo y no una cifra calculada.
+
+**Una comprobación que no puede fallar no sirve.** La captura de la ficha era
+idéntica a la del paso 1 y nadie se enteró. Ahora `capturas.mjs` falla si la
+ficha no se abre o le falta algo de lo que tiene que enseñar.
+
+**El punto de anclaje es parte del rótulo.** Un rótulo no puede quedarse encima
+de ningún punto, ni del suyo ni de otro: el punto se come una letra y deja de
+verse de qué cuelga la caja.
+
+**Lo que hay detrás de una capa se esconde.** Con el panel semitransparente y
+los rótulos encima del 3D, el texto de abajo se leía a través del de la ayuda y
+de la ficha.

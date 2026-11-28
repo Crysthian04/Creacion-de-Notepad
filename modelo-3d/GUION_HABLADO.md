@@ -58,7 +58,7 @@ dice»: no se ha borrado ni se ha encogido la letra.
 ### El local
 **En pantalla:**
 - Comedor, área de juegos, mostrador, cocina y pasillo de servicio.
-- Las tres cámaras están en el pasillo de servicio, al fondo.
+- Las tres cámaras están en el pasillo de servicio.
 - La disposición es provisional: el plano levantado llega después.
 
 ### Las tres cámaras

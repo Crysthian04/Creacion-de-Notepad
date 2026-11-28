@@ -273,6 +273,21 @@ const medirChoques = () => {
       }
     }
   }
+  // El punto de anclaje de un rótulo no puede caer encima de un texto: se come
+  // una letra y no se ve de qué cuelga el rótulo. Lo pidió la auditoría de C3.
+  for (const pt of document.querySelectorAll('.rotulo__punta')) {
+    if (!visible(pt)) continue;
+    const r = pt.getBoundingClientRect();
+    const punto = { x: r.left, y: r.top, w: r.width, h: r.height };
+    for (const c of cajas) {
+      if (!solapan(c, punto)) continue;
+      choques.push({ clase: 'punto de anclaje encima de un texto', a: 'rotulo__punta',
+                     b: c.nom,
+                     ta: `[${Math.round(punto.x)},${Math.round(punto.y)}]`,
+                     tb: `${c.texto} [${Math.round(c.x)},${Math.round(c.y)} ${Math.round(c.w)}x${Math.round(c.h)}]` });
+    }
+  }
+
   // Texto de FUERA tapado por una ficha o un rótulo. El texto que pertenece al
   // bloque va dentro a propósito; el que no, queda escondido detrás de un
   // rectángulo opaco. Así estaban «Compresor» y «Válvula» bajo dos fichas y no
@@ -397,7 +412,7 @@ const medirFps = async (pagina, ms = 2000) => pagina.evaluate(async d => {
 const navegador = await chromium.launch();
 await mkdir(r('capturas'), { recursive: true });
 /** Prefijo de las capturas: la compuerta que las genera. */
-const COMPUERTA = 'c3';
+const COMPUERTA = 'c4';
 
 const informe = { pasos: [], fps: {}, carga: null, tamanos: [], errores: [] };
 
@@ -498,8 +513,42 @@ await pagina.keyboard.press('h');
 await pagina.waitForTimeout(200);
 await pagina.screenshot({ path: r(`capturas/${COMPUERTA}-ayuda-claro.png`) });
 informe.tamanos.push({ paso: 'ayuda', tema: 'claro', ...(await pagina.evaluate(medirTextos)),
-                       desbordes: [], choques: [] });
+                       desbordes: await pagina.evaluate(medirDesbordes), choques: [] });
 await pagina.keyboard.press('h');
+
+// --- la ficha de equipo (Tab para elegir, Enter para abrir) ---------------
+// Esto NO es decorativo: si la ficha no aparece, la corrida falla. En C3 la
+// captura de la ficha era idéntica a la del paso 1 porque no existía.
+await pagina.evaluate(() => window.__modelo.irAEscena(2));
+await pagina.waitForTimeout(300);
+for (let i = 0; i < 4; i++) { await pagina.keyboard.press('Tab'); }
+await pagina.waitForTimeout(150);
+await pagina.keyboard.press('Enter');
+await pagina.waitForTimeout(350);
+informe.ficha = await pagina.evaluate(() => {
+  const f = document.querySelector('#ficha');
+  const t = f ? f.innerText : '';
+  return {
+    abierta: !!f && f.classList.contains('abierta'),
+    equipo: (f && f.querySelector('.ficha__t')) ? f.querySelector('.ficha__t').innerText.trim() : '',
+    // Lo que la auditoría exige que enseñe.
+    tieneModelo: /Modelo/.test(t), tieneRefrigerante: /Refrigerante/.test(t),
+    tieneCarga: /Carga/.test(t), tieneElectricos: /Eléctricos/.test(t),
+    tieneFuncion: /criticidad\s+\d+/.test(t), tieneModos: /NPR\s+\d+/.test(t),
+    tieneCriterio: /S.\s*=\s*S\s*−\s*1/.test(t),
+    sellos: (t.match(/Placa|No disponible|Calculado/g) || []).length,
+  };
+});
+await pagina.screenshot({ path: r(`capturas/${COMPUERTA}-ficha-claro.png`) });
+informe.tamanos.push({ paso: 'ficha', tema: 'claro', ...(await pagina.evaluate(medirTextos)),
+                       desbordes: await pagina.evaluate(medirDesbordes),
+                       choques: await pagina.evaluate(medirChoques) });
+await pagina.keyboard.press('Escape');
+await pagina.waitForTimeout(150);
+informe.ficha.cierraConEsc = await pagina.evaluate(() =>
+  !document.querySelector('#ficha').classList.contains('abierta'));
+await pagina.evaluate(k => window.__modelo.irAPaso(k), 0);
+await pagina.waitForTimeout(150);
 
 // --- fps con las animaciones encendidas -----------------------------------
 await pagina.evaluate(() => { window.__modelo.animar(true); window.__modelo.irAPaso(0); });
@@ -523,7 +572,12 @@ const tapados = informe.tamanos.flatMap(t =>
 const minimoGlobal = Math.min(...informe.tamanos.filter(t => t.minimo).map(t => t.minimo));
 const com = x => String(x).replace('.', ',');
 
-const md = `# Mediciones — compuerta C2
+const F = informe.ficha || {};
+const fichaMal = !F.abierta || !F.cierraConEsc || !F.tieneModelo || !F.tieneRefrigerante ||
+                 !F.tieneCarga || !F.tieneElectricos || !F.tieneFuncion || !F.tieneModos ||
+                 !F.tieneCriterio || !(F.sellos > 3);
+
+const md = `# Mediciones — compuerta C4
 
 Medido con Chromium y Playwright sobre \`Modelo3D_KFC_GrupoA.html\` abierto por
 \`file://\`, sin servidor y sin red. Lo genera \`scripts/capturas.mjs\`.
@@ -600,6 +654,22 @@ su contenedor. Un texto cortado por el borde no se ve en la sustentación.
 ${desbordes.length === 0 ? 'Cumple.' :
   '| pantalla | tema | contenedor | elemento | se sale (px) | texto |\n|---|---|---|---|---|---|\n' +
   desbordes.map(d => `| ${d.paso} | ${d.tema} | \`${d.donde}\` | \`${d.que}\` | ${d.por} | ${d.texto} |`).join('\n')}
+
+## Ficha de equipo
+
+Se abre con Tab (elegir) y Enter, y se cierra con Esc. La corrida FALLA si no
+aparece o si le falta algo de lo que tiene que enseñar.
+
+| | |
+|---|---|
+| Se abrió | **${F.abierta ? 'sí' : 'NO'}** |
+| Equipo | ${F.equipo || '—'} |
+| Modelo, refrigerante, carga y datos eléctricos | ${F.tieneModelo && F.tieneRefrigerante && F.tieneCarga && F.tieneElectricos ? 'sí' : 'NO'} |
+| Función y criticidad (tabla 7.3) | ${F.tieneFuncion ? 'sí' : 'NO'} |
+| Modos del AMEF con su NPR (tabla 8.5) | ${F.tieneModos ? 'sí' : 'NO'} |
+| Criterio del núcleo de la 8.5 | ${F.tieneCriterio ? 'sí' : 'NO'} |
+| Sellos de origen a la vista | ${F.sellos} |
+| Cierra con Esc | ${F.cierraConEsc ? 'sí' : 'NO'} |
 
 ## Componentes tapados por el panel flotante
 
@@ -678,8 +748,13 @@ if (desbordes.length) {
     console.log(`  ${d.paso}/${d.tema} ${d.donde} ${d.que} +${d.por}px "${d.texto}"`);
   }
 }
+console.log(`ficha de equipo: ${fichaMal ? 'NO CUMPLE' : 'bien'} · ${F.equipo || 'no se abrió'}`);
+if (fichaMal) {
+  for (const [k, v] of Object.entries(F)) if (v === false) console.log(`  falta: ${k}`);
+}
 console.log(`plano: ${informe.plano.ok ? 'consistente' : 'INCONSISTENTE'} · ` +
             `errores de consola: ${informe.errores.length}`);
 if (informe.errores.length) for (const e of informe.errores.slice(0, 6)) console.log('  ' + e);
 process.exit(malos.length === 0 && desbordes.length === 0 && choques.length === 0 &&
-             tapados.length === 0 && informe.errores.length === 0 && informe.plano.ok ? 0 : 1);
+             tapados.length === 0 && informe.errores.length === 0 && informe.plano.ok &&
+             !fichaMal ? 0 : 1);

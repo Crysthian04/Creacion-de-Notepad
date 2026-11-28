@@ -178,7 +178,7 @@ function pasosLocal() {
       titulo: 'El local',
       frases: [
         'Comedor, área de juegos, mostrador, cocina y pasillo de servicio.',
-        'Las tres cámaras están en el pasillo de servicio, al fondo.',
+        'Las tres cámaras están en el pasillo de servicio.',
         'La disposición es provisional: el plano levantado llega después.',
       ],
       camara: 'local_general', sellos: ['declarado'],
@@ -308,11 +308,13 @@ function pasosRespuesta() {
       ],
       dice: ['El retardo de 30 minutos es un valor de referencia de Danfoss, 2018.',
              'El aviso llega al supervisor de mantenimiento y al gerente de turno, también fuera de horario.'],
-      camara: 'resp_regla', sellos: ['calculado', 'propuesta'],
+      camara: 'resp_regla', sellos: ['propuesta', 'ilustrativo'],
       muestra: { modo: 'despues', hasta: 30, foco: ['t30'] },
       rotulos: [
+        // El instante en que empieza la desviación es ILUSTRATIVO: lo que da la
+        // tabla 12.5 es el criterio de alarma (corriente cero), no la hora.
         { id: 't0', titulo: 'Minuto 0', lineas: ['Ventiladores de EV-02 parados', 'corriente cero'],
-          origen: 'calculado', fuente: 'tabla 12.5 · M16' },
+          origen: 'propuesta', fuente: 'tabla 12.5 · M16' },
         { id: 't30', titulo: 'Minuto 30', lineas: ['Sale el aviso'],
           origen: 'propuesta', fuente: 'tabla 12.5' },
       ],
@@ -330,7 +332,9 @@ function pasosRespuesta() {
       rotulos: [
         { id: 't90', titulo: 'Minuto 90', lineas: ['Confirmación y contención'],
           origen: 'propuesta', fuente: 'sección 12.6' },
-        { id: 't150', titulo: 'Minuto 150', lineas: ['El contratista, en sitio'],
+        { id: 't150', titulo: 'Minuto 150',
+          lineas: ['El contratista, en sitio a más tardar',
+                   '(máximo 2 h tras el reporte, anexo C)'],
           origen: 'declarado', fuente: 'anexo C' },
       ],
     },
@@ -529,9 +533,10 @@ export const CAMARAS = {
   local_azotea:   { pos: [1.4, 4.6, 5.8],  mira: [0.3, 1.5, -0.2] },
   local_lineas:   { pos: [5.0, 4.6, 6.2],  mira: [2.0, 1.0, 0.4] },
   // Escena 3. La regla mide 6,4 unidades de largo y las cámaras están detrás.
-  resp_antes:  { pos: [0.2, 3.0, 7.0], mira: [0.2, 1.4, -0.2] },
-  resp_regla:  { pos: [0.0, 2.6, 6.6], mira: [0.0, 1.2, 0.0] },
-  resp_margen: { pos: [0.0, 2.2, 6.6], mira: [0.0, 0.9, 0.0] },
+  // La regla manda: va centrada en el encuadre, con las cámaras detrás.
+  resp_antes:  { pos: [0.2, 3.2, 7.0], mira: [0.2, 1.9, -0.3] },
+  resp_regla:  { pos: [0.0, 2.4, 6.4], mira: [0.0, 1.5, 0.0] },
+  resp_margen: { pos: [0.0, 2.2, 6.4], mira: [0.0, 1.2, 0.0] },
   resp_cadena: { pos: [0.0, 2.3, 7.8], mira: [0.0, 1.4, 1.0] },
 };
 
