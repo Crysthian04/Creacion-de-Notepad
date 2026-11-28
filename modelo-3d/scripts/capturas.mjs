@@ -19,6 +19,7 @@ import { dirname, join } from 'node:path';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 const r = p => join(raiz, p);
+const r2 = r;   // mismo ayudante, con otro nombre dentro de los bucles
 const ARCHIVO = 'file://' + r('Modelo3D_KFC_GrupoA.html');
 const MINIMO = 24;
 
@@ -465,7 +466,7 @@ for (const tema of ['claro', 'oscuro']) {
 // La auditoría pide comparar cada escena con la 1. Se mide en el primer paso
 // de cada escena que dibuje algo en 3D.
 informe.coste = [];
-for (const esc of [1, 2, 3, 4]) {
+for (const esc of [1, 2, 3, 4, 5]) {
   const j = await pagina.evaluate(e =>
     window.__modelo.lista.findIndex(x => x.escena.n === e && x.paso), esc);
   if (j < 0) continue;
@@ -525,6 +526,39 @@ for (let i = 0; i < 4; i++) { await pagina.keyboard.press('Tab'); }
 await pagina.waitForTimeout(150);
 await pagina.keyboard.press('Enter');
 await pagina.waitForTimeout(350);
+// Las DIEZ fichas, no una: la de RF-02 se salía por abajo y con una sola
+// captura no se veía. Se abre cada una y se mira si algo se sale.
+informe.fichas = [];
+const codigos = await pagina.evaluate(() => window.__modelo.equipos());
+await pagina.evaluate(() => window.__modelo.irAEscena(2));
+await pagina.waitForTimeout(150);
+for (const cod of codigos) {
+  await pagina.evaluate(c => { window.__modelo.elegirEquipo(c); window.__modelo.abrirFicha(); }, cod);
+  await pagina.waitForTimeout(160);
+  const r = await pagina.evaluate(() => {
+    const f = document.querySelector('#ficha');
+    const caja = f.querySelector('.ficha__caja');
+    const rc = caja.getBoundingClientRect();
+    const fuera = [];
+    for (const h of caja.querySelectorAll('*')) {
+      const r = h.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1) continue;
+      if (r.bottom > rc.bottom + 2 || r.right > rc.right + 2) {
+        fuera.push(`${h.className || h.tagName}: ${(h.textContent || '').trim().slice(0, 28)}`);
+      }
+    }
+    return { cod: f.querySelector('.ficha__t').innerText.split(' · ')[0], fuera };
+  });
+  informe.fichas.push(r);
+  if (r.fuera.length) {
+    await pagina.screenshot({ path: r2(`capturas/${COMPUERTA}-ficha-${r.cod}-MAL.png`) });
+  }
+  await pagina.evaluate(() => window.__modelo.cerrarFicha());
+  await pagina.waitForTimeout(60);
+}
+// La que se captura es la de RF-01, que es la única con los ocho modos.
+await pagina.evaluate(() => { window.__modelo.elegirEquipo('RF-01'); window.__modelo.abrirFicha(); });
+await pagina.waitForTimeout(250);
 informe.ficha = await pagina.evaluate(() => {
   const f = document.querySelector('#ficha');
   const t = f ? f.innerText : '';
@@ -547,6 +581,23 @@ await pagina.keyboard.press('Escape');
 await pagina.waitForTimeout(150);
 informe.ficha.cierraConEsc = await pagina.evaluate(() =>
   !document.querySelector('#ficha').classList.contains('abierta'));
+await pagina.keyboard.press('Escape');
+await pagina.waitForTimeout(100);
+
+// La franja con un equipo elegido y con cada vista de P: ahí se cortaba el
+// sello en el paso 1 («Placa Declar…»).
+informe.franja = [];
+for (const vista of ['ambas', 'planta', 'azotea']) {
+  await pagina.evaluate(() => window.__modelo.irAEscena(2));
+  await pagina.waitForTimeout(120);
+  await pagina.evaluate(v => { window.__modelo.elegirEquipo('AA-01'); window.__modelo.vista2(v); }, vista);
+  await pagina.waitForTimeout(180);
+  const d = await pagina.evaluate(medirDesbordes);
+  informe.franja.push({ vista, desbordes: d.filter(x => x.donde === '#franja') });
+  informe.tamanos.push({ paso: `franja-${vista}`, tema: 'claro',
+                         ...(await pagina.evaluate(medirTextos)),
+                         desbordes: d, choques: await pagina.evaluate(medirChoques) });
+}
 await pagina.evaluate(k => window.__modelo.irAPaso(k), 0);
 await pagina.waitForTimeout(150);
 
@@ -572,10 +623,11 @@ const tapados = informe.tamanos.flatMap(t =>
 const minimoGlobal = Math.min(...informe.tamanos.filter(t => t.minimo).map(t => t.minimo));
 const com = x => String(x).replace('.', ',');
 
+const fichasMal = (informe.fichas || []).filter(f => f.fuera.length);
 const F = informe.ficha || {};
 const fichaMal = !F.abierta || !F.cierraConEsc || !F.tieneModelo || !F.tieneRefrigerante ||
                  !F.tieneCarga || !F.tieneElectricos || !F.tieneFuncion || !F.tieneModos ||
-                 !F.tieneCriterio || !(F.sellos > 3);
+                 !F.tieneCriterio || !(F.sellos > 3) || fichasMal.length > 0;
 
 const md = `# Mediciones — compuerta C4
 
@@ -657,6 +709,12 @@ ${desbordes.length === 0 ? 'Cumple.' :
 
 ## Ficha de equipo
 
+Se revisan las **${(informe.fichas || []).length}** fichas, una por equipo:
+${fichasMal.length ? fichasMal.map(f => `- **${f.cod}**: se sale ${f.fuera.join('; ')}`).join('\n')
+                   : 'ninguna se sale de su caja.'}
+
+### La que se captura
+
 Se abre con Tab (elegir) y Enter, y se cierra con Esc. La corrida FALLA si no
 aparece o si le falta algo de lo que tiene que enseñar.
 
@@ -670,6 +728,12 @@ aparece o si le falta algo de lo que tiene que enseñar.
 | Criterio del núcleo de la 8.5 | ${F.tieneCriterio ? 'sí' : 'NO'} |
 | Sellos de origen a la vista | ${F.sellos} |
 | Cierra con Esc | ${F.cierraConEsc ? 'sí' : 'NO'} |
+
+## La franja con un equipo elegido
+
+| vista | desbordes |
+|---|---|
+${(informe.franja || []).map(f => `| ${f.vista} | ${f.desbordes.length} |`).join('\n')}
 
 ## Componentes tapados por el panel flotante
 
@@ -748,7 +812,9 @@ if (desbordes.length) {
     console.log(`  ${d.paso}/${d.tema} ${d.donde} ${d.que} +${d.por}px "${d.texto}"`);
   }
 }
-console.log(`ficha de equipo: ${fichaMal ? 'NO CUMPLE' : 'bien'} · ${F.equipo || 'no se abrió'}`);
+console.log(`ficha de equipo: ${fichaMal ? 'NO CUMPLE' : 'bien'} · ${F.equipo || 'no se abrió'} · ` +
+            `${(informe.fichas || []).length} fichas revisadas, ${fichasMal.length} con contenido fuera`);
+for (const f of fichasMal) console.log(`  ${f.cod}: ${f.fuera.join(' | ')}`);
 if (fichaMal) {
   for (const [k, v] of Object.entries(F)) if (v === false) console.log(`  falta: ${k}`);
 }

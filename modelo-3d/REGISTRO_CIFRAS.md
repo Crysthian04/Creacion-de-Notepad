@@ -75,6 +75,7 @@ debe subirse.
 | El producto congelado no se queda con cama de hielo: se traslada a otra sucursal. | — | — | Declarado | sección 9.10 | escena 3 · paso 4 |
 | Meta del indicador «Visitas con orden de trabajo completa» | 100 % | — | Propuesta | tabla 12.6 y metas de la sección 12.6 | escena 3 · paso 5 |
 | Hoy la empresa externa no entrega informes técnicos: no deja mediciones, hallazgos ni registro de lo que hizo. | — | — | Declarado | sección 3 | escena 3 · paso 5 |
+| Uso del modelo: ver antes de intervenir: planificar la visita del contratista y capacitar al personal nuevo | — | — | Propuesta | propuesta del grupo | escena 5 · paso 2 |
 | Compresor: Dentro de la condensadora RF-01, Heatcraft MOH019L63CF | — | — | Placa | tabla 3.1 | escena 1 · todos los pasos (vista 2D) |
 | Condensador: Enfriado por aire, en la azotea | — | — | Placa | tabla 3.1 | escena 1 · todos los pasos (vista 2D) |
 | Válvula de expansión: Elemento de expansión del evaporador EV-02 | — | — | Estimado | sección 5, supuestos del ciclo | escena 1 · todos los pasos (vista 2D) |

@@ -52,18 +52,20 @@ informe y no del código:
 
 | compuerta | contenido | lo que hace falta |
 |---|---|---|
-| **C4** | escena 5 (cierre), plano real, versión final y `GUION_OPERACION.md` | el plano del supervisor de mantenimiento |
+| **C4** | hecho: escena 5, `GUION_OPERACION.md` y versión final | — |
+| pendiente | el **plano real** | el plano del supervisor de mantenimiento (declarado), medidas aprox. |
 
-La primera parte de C4 (las correcciones de la auditoría de C3) ya está; falta
-la escena 5.
+Mientras no llegue ese plano, `PLANO.meta.estado` sigue en `'provisional'` y la
+franja lo dice en las escenas que dibujan el local. Cuando llegue, se cambia
+**solo** `src/datos/plano.js`: las escenas no tienen ni una coordenada escrita a
+mano.
 
-### Lo que ya está apalabrado para C4
+### Hecho en C4
 
-- La escena 5 lleva una línea con el sello **«propuesta del grupo»**: «Uso del
-  modelo: ver antes de intervenir: planificar la visita del contratista y
-  capacitar al personal nuevo». Lo pidió la auditoría de las correcciones de C2.
-- `GUION_OPERACION.md` parte de `GUION_HABLADO.md`, que ya se genera desde
-  `src/datos/guion.js` con lo que se ve y lo que se dice en cada paso.
+- La escena 5 lleva la línea con el sello «propuesta del grupo» que pidió la
+  auditoría de las correcciones de C2.
+- `GUION_OPERACION.md` se genera desde `src/datos/guion.js`; `GUION_HABLADO.md`
+  desaparece, porque su contenido está dentro.
 
 ## 5. Cosas menores anotadas
 

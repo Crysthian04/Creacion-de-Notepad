@@ -1,7 +1,70 @@
 # CHANGELOG — compuerta C4
 
-Primera parte: las correcciones que pidió la auditoría de C3. La escena 5 va
-después, en esta misma compuerta.
+Dos partes. La primera, las correcciones de la auditoría de C3 (commit
+`027f12b`). La segunda, lo que va abajo: las correcciones de esa auditoría, la
+escena 5, el guion de operación y la versión final.
+
+## Segunda parte
+
+### Las nueve correcciones
+
+| # | qué se hizo |
+|---|---|
+| 1 | Los rótulos de equipo toman origen y fuente de `EQUIPOS` con el ayudante `rotuloEquipo()`. EV-02 ya dice **«No disponible»** también en el paso 4; no queda ningún origen escrito a mano |
+| 2 | En la ficha, el sello es **de la línea**: un valor que no existe lleva «No disponible»; el servicio, «Declarado · tabla 3.1»; y un año sacado de la serie, «Calculado · tabla 3.1» con la nota «a partir de la serie» |
+| 3 | «25 a 30 °F» y «−40 a 0 °F» pasan a la fila **«Rango»**: no son capacidad. La capacidad de las tres condensadoras queda en «no disponible», que es lo que da el anexo A |
+| 4 | `capturas.mjs` abre y revisa **las diez fichas**, no una. Con eso salió que seis se salían de su caja; la ficha se remaquetó (datos a la izquierda, modos a la derecha, una línea por modo) y ahora **ninguna** se sale |
+| 5 | Las dos cámaras de media temperatura dicen **«Media temperatura · F2 o F3»** con sello «Declarado · tabla 7.3»: la tabla pone «RF-02 o RF-03» y el informe no dice cuál es cuál |
+| 6 | El texto de «Sin AMEF propio» sale de la **sección 8.6**, distinto para F2 y F3, para F4 a F6 y para F7 |
+| 7 | Comprobación nueva: la **franja** con un equipo elegido y con cada vista de P. Cantó los dos desbordes; las fichas de modo pasan a «Planta» y «Azotea» y la franja aprieta márgenes |
+| 8 | En la vista «solo azotea» no se enseñan los rótulos del comedor, la cocina ni el área de juegos |
+| 9 | El rótulo del minuto 150 abre a la **derecha** de su punto: los rótulos admiten `lado` forzado, y las zonas vedadas lo respetan |
+
+### Escena 5 · el cierre
+
+Dos pasos, 0:30. Cuatro placas, una por escena del recorrido, y la línea que
+pidió la auditoría de C2, con su sello:
+
+> Uso del modelo: ver antes de intervenir: planificar la visita del contratista
+> y capacitar al personal nuevo. **Propuesta · del grupo**
+
+El primer paso no lleva rótulos: cuatro tarjetas en fila no caben en la zona
+libre y se apilaban encima de las placas. Las cuatro escenas las nombra el
+panel, en el mismo orden que las placas.
+
+### `GUION_OPERACION.md`
+
+Se genera desde `src/datos/guion.js` con `scripts/guion-operacion.mjs`, así que
+no puede desviarse de lo que el modelo enseña. Lleva el reloj de cada paso
+(**10:00 en total**), qué se ve, qué se dice de viva voz, qué teclas hacen
+falta, qué NO se dice y qué hacer si algo falla. Sustituye a `GUION_HABLADO.md`,
+que era de C3.
+
+### Medición
+
+| | |
+|---|---|
+| Texto más pequeño a 1280 × 720 | **24,0 px** |
+| Textos por debajo de 24 px · desbordes · choques | **0 · 0 · 0** |
+| Componentes tapados por el panel | **0** |
+| Fichas revisadas · con contenido fuera | **10 · 0** |
+| Errores de consola | **0** |
+| Pasos sin dibujo 2D al bloquear WebGL | **0** |
+
+| escena | llamadas de dibujo | triángulos |
+|---|---|---|
+| 1 | 98 | 18 586 |
+| 2 | 40 | 506 |
+| 3 | 13 | 182 |
+| 4 | 92 | 14 550 |
+| 5 | 10 | 146 |
+
+72 capturas `c4-…`: una por paso de las cinco escenas, las escenas 1 y 4 también
+en oscuro, las cinco vistas 2D, la ayuda y la ficha.
+
+---
+
+## Primera parte: las correcciones que pidió la auditoría de C3
 
 ## A · Obligatorio
 

@@ -93,14 +93,19 @@ export function crearRotulos(capa) {
         const caja = reg.el.querySelector('.rotulo__caja');
         const w = caja.offsetWidth || 300;
         const h = caja.offsetHeight || 150;
-        const izq = px > ancho * 0.56;
+        // Por defecto la caja abre hacia el lado con más sitio. Un rótulo puede
+        // forzarlo con `lado: 'der'` o `'izq'`: en la línea de tiempo, el hito
+        // de la derecha tiene que abrir a la derecha o se pone encima del
+        // anterior y el orden deja de leerse.
+        const forzado = reg.r.lado === 'der' ? false : reg.r.lado === 'izq' ? true : null;
+        const izq = forzado === null ? px > ancho * 0.56 : forzado;
         reg.el.classList.toggle('rotulo--izq', izq);
 
         // posición que tendría la esquina de la caja sin corregir
         let cx = izq ? px - 22 - w : px + 22;
         let cy = py - 26;
 
-        cajas.push({ reg, px, py, cx, cy, w, h });
+        cajas.push({ reg, px, py, cx, cy, w, h, lado: reg.r.lado || null });
       }
 
       // Encajar: primero dentro del área y fuera del rótulo fijo, después
@@ -117,9 +122,11 @@ export function crearRotulos(capa) {
         // la deje dentro del lienzo.
         for (const z of VEDADAS) {
           if (!choca(c, z)) continue;
+          // Con el lado forzado no se cruza el punto: antes, al salir del
+          // panel, la caja acababa al otro lado de su propio punto.
           const salidas = [
-            { cx: z.x - c.w - 12, cy: c.cy },
-            { cx: z.x + z.w + 12, cy: c.cy },
+            ...(c.lado === 'der' ? [] : [{ cx: z.x - c.w - 12, cy: c.cy }]),
+            ...(c.lado === 'izq' ? [] : [{ cx: z.x + z.w + 12, cy: c.cy }]),
             { cx: c.cx, cy: z.y - c.h - 12 },
             { cx: c.cx, cy: z.y + z.h + 12 },
           ].filter(o => o.cx >= MARGEN && o.cx + c.w <= ancho - MARGEN &&
@@ -168,8 +175,9 @@ export function crearRotulos(capa) {
           const candidatos = [
             { cx: c.cx, cy: choque.cy + choque.h + 14 },
             { cx: c.cx, cy: choque.cy - c.h - 14 },
-            { cx: choque.cx + choque.w + 14, cy: c.cy },
-            { cx: choque.cx - c.w - 14, cy: c.cy },
+            // Mover en horizontal solo si el rótulo no tiene lado forzado.
+            ...(c.lado ? [] : [{ cx: choque.cx + choque.w + 14, cy: c.cy },
+                               { cx: choque.cx - c.w - 14, cy: c.cy }]),
           ].filter(o => o.cx >= MARGEN && o.cx + c.w <= ancho - MARGEN &&
                         o.cy >= MARGEN && o.cy + c.h <= alto - MARGEN &&
                         libre({ ...c, cx: o.cx, cy: o.cy }) &&
@@ -208,7 +216,8 @@ export function crearRotulos(capa) {
         const estorban = puntas.filter(p =>
           c.cx < p.x + p.w && p.x < c.cx + c.w && c.cy < p.y + p.h && p.y < c.cy + c.h);
         const salidas = [
-          { cx: c.px + 22, cy: c.cy }, { cx: c.px - 22 - c.w, cy: c.cy },
+          ...(c.lado === 'izq' ? [] : [{ cx: c.px + 22, cy: c.cy }]),
+          ...(c.lado === 'der' ? [] : [{ cx: c.px - 22 - c.w, cy: c.cy }]),
           { cx: c.cx, cy: c.py + 24 }, { cx: c.cx, cy: c.py - 24 - c.h },
           { cx: c.cx, cy: c.cy + c.h + 16 }, { cx: c.cx, cy: c.cy - c.h - 16 },
           ...estorban.flatMap(p => [

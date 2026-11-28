@@ -1,0 +1,116 @@
+// Genera GUION_OPERACION.md: cómo se opera el modelo en la sustentación.
+//
+// Sale de `src/datos/guion.js`, no se escribe a mano: lo que el archivo dice
+// que hay en pantalla es lo que hay. Si cambia un paso, cambia el guion.
+//
+// Lleva, por paso: qué se ve, qué se dice de viva voz (las frases que no caben
+// en pantalla) y qué teclas hacen falta.
+//
+// Uso:  node scripts/guion-operacion.mjs
+
+import { writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+import { ESCENAS } from '../src/datos/guion.js';
+import { CASOS } from '../src/datos/fdd.js';
+
+/** De qué caso del motor es cada tecla, para los pasos de reserva. */
+const TECLA_DE = Object.fromEntries(CASOS.map(c => [c.id, c.tecla]));
+
+const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+/** «2:30» a segundos y al revés, para repartir el tiempo entre los pasos. */
+const aSeg = t => { const [m, s] = String(t).split(':').map(Number); return m * 60 + s; };
+const aMin = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+
+const total = ESCENAS.reduce((a, e) => a + aSeg(e.duracion), 0);
+
+let reloj = 0;
+const bloques = [];
+
+for (const e of ESCENAS) {
+  const delRecorrido = e.pasos.filter(p => !p.reserva);
+  const reserva = e.pasos.filter(p => p.reserva);
+  const porPaso = delRecorrido.length ? aSeg(e.duracion) / delRecorrido.length : 0;
+  bloques.push(`\n## Escena ${e.n} · ${e.titulo}\n\n` +
+    `**Desde ${aMin(reloj)}**, ${e.duracion} en total, ${delRecorrido.length} ` +
+    `paso${delRecorrido.length === 1 ? '' : 's'}` +
+    `${reserva.length ? ` (y ${reserva.length} de reserva)` : ''}.` +
+    `${e.usaPlano ? ' La franja avisa de que la disposición es provisional.' : ''}\n`);
+
+  delRecorrido.forEach((p, i) => {
+    const t0 = reloj + i * porPaso;
+    const teclas = [];
+    if (i === 0 && e.n !== 1) teclas.push(`**${e.n}** para entrar en la escena`);
+    else if (i > 0) teclas.push('**→**');
+    if (p.ruidoAlterna) teclas.push('**R** para quitar y poner el ruido');
+    if (p.N) teclas.push('**N** para pasar de tres lecturas a cinco');
+    if (e.n === 2 && i === 0) teclas.push('**Tab** elige equipo y **Enter** abre su ficha; **P** cambia de vista');
+    const lineas = [`### ${aMin(t0)} · ${p.titulo}`, '', '**En pantalla:**'];
+    lineas.push(...(p.frases || []).map(f => `- ${f}`));
+    if (p.dice && p.dice.length) {
+      lineas.push('', '**Se dice:**', ...p.dice.map(f => `- ${f}`));
+    }
+    if (p.frasesSinRuido) {
+      lineas.push('', '**Con R (sin ruido), en pantalla:**',
+                  ...p.frasesSinRuido.map(f => `- ${f}`));
+      if (p.diceSinRuido) lineas.push('', '**y se dice:**', ...p.diceSinRuido.map(f => `- ${f}`));
+    }
+    lineas.push('', `**Teclas:** ${teclas.length ? teclas.join(' · ') : '**→**'}`);
+    bloques.push(lineas.join('\n') + '\n');
+  });
+
+  if (reserva.length) {
+    bloques.push('**De reserva** (no van en el recorrido; se llega con su tecla, ' +
+      'para preguntas):\n' +
+      reserva.map(p => `- ${p.titulo}${p.caso && TECLA_DE[p.caso] ? ` — tecla **${TECLA_DE[p.caso]}**` : ''}`).join('\n') + '\n');
+  }
+  reloj += aSeg(e.duracion);
+}
+
+const md = `# GUION DE OPERACIÓN
+
+Cómo se opera el modelo en la sustentación. **Total: ${aMin(total)}.**
+
+Se genera con \`node scripts/guion-operacion.mjs\` desde \`src/datos/guion.js\`:
+lo que aquí dice que hay en pantalla es lo que el archivo pone en pantalla.
+
+## Antes de empezar
+
+1. Abrir \`Modelo3D_KFC_GrupoA.html\` con doble clic. No necesita internet.
+2. **F** para pantalla completa. El tema claro ya viene puesto; **K** lo cambia.
+3. Comprobar que la primera escena se mueve. Si la máquina va justa, **A** apaga
+   las animaciones y **D** enseña los fotogramas por segundo.
+4. Si no hay 3D, el modelo pasa solo a la vista 2D; **V** la fuerza.
+
+## El recorrido
+
+| escena | título | duración | pasos |
+|---|---|---|---|
+${ESCENAS.map(e => `| ${e.n} | ${e.titulo} | ${e.duracion} | ${e.pasos.filter(p => !p.reserva).length} |`).join('\n')}
+| | **total** | **${aMin(total)}** | **${ESCENAS.reduce((a, e) => a + e.pasos.filter(p => !p.reserva).length, 0)}** |
+${bloques.join('\n')}
+## Lo que no se dice
+
+- La enfriadora de la escena 4 **no es el equipo del KFC**: es una máquina
+  simulada de 100 TR con R-134a. El rótulo lo dice en cada paso; conviene
+  repetirlo de viva voz la primera vez.
+- El margen de 4 horas **no es del congelador**: es de las cámaras de media
+  temperatura, con cama de hielo. El congelado se traslada a otra sucursal.
+- En la escena 4 no se cita el F1 de prevalencia realista: esa cifra es de otra
+  variante del modelo y no tiene nada que ver con lo que se enseña ahí.
+- Lo que el informe no da se queda en «no disponible». No se completa en voz.
+
+## Si algo falla
+
+| qué pasa | qué hacer |
+|---|---|
+| El 3D no arranca o se pierde | **V**: la vista 2D tiene los mismos pasos y las mismas cifras |
+| Va a tirones | **A** apaga las animaciones; **D** enseña los fps |
+| Se pierde la cámara | **C** la recentra en el paso actual |
+| Preguntan por una tecla | **H** abre la ayuda, con las teclas, los sellos y los colores |
+| Preguntan por un equipo | Escena 2: **Tab** lo elige y **Enter** abre su ficha |
+`;
+
+await writeFile(join(raiz, 'GUION_OPERACION.md'), md, 'utf8');
+console.log(`GUION_OPERACION.md: ${aMin(total)} en total`);

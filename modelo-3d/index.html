@@ -133,30 +133,47 @@
   /* ---- ficha de equipo (Tab para elegir, Enter para abrir) ---- */
   #ficha { position: absolute; inset: 0; z-index: 21; display: none;
     background: color-mix(in srgb, var(--fondo) 92%, transparent);
-    padding: 40px 56px; }
+    padding: 26px 40px; }
   #ficha.abierta { display: block; }
-  .ficha__caja { height: 100%; display: flex; flex-direction: column; gap: 18px;
+  .ficha__caja { height: 100%; display: flex; flex-direction: column; gap: 12px;
     background: var(--panel); border: 2px solid var(--linea); border-radius: 18px;
-    padding: 30px 34px; overflow: hidden; }
-  .ficha__t { font-family: var(--serif); font-size: 52px; font-weight: 600;
-    line-height: 1.06; }
-  .ficha__cols { display: grid; grid-template-columns: 1.55fr 0.85fr 0.85fr; gap: 28px;
-    min-height: 0; flex: 1 1 auto; }
-  .ficha__datos { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-  .ficha__fila { display: grid; grid-template-columns: 215px 1fr; gap: 14px;
+    padding: 22px 28px; overflow: hidden; }
+  .ficha__t { font-family: var(--serif); font-size: 50px; font-weight: 600;
+    line-height: 1.04; display: flex; align-items: baseline; gap: 18px;
+    flex-wrap: wrap; }
+  /* Los datos, en dos columnas de filas; el AMEF debajo, en otras dos. Con
+     tres columnas verticales, la de datos no cabía en la caja. */
+  .ficha__datos { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 36px;
+    align-content: start; }
+  /* El sello de cada línea, apretado: con el relleno del sello de la franja,
+     cada fila medía 60 px y las once no cabían en la caja. */
+  .ficha__fila .sello { padding: 1px 9px 0 9px; line-height: 1.1; margin-left: 8px; }
+  .ficha__fila--ancha { grid-column: 1 / -1; }
+  .ficha__amef--ancho { grid-column: 1 / -1; }
+  .ficha__amefs { min-height: 0; flex: 1 1 auto; display: flex;
+    flex-direction: column; gap: 8px; }
+  .ficha__modos { display: grid; grid-template-columns: 1fr; gap: 6px; }
+  .ficha__fila { display: grid; grid-template-columns: 175px 1fr; gap: 12px;
     font-size: var(--t-min); line-height: 1.18; }
   .ficha__fila dt { font-weight: 700; }
   .ficha__fila dd { color: var(--texto); }
   .ficha__amef { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
-  .ficha__h { font-size: 40px; font-weight: 700; display: flex; gap: 10px;
-    align-items: baseline; flex-wrap: wrap; line-height: 1.1; }
-  .ficha__modos { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .ficha__h { font-size: 40px; font-weight: 700; display: flex; gap: 12px;
+    align-items: baseline; flex-wrap: wrap; line-height: 1.08; }
+  .ficha__modos { list-style: none; display: flex; flex-direction: column; gap: 8px; }
   .ficha__modo { font-size: var(--t-min); line-height: 1.12; }
   .ficha__modo b { margin-right: 10px; }
-  .ficha__npr { display: block; color: var(--textoTenue); }
+  /* El NPR va en la MISMA línea que el modo: en línea aparte, los ocho modos
+     de RF-01 ocupaban el doble y no cabían. */
+  .ficha__npr { color: var(--textoTenue); margin-left: 14px; white-space: nowrap; }
   .ficha__sub, .ficha__nada { font-size: var(--t-min); color: var(--textoTenue);
     line-height: 1.2; }
   .ficha__pie { font-size: var(--t-min); color: var(--textoTenue); }
+  .ficha__fuente { font-family: var(--sans); font-size: var(--t-min); font-weight: 600;
+    color: var(--textoTenue); line-height: 1.15; }
+  /* La nota de una línea («a partir de la serie») va al mismo cuerpo que el
+     resto: `small` heredaría 0,8 em y bajaría del mínimo legible. */
+  .ficha__nota { font-size: var(--t-min); color: var(--textoTenue); }
 
   #capa-rotulos { position: absolute; inset: 0; pointer-events: none; }
 
@@ -180,7 +197,10 @@
        y en una sola línea la tarjeta cruzaba media pantalla. Se parte, pero con
        `width: max-content`: el contenedor del rótulo mide 0 y sin esto el texto
        se partía palabra por palabra. */
-    white-space: normal; width: max-content; max-width: 520px;
+    /* 460 y no 520: con 520, el rótulo del minuto 150 no cabía entre su punto
+       y el panel flotante, y la zona vedada lo empujaba al otro lado de su
+       propio punto. */
+    white-space: normal; width: max-content; max-width: 460px;
     background: var(--tarjeta); color: var(--tarjetaTexto);
     border-radius: 12px; padding: 13px 18px 11px 18px;
     box-shadow: 0 10px 28px rgba(0, 0, 0, .28);
@@ -266,14 +286,16 @@
   /* ---- franja inferior, flotando encima del 3D ---- */
   #franja {
     position: absolute; left: 0; right: 0; bottom: 0; height: 72px; z-index: 6;
-    padding: 0 32px;
-    display: flex; align-items: center; gap: 22px;
+    /* Márgenes y huecos justos: con el equipo elegido y la vista puesta, la
+       franja llega a seis partes y con 32 px de margen se salía. */
+    padding: 0 24px;
+    display: flex; align-items: center; gap: 16px;
     font-size: var(--t-franja); font-weight: 600; color: var(--textoTenue);
     background: color-mix(in srgb, var(--fondo) 86%, transparent);
     border-top: 2px solid var(--linea);
     overflow: hidden; white-space: nowrap;
   }
-  #franja-partes { display: flex; align-items: center; gap: 22px;
+  #franja-partes { display: flex; align-items: center; gap: 16px;
     flex: 1 1 auto; min-width: 0; overflow: hidden; }
   .franja__pos { color: var(--texto); flex: 0 0 auto; }
   .franja__sellos { display: flex; align-items: center; gap: 10px;

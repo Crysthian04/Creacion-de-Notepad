@@ -55,7 +55,8 @@ export const EQUIPOS = {
     carga: 'no disponible',
     electricos: '208–230 V, 3 fases; RLA 6,3 A; LRA 52 A; MCA 24 A; MOPD 25 A; ' +
                 'cárter 50 W; deshielo máx. 19 A; ventilador del evaporador máx. 9 A',
-    capacidad: '−40 a 0 °F',
+    capacidad: 'no disponible',
+    rango: '−40 a 0 °F',
     origen: 'placa', fuente: 'tabla 3.1 y anexo A',
   },
   'RF-02': {
@@ -67,7 +68,8 @@ export const EQUIPOS = {
     refrigerante: 'R-404A',
     carga: 'no disponible',
     electricos: '208–230 V, 3 fases; cárter 45 W; deshielo máx. 15 A',
-    capacidad: '25 a 30 °F',
+    capacidad: 'no disponible',
+    rango: '25 a 30 °F',
     origen: 'placa', fuente: 'tabla 3.1 y anexo A',
   },
   'RF-03': {
@@ -80,7 +82,8 @@ export const EQUIPOS = {
     carga: 'no disponible',
     electricos: '208–230 V, 3 fases; RLA 4,2 A; LRA 31 A; MCA 20 A; MOPD 20 A; ' +
                 'cárter 45 W; deshielo máx. 15 A',
-    capacidad: '25 a 30 °F',
+    capacidad: 'no disponible',
+    rango: '25 a 30 °F',
     origen: 'placa', fuente: 'tabla 3.1 y anexo A',
   },
   'EV-01': {
@@ -198,6 +201,21 @@ export function pasaCriterio(m) {
   const s = m.s - 1;
   return s * m.o * m.d >= CRITERIO_MODOS.umbral || s >= 9;
 }
+
+/**
+ * Qué tiene cada función en vez del AMEF completo. Lo dice la sección 8.6 del
+ * informe; la ficha de un equipo que no es de F1 enseña la frase que le toca.
+ */
+export const SIN_AMEF = {
+  'F2': 'Sin RCM completo: reutilizan los modos de F1, salvo M17, M18, M21 y ' +
+        'M37 (sección 8.6). Preventivo reforzado (tabla 7.3).',
+  'F3': 'Sin RCM completo: reutilizan los modos de F1, salvo M17, M18, M21 y ' +
+        'M37 (sección 8.6). Preventivo reforzado (tabla 7.3).',
+  'F4': 'Lista básica de diez modos, A01 a A10 (sección 8.6). Preventivo.',
+  'F5': 'Lista básica de diez modos, A01 a A10 (sección 8.6). Preventivo.',
+  'F6': 'Lista básica de diez modos, A01 a A10 (sección 8.6). Preventivo.',
+  'F7': 'RCM como adición futura (tabla 7.3).',
+};
 
 /** De dónde sale cada bloque, para el registro de cifras y los sellos. */
 export const FUENTE_EQUIPOS = {

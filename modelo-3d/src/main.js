@@ -11,6 +11,7 @@ import { crearUI } from './app/ui.js';
 import { crearEscena1 } from './escenas/escena1.js';
 import { crearEscena2 } from './escenas/escena2.js';
 import { crearEscena3 } from './escenas/escena3.js';
+import { crearEscena5 } from './escenas/escena5.js';
 import { crearEscena4 } from './escenas/escena4.js';
 import { crearPanelFDD } from './app/panelfdd.js';
 import { crearFicha } from './app/ficha.js';
@@ -69,7 +70,8 @@ console.info('[plano]', chequeo.ok ? 'consistente' : 'INCONSISTENTE',
              '· avisos:', chequeo.avisos);
 
 // --- 3D, si se puede -------------------------------------------------------
-let visor = null, escena1 = null, escena2 = null, escena3 = null, escena4 = null;
+let visor = null, escena1 = null, escena2 = null, escena3 = null,
+    escena4 = null, escena5 = null;
 const puedeWebGL = hayWebGL();
 if (!puedeWebGL) {
   estado.modo2d = true;
@@ -90,6 +92,8 @@ if (!puedeWebGL) {
   visor.escena.add(escena2.raiz);
   escena3 = crearEscena3();
   visor.escena.add(escena3.raiz);
+  escena5 = crearEscena5();
+  visor.escena.add(escena5.raiz);
   escena4 = crearEscena4();
   visor.escena.add(escena4.raiz);
 }
@@ -106,6 +110,7 @@ function aplicarTema() {
   if (escena1) escena1.aplicarTema(t);
   if (escena2) escena2.aplicarTema(t);
   if (escena3) escena3.aplicarTema(t);
+  if (escena5) escena5.aplicarTema(t);
   if (escena4) escena4.aplicarTema(t);
   if (visor) { visor.aplicarLuz(actual().paso?.luz || actual().escena.luz || 'dia', t); visor.invalidar(); }
   vista2d.zonaLibre(zonaLibre());
@@ -168,8 +173,9 @@ function modosActuales() {
     estado.modo2d ? 'Vista 2D de respaldo' : '',
     estado.animar ? '' : 'Animaciones en pausa',
     (actual().paso?.ruidoAlterna && !estado.ruido) ? 'Sin ruido de instrumento' : '',
+    // Cortos: con «Solo la planta» y el equipo elegido, la franja se salía 93 px.
     (enEscena2 && estado.vista2 !== 'ambas')
-      ? (estado.vista2 === 'planta' ? 'Solo la planta' : 'Solo la azotea') : '',
+      ? (estado.vista2 === 'planta' ? 'Planta' : 'Azotea') : '',
     // Solo el código: con «Enter abre su ficha» la franja se desbordaba 149 px.
     // Lo que hace cada tecla está en la ayuda.
     (enEscena2 && cod) ? `Equipo ${cod}` : '',
@@ -298,6 +304,7 @@ function soloVisible(n) {
   if (escena1) escena1.raiz.visible = n === 1;
   if (escena2) escena2.raiz.visible = n === 2;
   if (escena3) escena3.raiz.visible = n === 3;
+  if (escena5) escena5.raiz.visible = n === 5;
   if (escena4) escena4.raiz.visible = n === 4;
 }
 
@@ -362,12 +369,19 @@ function irAPaso(i, { saltarCamara = false } = {}) {
   } else if (e.escena.n === 2) {
     if (visor) visor.invalidar();
     pintarEscena2();
-    rotulos.definir(e.paso.rotulos || []);
+    rotulos.definir(rotulosDeLaVista(e.paso.rotulos || []));
   } else if (e.escena.n === 3) {
     if (visor) visor.invalidar();
     if (escena3) {
       escena3.raiz.visible = true;
       escena3.mostrar(e.paso.muestra || {});
+    }
+    rotulos.definir(e.paso.rotulos || []);
+  } else if (e.escena.n === 5) {
+    if (visor) visor.invalidar();
+    if (escena5) {
+      escena5.raiz.visible = true;
+      escena5.mostrar(e.paso.muestra || {});
     }
     rotulos.definir(e.paso.rotulos || []);
   } else {
@@ -399,6 +413,19 @@ function equipoActivo() {
  * equipo seleccionado con Tab se resalta, y P decide si se ve la planta, la
  * azotea o las dos.
  */
+/** Los códigos de los equipos que están en la azotea, según el plano. */
+const EN_AZOTEA = new Set(PLANO.equipos.filter(x => x.donde === 'azotea').map(x => x.cod));
+
+/**
+ * Qué rótulos tienen sentido con la vista activa: con «solo azotea» no se ven
+ * el comedor, la cocina ni el área de juegos, así que sus rótulos tampoco.
+ */
+function rotulosDeLaVista(lista) {
+  if (estado.vista2 === 'ambas') return lista;
+  const deAzotea = r => EN_AZOTEA.has(r.id);
+  return lista.filter(r => estado.vista2 === 'azotea' ? deAzotea(r) : !deAzotea(r));
+}
+
 function pintarEscena2() {
   if (!escena2) return;
   const e = actual();
@@ -416,7 +443,7 @@ function pintarEscena2() {
 function anclasActuales() {
   const n = actual().escena.n;
   const de = n === 1 ? escena1 : n === 2 ? escena2 : n === 3 ? escena3
-           : n === 4 ? escena4 : null;
+           : n === 4 ? escena4 : n === 5 ? escena5 : null;
   return de ? de.anclas : {};
 }
 
@@ -426,7 +453,8 @@ function zonasProtegidas() {
   const a = c.clientWidth, h = c.clientHeight;
   const e = actual();
   const de = e.escena.n === 4 ? escena4 : e.escena.n === 3 ? escena3
-           : e.escena.n === 2 ? escena2 : e.escena.n === 1 ? escena1 : null;
+           : e.escena.n === 2 ? escena2 : e.escena.n === 1 ? escena1
+           : e.escena.n === 5 ? escena5 : null;
   if (!de || !de.zona) return [];
   return (e.paso?.protege || []).map(id => de.zona(id, visor.camara, a, h)).filter(Boolean);
 }
@@ -490,6 +518,9 @@ window.addEventListener('keydown', ev => {
     const ORDEN = ['ambas', 'planta', 'azotea'];
     estado.vista2 = ORDEN[(ORDEN.indexOf(estado.vista2) + 1) % ORDEN.length];
     pintarEscena2();
+    if (actual().escena.n === 2 && !actual().pendiente) {
+      rotulos.definir(rotulosDeLaVista(actual().paso.rotulos || []));
+    }
     ui.modos = modosActuales();
     ui.pintarPaso(datosPaso(), nPasosDe(actual()), origenesDe(actual()),
                   { N: estado.N, ruido: estado.ruido });
@@ -564,6 +595,7 @@ function bucle(ahora) {
     if (escena1 && escena1.raiz.visible) escena1.actualizar(t, estado.animar);
     if (escena2 && escena2.raiz.visible) escena2.actualizar(t, estado.animar);
     if (escena3 && escena3.raiz.visible) escena3.actualizar(t, estado.animar);
+    if (escena5 && escena5.raiz.visible) escena5.actualizar(t, estado.animar);
     if (escena4 && escena4.raiz.visible) escena4.actualizar(t, estado.animar);
     dibujo = visor.dibujar(ahora, estado.animar);
     if (dibujo) {
@@ -617,6 +649,30 @@ window.__modelo = {
    */
   zonas: () => ({ flotantes: zonasFlotantes(), protegidas: zonasProtegidas(),
                   protege: actual().paso?.protege || [] }),
+  /** Para las comprobaciones: elegir un equipo por código, sin contar tabs. */
+  elegirEquipo: cod => {
+    const j = EQUIPOS_TAB.indexOf(cod);
+    if (j < 0) return false;
+    estado.equipo = j; estado.verEquipo = true;
+    pintarEscena2();
+    if (actual().escena.n === 2 && !actual().pendiente) {
+      rotulos.definir(rotulosDeLaVista(actual().paso.rotulos || []));
+    }
+    ui.modos = modosActuales();
+    ui.pintarPaso(datosPaso(), nPasosDe(actual()), origenesDe(actual()),
+                  { N: estado.N, ruido: estado.ruido });
+    return true;
+  },
+  equipos: () => EQUIPOS_TAB.slice(),
+  abrirFicha: () => { ficha.abrir(equipoActivo()); aplicarVelos(); },
+  cerrarFicha: () => { ficha.cerrar(); aplicarVelos(); },
+  vista2: v => { estado.vista2 = v; pintarEscena2();
+    if (actual().escena.n === 2 && !actual().pendiente) {
+      rotulos.definir(rotulosDeLaVista(actual().paso.rotulos || []));
+    }
+    ui.modos = modosActuales();
+    ui.pintarPaso(datosPaso(), nPasosDe(actual()), origenesDe(actual()),
+                  { N: estado.N, ruido: estado.ruido }); },
   // Ganchos para medir de dónde sale el coste de dibujo. Los usa
   // scripts/capturas.mjs y sirven a quien audite para repetir la medición.
   perf: {

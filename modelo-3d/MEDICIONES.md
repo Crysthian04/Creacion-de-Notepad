@@ -7,7 +7,7 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| `Modelo3D_KFC_GrupoA.html` | 9.816.333 bytes (9,36 MB) |
+| `Modelo3D_KFC_GrupoA.html` | 9.822.816 bytes (9,37 MB) |
 | three.js incrustado | r184, del proyecto de referencia |
 | Fuentes incrustadas | 5 archivos woff2, subconjunto latin (84 kB) |
 
@@ -15,7 +15,7 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| Tiempo hasta que la escena responde | **2937 ms** |
+| Tiempo hasta que la escena responde | **2255 ms** |
 | Presupuesto del prompt | menos de 3 000 ms |
 | Veredicto | **cumple** |
 
@@ -27,10 +27,11 @@ llamadas de dibujo y sus triángulos, que es lo que se puede medir sin GPU.
 
 | escena | llamadas de dibujo | triángulos | geometrías |
 |---|---|---|---|
-| 1 | 98 | 18.586 | 198 |
-| 2 | 40 | 506 | 198 |
-| 3 | 13 | 182 | 198 |
-| 4 | 92 | 14.550 | 198 |
+| 1 | 98 | 18.586 | 206 |
+| 2 | 40 | 506 | 206 |
+| 3 | 13 | 182 | 206 |
+| 4 | 92 | 14.550 | 206 |
+| 5 | 10 | 146 | 206 |
 
 ## Fotogramas por segundo
 
@@ -58,7 +59,7 @@ visible y se multiplica su `font-size` por la escala del escenario (y por la del
 
 | | |
 |---|---|
-| Textos medidos | 3142 en 120 pantallas |
+| Textos medidos | 3326 en 128 pantallas |
 | Texto más pequeño encontrado | **24,0 px** |
 | Por debajo de 24 px | **ninguno** |
 
@@ -77,19 +78,33 @@ Cumple.
 
 ## Ficha de equipo
 
+Se revisan las **10** fichas, una por equipo:
+ninguna se sale de su caja.
+
+### La que se captura
+
 Se abre con Tab (elegir) y Enter, y se cierra con Esc. La corrida FALLA si no
 aparece o si le falta algo de lo que tiene que enseñar.
 
 | | |
 |---|---|
 | Se abrió | **sí** |
-| Equipo | RF-01 · Condensadora de baja temperatura |
+| Equipo | RF-01 · Condensadora de baja temperatura
+tabla 3.1 y anexo A |
 | Modelo, refrigerante, carga y datos eléctricos | sí |
 | Función y criticidad (tabla 7.3) | sí |
 | Modos del AMEF con su NPR (tabla 8.5) | sí |
 | Criterio del núcleo de la 8.5 | sí |
-| Sellos de origen a la vista | 11 |
+| Sellos de origen a la vista | 9 |
 | Cierra con Esc | sí |
+
+## La franja con un equipo elegido
+
+| vista | desbordes |
+|---|---|
+| ambas | 0 |
+| planta | 0 |
+| azotea | 0 |
 
 ## Componentes tapados por el panel flotante
 
@@ -132,7 +147,7 @@ Ninguno.
 
 ## Capturas
 
-33 pasos en tema claro, las escenas 1 y 4 también en oscuro, más la
+34 pasos en tema claro, las escenas 1 y 4 también en oscuro, más la
 vista 2D de respaldo (2 temas) y la ayuda. Todas a 1280 × 720, en `capturas/`.
 
 - `c4-e1p1-claro.png`
@@ -168,6 +183,7 @@ vista 2D de respaldo (2 temas) y la ayuda. Todas a 1280 × 720, en `capturas/`.
 - `c4-e4p14-claro.png` (paso de reserva)
 - `c4-e4p15-claro.png` (paso de reserva)
 - `c4-e5p1-claro.png`
+- `c4-e5p2-claro.png`
 - las escenas 1 y 4, además, en tema oscuro (`-oscuro.png`)
 - `c4-respaldo2d-e1-claro.png` y las de las escenas 2, 3 y 4 (sin WebGL)
 - `c4-ayuda-claro.png`

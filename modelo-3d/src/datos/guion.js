@@ -56,7 +56,7 @@ function pasosFDD() {
   // En la escena 4 el panel lleva ADEMÁS las dos tarjetas del FDD, así que en
   // pantalla caben dos frases por paso a 36 px. Lo que no cabe no se encoge: va
   // a `notas`, que es lo que se dice de viva voz y lo que recoge
-  // GUION_HABLADO.md.
+  // GUION_OPERACION.md.
   mete('sano_nominal', 'falla', 'La máquina está sana',
     ['Punto nominal: 30 °C de aire y 70 % de carga.',
      'No hay ninguna avería. El modelo no lo sabe: solo verá residuos.'],
@@ -164,15 +164,22 @@ function pasosFDD() {
  */
 function pasosLocal() {
   const eq = c => EQUIPOS[c];
+  /**
+   * Un rótulo de equipo. El origen y la fuente salen SIEMPRE de EQUIPOS: antes
+   * se escribían a mano en cada rótulo y EV-02 se quedó con «Placa» después de
+   * que su origen pasara a «No disponible».
+   */
+  const rotuloEquipo = (cod, lineas, extra = {}) => ({
+    id: cod, titulo: cod, lineas,
+    origen: eq(cod).origen, fuente: eq(cod).fuente, ...extra,
+  });
   // Dos líneas: el modelo de placa y el refrigerante con la serie. Los datos
   // eléctricos completos están en el anexo A; en pantalla no caben a 36 px.
-  const ficha = (cod, lado) => ({
-    id: cod, titulo: cod, lado,
-    lineas: [eq(cod).modelo,
-             eq(cod).refrigerante + (eq(cod).serie === 'no obtenida'
-               ? ' · serie no disponible' : ' · serie ' + eq(cod).serie)],
-    origen: eq(cod).origen, fuente: eq(cod).fuente,
-  });
+  const ficha = (cod, lado) => rotuloEquipo(cod,
+    [eq(cod).modelo,
+     eq(cod).refrigerante + (eq(cod).serie === 'no obtenida'
+       ? ' · serie no disponible' : ' · serie ' + eq(cod).serie)],
+    { lado });
   return [
     {
       titulo: 'El local',
@@ -205,10 +212,14 @@ function pasosLocal() {
       rotulos: [
         { id: 'congelados', titulo: 'Cámara de congelados', lineas: ['F1 · RF-01 + EV-02'],
           origen: 'declarado', fuente: 'tabla 3.1' },
-        { id: 'vegetales', titulo: 'Cámara de vegetales', lineas: ['F2'],
-          origen: 'declarado', fuente: 'tabla 3.1' },
-        { id: 'pollo', titulo: 'Cámara de pollo', lineas: ['F3'],
-          origen: 'declarado', fuente: 'tabla 3.1' },
+        // La tabla 7.3 pone «RF-02 o RF-03» en las dos: el informe no dice
+        // cuál cámara es F2 y cuál F3, así que aquí tampoco se reparte.
+        { id: 'vegetales', titulo: 'Cámara de vegetales',
+          lineas: ['Media temperatura · F2 o F3'],
+          origen: 'declarado', fuente: 'tabla 7.3' },
+        { id: 'pollo', titulo: 'Cámara de pollo',
+          lineas: ['Media temperatura · F2 o F3'],
+          origen: 'declarado', fuente: 'tabla 7.3' },
       ],
     },
     {
@@ -232,12 +243,9 @@ function pasosLocal() {
       muestra: { explosion: 1, lineas: true, destacar: ['RF-01', 'EV-02'] },
       protege: ['RF-01'],
       rotulos: [
-        { id: 'EV-02', titulo: 'EV-02', lineas: ['Cámara de congelados', 'placa no legible'],
-          origen: 'placa', fuente: 'tabla 3.1' },
-        { id: 'EV-01', titulo: 'EV-01', lineas: ['cámara no confirmada'],
-          origen: 'nd', fuente: 'tabla 3.1' },
-        { id: 'EV-03', titulo: 'EV-03', lineas: ['cámara no confirmada'],
-          origen: 'nd', fuente: 'tabla 3.1' },
+        rotuloEquipo('EV-02', ['Cámara de congelados', 'placa no legible']),
+        rotuloEquipo('EV-01', ['cámara no confirmada']),
+        rotuloEquipo('EV-03', ['cámara no confirmada']),
       ],
     },
     {
@@ -332,7 +340,10 @@ function pasosRespuesta() {
       rotulos: [
         { id: 't90', titulo: 'Minuto 90', lineas: ['Confirmación y contención'],
           origen: 'propuesta', fuente: 'sección 12.6' },
-        { id: 't150', titulo: 'Minuto 150',
+        // `lado: 'der'` obliga a que la caja abra hacia la DERECHA de su punto:
+        // si no, se iba encima del minuto 90 y la línea de tiempo dejaba de
+        // leerse de izquierda a derecha.
+        { id: 't150', titulo: 'Minuto 150', lado: 'der',
           lineas: ['El contratista, en sitio a más tardar',
                    '(máximo 2 h tras el reporte, anexo C)'],
           origen: 'declarado', fuente: 'anexo C' },
@@ -373,6 +384,45 @@ function pasosRespuesta() {
           origen: 'propuesta', fuente: 'tabla 12.5' },
         { id: 'indicador', titulo: 'Indicador', lineas: [TRAZABILIDAD.indicador.meta],
           origen: 'propuesta', fuente: 'tabla 12.6' },
+      ],
+    },
+  ];
+}
+
+/**
+ * Escena 5: el cierre. Sin cifras nuevas: se recuerda de dónde salió cada cosa
+ * y para qué sirve el modelo. La línea del uso es una PROPUESTA del grupo.
+ */
+function pasosCierre() {
+  return [
+    {
+      titulo: 'Lo que acaba de ver',
+      frases: [
+        'Cuatro escenas: el ciclo del congelador, el local con sus equipos, la respuesta a una desviación y el diagnóstico automático.',
+        'Cada cifra en pantalla llevaba su origen: placa, declarado, calculado, simulado o propuesta.',
+      ],
+      dice: ['Lo que el informe no da se queda en «no disponible»: el modelo no lo rellena.'],
+      camara: 'cierre_general', sellos: ['placa', 'declarado', 'calculado', 'simulado'],
+      muestra: { hasta: 4 },
+      // Sin rótulos: cuatro tarjetas en fila no caben en la zona libre y se
+      // apilaban encima de las placas. Las cuatro escenas las nombra el panel,
+      // en el mismo orden en que están las placas.
+      rotulos: [],
+    },
+    {
+      titulo: 'Para qué sirve',
+      frases: [
+        'Uso del modelo: ver antes de intervenir: planificar la visita del contratista y capacitar al personal nuevo.',
+      ],
+      dice: ['Es una propuesta del grupo, no un dato del sitio.',
+             'El modelo no sustituye al plan: lo enseña.'],
+      camara: 'cierre_uso', sellos: ['propuesta'],
+      muestra: { hasta: 4, foco: ['p1', 'p2', 'p3', 'p4'] },
+      rotulos: [
+        { id: 'uso', titulo: 'Uso del modelo',
+          lineas: ['ver antes de intervenir', 'planificar la visita del contratista',
+                   'capacitar al personal nuevo'],
+          origen: 'propuesta', fuente: 'del grupo' },
       ],
     },
   ];
@@ -498,8 +548,7 @@ export const ESCENAS = [
   },
   {
     n: 5, usaPlano: false, titulo: 'Cierre', duracion: '0:30', luz: 'dia',
-    pendiente: 'Llega en la compuerta C4.',
-    pasos: [],
+    pasos: pasosCierre(),
   },
 ];
 
@@ -538,6 +587,9 @@ export const CAMARAS = {
   resp_regla:  { pos: [0.0, 2.4, 6.4], mira: [0.0, 1.5, 0.0] },
   resp_margen: { pos: [0.0, 2.2, 6.4], mira: [0.0, 1.2, 0.0] },
   resp_cadena: { pos: [0.0, 2.3, 7.8], mira: [0.0, 1.4, 1.0] },
+  // Escena 5. Las cuatro placas ocupan de x -2,85 a 2,85, a 1,5 de alto.
+  cierre_general: { pos: [0.0, 2.2, 7.4], mira: [0.0, 1.5, 0.0] },
+  cierre_uso:     { pos: [0.0, 1.9, 6.8], mira: [0.0, 1.3, 0.0] },
 };
 
 /** Lista plana de pasos: [{escena, paso, iEscena, iPaso}] para → y ←. */

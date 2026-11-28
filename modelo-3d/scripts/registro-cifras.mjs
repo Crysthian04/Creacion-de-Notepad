@@ -99,6 +99,11 @@ anota(TRAZABILIDAD.indicador.meta, '—', TRAZABILIDAD.indicador.origen,
 anota('—', '—', TRAZABILIDAD.hoy.origen, TRAZABILIDAD.hoy.fuente, 'escena 3 · paso 5',
       TRAZABILIDAD.hoy.texto);
 
+// --- escena 5: el cierre ---------------------------------------------------
+anota('—', '—', 'propuesta', 'propuesta del grupo', 'escena 5 · paso 2',
+      'Uso del modelo: ver antes de intervenir: planificar la visita del ' +
+      'contratista y capacitar al personal nuevo');
+
 // --- lo que no es cifra pero lleva sello ----------------------------------
 for (const c of COMPONENTES_RF01) {
   anota('—', '—', c.origen, c.fuente, 'escena 1 · todos los pasos (vista 2D)',

@@ -399,7 +399,7 @@ cámara, se mueven con ella sin tocar ni una posición.
 
 **Lo que no cabe en pantalla se dice, no se encoge.** En la escena 4 el panel
 lleva además las dos tarjetas del FDD, así que caben una o dos frases por paso.
-Las demás están en `dice` y salen en `GUION_HABLADO.md`, que se genera desde los
+Las demás están en `dice` y salen en `GUION_OPERACION.md`, que se genera desde los
 mismos datos. El piso de 24 px en la captura no se toca nunca.
 
 **El margen de 4 horas es de las cámaras de media temperatura.** El informe lo
@@ -453,3 +453,30 @@ verse de qué cuelga la caja.
 **Lo que hay detrás de una capa se esconde.** Con el panel semitransparente y
 los rótulos encima del 3D, el texto de abajo se leía a través del de la ayuda y
 de la ficha.
+
+---
+
+## 14. Decisiones de C4
+
+**El origen de un rótulo no se escribe a mano.** Los rótulos de equipo lo toman
+de `EQUIPOS` con `rotuloEquipo()`. EV-02 se quedó con «Placa» una compuerta
+entera porque su origen estaba escrito en dos sitios.
+
+**El sello es de la línea, no del equipo.** Un valor que no existe lleva «No
+disponible» aunque la placa del equipo se leyera; el servicio lo declara el
+personal; un año sacado de la serie es un cálculo y se dice de dónde sale.
+
+**Lo que el informe no reparte, el modelo tampoco.** La tabla 7.3 pone «RF-02 o
+RF-03» en F2 y en F3: las dos cámaras de media temperatura dicen «F2 o F3» y la
+ficha junta las dos funciones en una línea.
+
+**Una comprobación que mira un solo caso no vale.** La ficha se revisaba en un
+equipo y se salía en seis. Ahora `capturas.mjs` abre las diez, y la franja se
+mide con un equipo elegido y con cada vista de P.
+
+**Un rótulo puede pedir su lado.** En una línea de tiempo el orden importa: el
+hito de la derecha abre a la derecha aunque haya más sitio al otro lado, y las
+zonas vedadas respetan esa petición.
+
+**El guion de operación se genera, no se escribe.** Sale de `guion.js`, así que
+no puede decir que en pantalla hay algo que no está.
