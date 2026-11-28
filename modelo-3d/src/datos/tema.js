@@ -10,6 +10,13 @@ const SEMANTICO = {
   alarma: '#D98324',
   // "Cerrado" / "correcto": verde, siempre con ✓.
   cerrado: '#2E7D4F',
+  // Lo que SEÑALA el modelo. Tiene color propio a propósito: el ámbar ya
+  // significa "se sale de su banda" (sensores y residuos) y el rojo significa
+  // "alta presión". Si la falla real y la señalada compartieran color, en el
+  // veredicto no se distinguiría una de otra.
+  senalado: '#5A4FCF',
+  // Suciedad del serpentín: la falla se ve, no se colorea.
+  suciedad: '#5C5346',
 };
 
 export const TEMAS = {

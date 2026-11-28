@@ -356,3 +356,33 @@ Resumen de dónde buscar; el detalle está en
 | motivos de rechazo con su texto | `FDD.motivos` |
 
 **Tres globales y nada más:** `FDD_DATOS`, `FDD`, `FDD_ESCENARIOS`.
+
+---
+
+## 11. Decisiones de las correcciones de C2
+
+**El tiempo de diagnóstico se mide repitiendo.** El reloj del navegador en un
+archivo local no resuelve por debajo de ~0,1 ms. En vez de escribir un «0,00 ms»
+que no significa nada, o un «menos de 0,01 ms» que no cabe en la tarjeta, cuando
+la medida cae por debajo de lo que el reloj resuelve se repite el diagnóstico 50
+veces y se divide. Lo que se muestra sigue siendo una medida, no un redondeo.
+
+**El piso de 24 px se comprueba en la vista 2D de todas las escenas.** Se medía
+un solo paso, y por eso la escena 4 llegó a C2 con todo su texto a 21 px. El
+tamaño en unidades SVG no dice nada por sí solo: depende de la escala a la que
+se dibuje el lienzo (k = 0,587 en el vertical, 0,61 en el apaisado). Lo que se
+comprueba es el **píxel en la captura**.
+
+**El lienzo 2D puede crecer a lo alto sin coste.** El apaisado se dibuja
+limitado por el ancho, así que crecer de 760 a 900 unidades de alto no encoge
+nada. Donde falta sitio, antes de apretar el texto se mira si el lienzo tiene
+holgura.
+
+**Lo que señala el modelo y lo que de verdad falla no comparten color.** El
+ámbar es de la alarma (sensores y residuos fuera de banda). La falla real se ve
+como lo que es: suciedad en las aletas y ventiladores más lentos. Lo que el
+modelo señala lleva anillo: verde si acierta, morado si no.
+
+**Las comprobaciones se verifican rompiendo el archivo.** Un detector que no ha
+cantado nunca no sirve de nada. Cada regla nueva de `medirChoques` se probó
+moviendo a propósito un elemento encima de otro y comprobando que salta.

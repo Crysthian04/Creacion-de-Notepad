@@ -61,9 +61,8 @@ export function crearEscena4() {
     baja: new THREE.MeshStandardMaterial({ metalness: 0.3, roughness: 0.4 }),
     agua: new THREE.MeshStandardMaterial({ metalness: 0.1, roughness: 0.6 }),
     suelo: new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 }),
-    // el componente señalado se resalta sin usar rojo, que aquí significa alta
-    marcado: new THREE.MeshStandardMaterial({ metalness: 0.2, roughness: 0.5,
-                                              emissiveIntensity: 0.55 }),
+    // Aletas del condensador: se ensucian, no se pintan de alarma.
+    aletasSucias: new THREE.MeshStandardMaterial({ metalness: 0.05, roughness: 0.95 }),
     gris: new THREE.MeshStandardMaterial({ metalness: 0, roughness: 1 }),
   };
 
@@ -122,10 +121,12 @@ export function crearEscena4() {
   const bloque = new THREE.Mesh(new THREE.BoxGeometry(2.98, 0.72, 1.0), mats.aletas);
   bloque.castShadow = true;
   condensador.add(bloque);
+  const aletasCd = [];
   for (let i = 0; i < 30; i++) {
     const a = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.76, 1.08), mats.oscuro);
     a.position.x = (i / 29 - 0.5) * 2.92;
     condensador.add(a);
+    aletasCd.push(a);
   }
   const ventiladores = [];
   for (const x of [-0.8, 0.8]) {
@@ -229,9 +230,20 @@ export function crearEscena4() {
     sensores[k] = m;
   }
 
-  // --- resaltado de componentes ---------------------------------------------
+  // --- lo que SEÑALA el modelo: un anillo, no un color de relleno ----------
+  const RADIO_ANILLO = { compresor: 1.25, condensador: 1.95, evaporador: 1.95, valvula: 0.6 };
+  const anillos = {};
+  const matAnillo = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.95 });
+  for (const [id, r] of Object.entries(RADIO_ANILLO)) {
+    const a = new THREE.Mesh(new THREE.TorusGeometry(r, 0.055, 10, 64), matAnillo);
+    a.position.copy(SITIO[id]);
+    a.visible = false;
+    raiz.add(a);
+    anillos[id] = a;
+  }
+
   const GRUPO = { compresor, condensador, evaporador, valvula };
-  const marcados = new Set();
+  let suciedad = 0;          // 0 = limpio, 1 = serpentín tapado
 
   const anclas = {
     compresor:   new THREE.Vector3(-2.7, 0.75, 0),
@@ -253,16 +265,15 @@ export function crearEscena4() {
       mats.agua.color.set(tema.baja);
       mats.suelo.color.set(tema.suelo);
       mats.gris.color.set(tema.textoTenue);
-      mats.marcado.color.set(tema.alarma);
-      mats.marcado.emissive.set(tema.alarma);
       for (const k of Object.keys(sensores)) {
         const m = sensores[k];
         m.material.color.set(m.userData.encendido ? tema.alarma : tema.textoTenue);
         m.material.emissive.set(m.userData.encendido ? tema.alarma : '#000000');
         m.material.emissiveIntensity = m.userData.encendido ? 0.7 : 0;
       }
-      for (const [id, g] of Object.entries(GRUPO)) {
-        pintarGrupo(g, marcados.has(id) ? tema.alarma : null, tema);
+      mats.aletasSucias.color.set(tema.metalOscuro);
+      for (const a of Object.values(anillos)) {
+        if (a.material !== matAnillo) a.material.color.set(tema.senalado);
       }
     },
 
@@ -278,13 +289,35 @@ export function crearEscena4() {
       }
     },
 
-    /** Resalta componentes por su id. `null` apaga todos. */
-    marcar(ids, tema) {
-      marcados.clear();
-      for (const id of (ids || [])) if (GRUPO[id]) marcados.add(id);
-      for (const [id, g] of Object.entries(GRUPO)) {
-        pintarGrupo(g, marcados.has(id) ? tema.alarma : null, tema);
+    /**
+     * Lo que el modelo SEÑALA: un anillo alrededor del componente, en su color
+     * propio. Verde si la clase señalada es la que falla de verdad.
+     */
+    senalar(ids, tema, acierta = false) {
+      const col = acierta ? tema.cerrado : tema.senalado;
+      for (const [id, a] of Object.entries(anillos)) {
+        a.visible = !!(ids && ids.includes(id));
+        a.material = a.material === matAnillo ? matAnillo.clone() : a.material;
+        a.material.color.set(col);
       }
+    },
+
+    /**
+     * La falla, mostrada como lo que es y no como un color de alarma.
+     * `condensador_sucio` ensucia las aletas y frena los ventiladores, en
+     * proporción a la severidad. Las demás clases del recorrido no tienen un
+     * cuerpo que ensuciar (sobrecarga de refrigerante, por ejemplo), así que
+     * no se dibuja nada: quien dice cuál es la falla es el panel.
+     */
+    mostrarFalla(clase, severidad, tema) {
+      suciedad = clase === 'condensador_sucio' ? (severidad || 0) : 0;
+      const limpio = new THREE.Color(tema.metalOscuro);
+      const sucio = new THREE.Color(tema.suciedad);
+      for (const a of aletasCd) {
+        a.material = a.material === mats.oscuro ? mats.aletasSucias : a.material;
+      }
+      mats.aletasSucias.color.copy(limpio).lerp(sucio, Math.min(1, suciedad * 1.1));
+      mats.aletasSucias.roughness = 0.6 + 0.35 * suciedad;
     },
 
     /** Todo en gris: el motor se niega a diagnosticar. */
@@ -299,9 +332,25 @@ export function crearEscena4() {
       mats.metal.color.set(gris ? tema.aislante : tema.metal);
     },
 
+    /** Cuántas mallas de los componentes están pintadas del color de alarma. */
+    cuantosEnAmbar(tema) {
+      const amb = new THREE.Color(tema.alarma);
+      let n = 0;
+      for (const g of Object.values(GRUPO)) {
+        g.traverse(o => {
+          if (o.isMesh && o.material && o.material.color &&
+              o.material.color.getHex() === amb.getHex()) n++;
+        });
+      }
+      return n;
+    },
+
     actualizar(t, animar) {
       if (!animar) return;
-      for (const v of ventiladores) v.rotation.y = t * 2.6;
+      // Los ventiladores del condensador van MÁS LENTOS cuando está sucio: es
+      // parte de la falla (menos caudal de aire), no un adorno.
+      const freno = 1 - 0.55 * suciedad;
+      for (const v of ventiladores) v.rotation.y = t * 2.6 * freno;
     },
 
     dispose() {
@@ -311,22 +360,4 @@ export function crearEscena4() {
       });
     },
   };
-
-  function pintarGrupo(g, color, tema) {
-    g.traverse(o => {
-      if (!o.isMesh) return;
-      if (!o.userData.matBase) o.userData.matBase = o.material;
-      if (color) {
-        if (!o.userData.matMarca) {
-          o.userData.matMarca = mats.marcado.clone();
-        }
-        o.userData.matMarca.color.set(color);
-        o.userData.matMarca.emissive.set(color);
-        o.userData.matMarca.emissiveIntensity = 0.35;
-        o.material = o.userData.matMarca;
-      } else {
-        o.material = o.userData.matBase;
-      }
-    });
-  }
 }

@@ -1,7 +1,8 @@
 # CHANGELOG — compuerta C2
 
 Escena 4 (FDD en vivo) con el motor 1.0.1, más las seis correcciones que pidió
-la auditoría de C1. Un solo commit.
+la auditoría de C1. Luego, en un segundo commit, las seis correcciones que pidió
+la auditoría de C2; están al final, en «Las correcciones de C2».
 
 ## Las correcciones de C1
 
@@ -177,6 +178,73 @@ Comprobado antes del commit con `scripts/buscar_datos_personales.py`:
 | Correos | **0** |
 
 El Word se leyó desde fuera del repositorio y no se ha copiado dentro.
+
+## Las correcciones de C2
+
+| # | qué pedía | qué se hizo |
+|---|---|---|
+| 1 | En los pasos «falla» la tarjeta «El modelo» mostraba el rechazo de la carga 0,30 | Esos pasos tienen su propia rama: solo dicen que **todavía no hay lectura**. El texto del rechazo sale **únicamente** en el caso de carga 0,30. Comprobado en los cuatro pasos |
+| 2 | Con **R** cambiaban los votos pero no la tarjeta de residuos, ni el panel, ni la franja | Todo lo visible cambia a la vez. `modosActuales()` se calcula **antes** de pintar: cuando lo ponía `aplicarModo`, que corre al final, la franja iba un paso por detrás |
+| 3 | «no los que delatan al condensador» es falso: la relación de presiones está en la firma de `condensador_sucio` | Reescrito: de los tres, **solo la relación de presiones** es de la firma del condensador; los otros dos son del lado del evaporador |
+| 4 | El condensador sucio se pintaba de ámbar, el color de la alarma | La falla **se ve**: aletas más oscuras y ventiladores más lentos, en proporción a la severidad. El ámbar queda para sensores y residuos fuera de banda, y **lo que señala el modelo lleva anillo**, verde si acierta y morado si no |
+| 5 | Con N = 5 el panel seguía diciendo «las tres» | `conN()` sustituye `{N}` por la palabra del N activo, en el panel y en la tarjeta |
+| 6 | Menores: «0,00 ms»; «paso 13 de 15» contando los de reserva; «—» como unidad de la relación de presiones; los puntos de sensor pisando «Condensador» y «Evaporador» en 2D; el texto del paso 13 | Los cinco. El detalle de cada uno, abajo |
+
+### El tiempo de diagnóstico
+
+El reloj del navegador en un archivo local no baja de ~0,1 ms, así que una sola
+llamada daba 0 y la tarjeta escribía «0,00 ms». Primero se puso «menos de 0,01
+ms», pero ese texto **desbordaba la tarjeta por 99 px** (medido). Ahora, cuando
+la medida cae por debajo de lo que el reloj resuelve, se repite el diagnóstico
+**50 veces y se divide**: lo que se muestra sigue siendo una medida. Los once
+pasos con votos dan entre 0,01 y 0,90 ms. `diagnosticar` no cambia nada, así que
+repetirlo es seguro.
+
+### El plano 2D, otra vez
+
+La corrección 6 pedía añadir los puntos de sensor a la comprobación de choques.
+Al añadirlos salió que **la vista 2D de la escena 4 no se estaba midiendo**: el
+recorrido entraba en 2D una sola vez, en el paso 5 de la escena 1. Ahora se
+recorren **todos los pasos en 2D, en los dos temas**. Eso destapó cuatro
+defectos más, ninguno visible razonando:
+
+1. **Todo el texto 2D estaba por debajo del piso de 24 px.** El lienzo vertical
+   se dibuja a k = 0,587, así que 36 unidades son 21,1 px. Subido a 42-44
+   unidades; el mínimo de toda la pantalla es ahora **24,0 px**.
+2. Con las letras más grandes, el rótulo fijo **ya no cabía** entre las dos
+   fichas de arriba (545 unidades contra 504). El lienzo tenía holgura vertical
+   de sobra — 1180 × 760 se dibuja limitado por el ancho y a esa escala caben
+   1040 unidades de alto —, así que pasa a **1180 × 900**, el rótulo fijo ocupa
+   una banda a todo lo ancho y el título cabe entero en una línea.
+3. Al bajar el circuito 78 unidades, **dos tramos de tubería se quedaron con los
+   extremos viejos** y desaparecían detrás del condensador. No lo ve ninguna
+   medición: se vio mirando la captura.
+4. La entalpía más larga, «353,825 kJ/kg», **no cabía en la ficha**; la ficha
+   pasa de 316 a 360 unidades de ancho.
+
+### Tres huecos tapados en la comprobación de choques
+
+Cada uno se verificó rompiendo el archivo a propósito y comprobando que el
+detector lo canta:
+
+- **texto contra punto de sensor** — lo que pedía la corrección 6;
+- **texto contra el cuerpo de un componente** — el rótulo «Compresor» se metía
+  dentro del círculo del compresor y las formas solo se comparaban entre ellas;
+- **texto tapado por una ficha** — «Compresor» y «Válvula» quedaron detrás de
+  dos fichas opacas; el texto que pertenece a la ficha sigue sin contar.
+
+### Un texto que se contradecía
+
+En el paso de la máquina **sana**, la tarjeta decía «la máquina ya falla, pero
+nadie ha mirado todavía» mientras el panel de al lado decía que está sana. El
+texto sale ahora del estado real del paso. No estaba en la lista de la
+auditoría; se vio al revisar la captura.
+
+### Pruebas
+
+`scripts/prueba-escena4.mjs` cubre las seis correcciones y el texto del paso
+sano. Última corrida: **todas las comprobaciones pasan**, sin errores de
+consola.
 
 ## Fuera de alcance en C2
 

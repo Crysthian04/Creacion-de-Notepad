@@ -62,6 +62,14 @@ informe y no del código:
   recorrido, no la disposición física. Las **cifras** sí son del informe.
 - En la vista 2D, el sello de la válvula muestra solo el primer tramo de su
   fuente; el texto completo está en el título emergente.
+- El lienzo 2D de la escena 1 mide ahora **1180 × 900** y el de la escena 4,
+  **760 × 1090**. Los dos se dibujan a escalas distintas (k = 0,61 y k = 0,587),
+  así que el tamaño en unidades de un texto **no** se puede comparar entre los
+  dos: lo que se compara es el píxel medido en la captura.
+- El sello de las fichas de punto se parte por « · » en varias líneas. Hoy todas
+  las etiquetas de origen son de una sola palabra, salvo «No disponible», que no
+  lleva separador y ocupa 290 unidades de las 334 que da la ficha. Si alguna
+  etiqueta futura es más larga, hay que volver a medirla.
 - El motor FDD **no se copia** dentro de `modelo-3d/`: el empaquetador lo lee de
   `proyecto-fdd/entrega_3d/` y anota el SHA-256 de cada archivo. Si alguien
   cambia el motor sin volver a construir, el hash del CHANGELOG deja de cuadrar.

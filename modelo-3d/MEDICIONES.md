@@ -7,7 +7,7 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| `Modelo3D_KFC_GrupoA.html` | 9.767.969 bytes (9,32 MB) |
+| `Modelo3D_KFC_GrupoA.html` | 9.770.883 bytes (9,32 MB) |
 | three.js incrustado | r184, del proyecto de referencia |
 | Fuentes incrustadas | 5 archivos woff2, subconjunto latin (84 kB) |
 
@@ -15,7 +15,7 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| Tiempo hasta que la escena responde | **1216 ms** |
+| Tiempo hasta que la escena responde | **1622 ms** |
 | Presupuesto del prompt | menos de 3 000 ms |
 | Veredicto | **cumple** |
 
@@ -27,19 +27,25 @@ llamadas de dibujo y sus triángulos, que es lo que se puede medir sin GPU.
 
 | escena | llamadas de dibujo | triángulos | geometrías |
 |---|---|---|---|
-| 1 | 96 | 18.536 | 124 |
-| 4 | 90 | 14.500 | 124 |
+| 1 | 96 | 18.536 | 125 |
+| 4 | 90 | 14.500 | 125 |
 
 ## Fotogramas por segundo
 
 | resolución | fps |
 |---|---|
-| 1280 × 720 | **12** |
-| 1920 × 1080 | **12** |
+| 1280 × 720 | **9** |
+| 1920 × 1080 | **9** |
 
 Medidos durante 2 s con las animaciones encendidas, en el paso 1 de la escena 1.
 Chromium sin aceleración por hardware en este contenedor, así que en la laptop
 con Chrome deberían ser iguales o mejores.
+
+Este número **varía entre corridas del mismo archivo** según lo cargado que esté
+el contenedor: en C2 dio 12 y en las correcciones de C2 dio entre 7 y 9, con las
+mismas llamadas de dibujo y los mismos triángulos. No es un cambio de la escena;
+por eso la comparación entre escenas se hace con la tabla de arriba, que no
+depende de la máquina.
 
 ## Tamaño de letra en la captura a 1280 × 720
 
@@ -50,7 +56,7 @@ visible y se multiplica su `font-size` por la escala del escenario (y por la del
 
 | | |
 |---|---|
-| Textos medidos | 1185 en 48 pantallas |
+| Textos medidos | 2484 en 88 pantallas |
 | Texto más pequeño encontrado | **24,0 px** |
 | Por debajo de 24 px | **ninguno** |
 
@@ -125,5 +131,6 @@ vista 2D de respaldo (2 temas) y la ayuda. Todas a 1280 × 720, en `capturas/`.
 - `c2-e4p15-claro.png` (paso de reserva)
 - `c2-e5p1-claro.png`
 - las escenas 1 y 4, además, en tema oscuro (`-oscuro.png`)
-- `c2-respaldo2d-claro.png`, `c2-respaldo2d-oscuro.png`
+- `c2-respaldo2d-e1-claro.png`, `c2-respaldo2d-e1-oscuro.png` (escena 1 sin WebGL)
+- `c2-respaldo2d-e4-claro.png`, `c2-respaldo2d-e4-oscuro.png` (escena 4 sin WebGL)
 - `c2-ayuda-claro.png`

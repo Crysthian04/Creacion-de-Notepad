@@ -15,6 +15,19 @@ import { num } from '../datos/cifras.js';
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
+/**
+ * El tiempo de cálculo, legible. Por debajo de 0,01 ms el reloj del navegador
+ * no distingue, así que «0,00 ms» no significaba nada; se baja a microsegundos.
+ * «menos de 0,01 ms» cabía en el texto pero desbordaba la tarjeta por 99 px
+ * (medido en capturas.mjs, y solo en las corridas en que el reloj daba menos de
+ * 0,01 ms: el desborde era intermitente).
+ */
+const tiempo = ms => ms >= 0.01 ? `${num(ms, 2)} ms`
+  : ms * 1000 >= 1 ? `${num(ms * 1000, 0)} µs` : 'menos de 1 µs';
+
+/** La unidad, o nada: la relación de presiones es adimensional y el «—» sobra. */
+const unidad = u => (!u || u === '—') ? '' : ` <small>${esc(u)}</small>`;
+
 export function crearPanelFDD(raiz) {
   raiz.innerHTML =
     '<section class="fdd__tarjeta" id="fdd-ve"></section>' +
@@ -23,14 +36,15 @@ export function crearPanelFDD(raiz) {
   const mo = raiz.querySelector('#fdd-modelo');
 
   /** Tarjeta 1: los residuos que se salen de su banda de ruido. */
-  function pintarVe(sim, claseVerdadera, { rechazo = null, detalle = null } = {}) {
+  function pintarVe(sim, claseVerdadera,
+                    { rechazo = null, detalle = null, ruido = true } = {}) {
     if (rechazo) {
       ve.innerHTML =
         `<h3 class="fdd__h">Lo que ve el modelo</h3>` +
         `<p class="fdd__nada"${detalle ? ` title="${esc(detalle)}"` : ''}>${esc(rechazo)}</p>`;
       return;
     }
-    const lista = residuosFuera(sim, claseVerdadera);
+    const lista = residuosFuera(sim, claseVerdadera, ruido);
     // Caben tres a 36 px. Los que sobran se cuentan: ocultar que existen sería
     // peor que decir cuántos son. Están ordenados por cuánto se salen.
     const MAX = 3;
@@ -45,7 +59,7 @@ export function crearPanelFDD(raiz) {
       return `<li class="fdd__res" title="${esc(r.nombre)} · banda p95 ${num(r.p95, 3)} ` +
              `· sensores: ${esc(r.sensores.join(', '))}">
         <span class="fdd__res-n">${esc(r.corto)}</span>
-        <span class="fdd__res-v">${r.flecha} ${num(r.valor, 3)} <small>${esc(r.unidad || '—')}</small>${marca}</span>
+        <span class="fdd__res-v">${r.flecha} ${num(r.valor, 3)}${unidad(r.unidad)}${marca}</span>
       </li>`;
     }).join('');
     ve.innerHTML =
@@ -59,11 +73,27 @@ export function crearPanelFDD(raiz) {
         // residuos se salen en total, y aquí se ven los tres que más se salen.
         ? `<ul class="fdd__lista">${filas}</ul>`
         : '<p class="fdd__nada">Ningún residuo se sale de su banda de ruido.</p>') +
-      `<p class="fdd__pie">Residuos <b>con ruido</b>, no sensores.</p>`;
+      // El rótulo dice CUÁL de los dos juegos de residuos se está mirando: con
+      // la tecla R se muestran los limpios, y decir «con ruido» ahí era falso.
+      (ruido
+        ? `<p class="fdd__pie">Residuos <b>con ruido</b>, no sensores.</p>`
+        : `<p class="fdd__pie fdd__pie--sinruido">Residuos <b>sin ruido</b> ` +
+          `(tecla R), no sensores.</p>`);
   }
 
   /** Tarjeta 2: los votos de los 100 árboles y la decisión. */
-  function pintarModelo(diag, { ms = null, rechazo = null, persist = null } = {}) {
+  function pintarModelo(diag, { ms = null, rechazo = null, persist = null,
+                               sinLectura = null, ruido = true } = {}) {
+    // «Todavía no hay lectura» y «el motor se niega» son dos cosas distintas.
+    // Antes los pasos de falla reutilizaban la tarjeta del rechazo y decían
+    // «fuera de lo que el modelo aprendió», que allí es sencillamente falso.
+    if (sinLectura) {
+      mo.innerHTML =
+        `<h3 class="fdd__h">El modelo</h3>` +
+        `<p class="fdd__clase fdd__clase--una">Todavía no hay lectura` +
+        `<span class="fdd__sub">${esc(sinLectura)}</span></p>`;
+      return;
+    }
     if (rechazo) {
       // El texto del motor es largo; aquí va el titular y el motivo entero
       // queda en el título emergente y en la otra tarjeta.
@@ -107,7 +137,7 @@ export function crearPanelFDD(raiz) {
       : '';
     mo.innerHTML =
       `<h3 class="fdd__h">El modelo<span class="fdd__cuenta">${n} votos` +
-      (ms !== null ? ` · ${num(ms, 2)} ms` : '') + `</span></h3>` +
+      (ms !== null ? ` · ${tiempo(ms)}` : '') + `</span></h3>` +
       `<div class="fdd__votos">${casillas}</div>` +
       cabeza + lecturas;
   }

@@ -61,7 +61,7 @@ function pasosFDD() {
      'El bosque los lee como una firma de avería.',
      'Esto es una lectura, no un diagnóstico.'],
     { camara: 'fdd_general' });
-  mete('sano_nominal', 'persistencia', 'Tres lecturas no se ponen de acuerdo',
+  mete('sano_nominal', 'persistencia', '{N} lecturas no se ponen de acuerdo',
     ['Se repite la lectura en el mismo punto: solo cambia el ruido.',
      'Las lecturas discrepan, así que no se emite diagnóstico.',
      `En el informe, exigir tres lecturas baja la falsa alarma de ${dec('falsa_alarma_1', 2)} a ${dec('falsa_alarma_3', 2)}.`,
@@ -84,9 +84,9 @@ function pasosFDD() {
      'Los votos se concentran en una sola clase.',
      'Aun así, una lectura no basta.'],
     { camara: 'fdd_condensador' });
-  mete('condensador_sucio_claro', 'persistencia', 'Las tres coinciden',
-    ['Tres lecturas del mismo punto, con ruido distinto.',
-     'Las tres dicen lo mismo, así que se emite la orden.'],
+  mete('condensador_sucio_claro', 'persistencia', 'Las {N} coinciden',
+    ['{N} lecturas del mismo punto, con ruido distinto.',
+     'Las {N} dicen lo mismo, así que se emite la orden.'],
     { camara: 'fdd_condensador', N: true });
   mete('condensador_sucio_claro', 'veredicto', 'Acertó',
     ['La clase emitida es la que falla de verdad.',
@@ -101,10 +101,20 @@ function pasosFDD() {
      'Este es el límite del método.'],
     { camara: 'fdd_condensador', marca: ['condensador'] });
   mete('incipiente_con_ruido', 'lectura', 'El modelo dice que está sana',
-    ['Se salen tres residuos, pero no los que delatan al condensador.',
+    ['De los tres residuos que se salen, solo la relación de presiones es de la firma del condensador.',
+     'Los otros dos son del lado del evaporador.',
      'El bosque vota «sano»: el defecto no se detecta.',
      'R muestra la misma lectura sin ruido de instrumento.'],
-    { camara: 'fdd_condensador', ruidoAlterna: true });
+    { camara: 'fdd_condensador', ruidoAlterna: true,
+      // Lo que se dice cuando R está activa. Si el panel no cambiara con la
+      // tecla, diría lo contrario de lo que se ve.
+      frasesSinRuido: [
+        'Los mismos residuos, sin el ruido del instrumento.',
+        'Ahora sí se salen los del lado de alta, que son los del condensador.',
+        'El bosque vota «condensador sucio»: sin ruido, el defecto se detecta.',
+        'Lo que falla no es el modelo: es la relación señal-ruido.',
+      ],
+      tituloSinRuido: 'Sin ruido, el modelo sí lo detecta' });
   mete('incipiente_con_ruido', 'persistencia', 'Ni repitiendo',
     ['Las lecturas discrepan entre «sano» y «condensador sucio».',
      'No se emite diagnóstico: el defecto pasa inadvertido.'],
@@ -118,7 +128,7 @@ function pasosFDD() {
   // --- T · fuera del dominio ----------------------------------------------
   mete('fuera_de_dominio', 'rechazo', 'Carga 0,30: no diagnostica',
     ['El clasificador nunca vio cargas por debajo de 0,40.',
-     'Un bosque aleatorio responde igual, y con toda la confianza.',
+     'Un bosque aleatorio no sabe que está fuera: igual devuelve una clase.',
      'El motor lo bloquea antes de clasificar.',
      'Preferimos un hueco a una respuesta inventada.'],
     { camara: 'fdd_general', gris: true });
@@ -129,7 +139,7 @@ function pasosFDD() {
      'La primera lectura señala una clase equivocada.'],
     { camara: 'fdd_general', reserva: true });
   mete('persistencia_discrepante', 'persistencia', 'Por eso no se emite',
-    ['Con tres lecturas no hay acuerdo; con cinco tampoco.',
+    ['Con {N} lecturas no hay acuerdo; con el otro valor de N, tampoco.',
      'El sistema calla en vez de mandar a nadie a desmontar nada.'],
     { camara: 'fdd_general', reserva: true, N: true });
 

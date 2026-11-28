@@ -17,6 +17,20 @@ const TECLAS_AYUDA = [
   ['D', 'contador de fotogramas'],
 ];
 
+/** Los números que aparecen en los textos se escriben con letra. */
+const PALABRA = { 1: 'una', 2: 'dos', 3: 'tres', 4: 'cuatro', 5: 'cinco', 6: 'seis' };
+
+/**
+ * Sustituye `{N}` por el N activo, en letra. Si va al principio de la frase se
+ * escribe con mayúscula. Sin esto, el texto decía «Las tres coinciden» con N=5.
+ */
+function conN(texto, N) {
+  if (!texto || !texto.includes('{N}')) return texto;
+  const p = PALABRA[N] || String(N);
+  return texto.replace(/\{N\}/g, (m, i) =>
+    i === 0 ? p[0].toUpperCase() + p.slice(1) : p);
+}
+
 export function crearUI(refs) {
   const { titulo, frases, franjaPartes, ayuda, aviso, rotuloFijo, panelSellos } = refs;
 
@@ -71,8 +85,13 @@ export function crearUI(refs) {
     /** Qué distintivos de modo se enseñan en la franja. */
     modos: [],
 
-    pintarPaso({ escena, paso, iPaso, pendiente }, nPasos, origenesUsados) {
+    pintarPaso({ escena, paso, iPaso, pendiente, reserva }, nPasos, origenesUsados,
+               est = {}) {
       const modos = this.modos;
+      const N = est.N || 3;
+      // Con la tecla R activa, el paso tiene su propio título y sus propias
+      // frases: si no, el panel decía lo contrario de lo que se veía.
+      const sinRuido = paso && paso.ruidoAlterna && est.ruido === false;
       let posicionTexto = '';
       if (pendiente) {
         titulo.textContent = `Escena ${escena.n} · ${escena.titulo}`;
@@ -80,10 +99,16 @@ export function crearUI(refs) {
         frases.innerHTML = `<li class="frase frase--pendiente">${escena.pendiente}</li>`;
         posicionTexto = `Escena ${escena.n} · pendiente`;
       } else {
-        titulo.textContent = paso.titulo;
-        titulo.classList.toggle('largo', paso.titulo.length > 26);
-        frases.innerHTML = paso.frases.map(f => `<li class="frase">${f}</li>`).join('');
-        posicionTexto = `Escena ${escena.n} · paso ${iPaso + 1} de ${nPasos}`;
+        const tit = conN((sinRuido && paso.tituloSinRuido) || paso.titulo, N);
+        titulo.textContent = tit;
+        titulo.classList.toggle('largo', tit.length > 26);
+        const fr = (sinRuido && paso.frasesSinRuido) || paso.frases;
+        frases.innerHTML = fr.map(f => `<li class="frase">${conN(f, N)}</li>`).join('');
+        // Los pasos de reserva no entran en la cuenta del recorrido: están ahí
+        // para las preguntas y → los salta.
+        posicionTexto = reserva
+          ? `Escena ${escena.n} · paso de reserva`
+          : `Escena ${escena.n} · paso ${iPaso + 1} de ${nPasos}`;
       }
       // Los sellos de las cifras que aparecen en las FRASES del panel van bajo
       // ellas: el número y su origen tienen que verse juntos.

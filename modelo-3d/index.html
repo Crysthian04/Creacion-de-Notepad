@@ -95,6 +95,9 @@
   .fdd__res-v small { font-size: var(--t-min); font-weight: 600; color: var(--textoTenue); }
   .fdd__ok { color: var(--cerrado); margin-left: 8px; }
   .fdd__nada { font-size: var(--t-min); color: var(--textoTenue); }
+  /* Marca visible de que se está mirando sin ruido de instrumento. */
+  .fdd__pie--sinruido { color: var(--texto); }
+  .fdd__pie--sinruido b { color: var(--senalado); }
   .fdd__pie { margin-top: auto; padding-top: 10px; font-size: var(--t-min);
     color: var(--textoTenue); line-height: 1.18; }
   .fdd__votos { display: grid; grid-template-columns: repeat(25, 1fr); gap: 4px;
@@ -116,14 +119,17 @@
   .fdd__alarma { color: var(--alarma); font-weight: 700; }
   #lienzo2d { background: var(--fondo3d); }
   .svg2d { width: 100%; height: 100%; display: block; }
-  .svg2d__nombre { font-family: var(--sans); font-size: 36px; font-weight: 700; }
-  .svg2d__sello  { font-family: var(--sans); font-size: 34px; font-weight: 600; }
-  .svg2d__rot-t  { font-family: var(--sans); font-size: 34px; font-weight: 700; }
-  .svg2d__rot-d  { font-family: var(--sans); font-size: 40px; font-weight: 600; }
-  .svg2d__rot-s  { font-family: var(--sans); font-size: 34px; font-weight: 600; }
-  .svg2d__pie    { font-family: var(--sans); font-size: 34px; font-weight: 600; }
-  .svg2d__fijo   { font-family: var(--sans); font-size: 34px; font-weight: 700; }
-  .svg2d__fijo-s { font-family: var(--sans); font-size: 34px; font-weight: 600; }
+  /* El lienzo vertical de la escena 4 se dibuja a k = 0,587 del tamaño de
+     diseño, así que todo texto 2D necesita 41 unidades o más para llegar a los
+     24 px de la captura. Medido con scripts/capturas.mjs, no calculado a ojo. */
+  .svg2d__nombre { font-family: var(--sans); font-size: 44px; font-weight: 700; }
+  .svg2d__sello  { font-family: var(--sans); font-size: 42px; font-weight: 600; }
+  .svg2d__rot-t  { font-family: var(--sans); font-size: 42px; font-weight: 700; }
+  .svg2d__rot-d  { font-family: var(--sans); font-size: 44px; font-weight: 600; }
+  .svg2d__rot-s  { font-family: var(--sans); font-size: 42px; font-weight: 600; }
+  .svg2d__pie    { font-family: var(--sans); font-size: 42px; font-weight: 600; }
+  .svg2d__fijo   { font-family: var(--sans); font-size: 42px; font-weight: 700; }
+  .svg2d__fijo-s { font-family: var(--sans); font-size: 42px; font-weight: 600; }
 
   #capa-rotulos { position: absolute; inset: 0; pointer-events: none; }
 

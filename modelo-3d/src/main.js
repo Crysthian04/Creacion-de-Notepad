@@ -95,15 +95,25 @@ function aplicarTema() {
 
 function actual() { return lista[estado.i]; }
 
+/**
+ * Los distintivos de modo, que viven en la franja y no encima del 3D.
+ * Se calculan ANTES de pintar la franja: cuando los ponía `aplicarModo`, que
+ * corre al final, la franja iba un paso por detrás y la marca de «sin ruido»
+ * no aparecía al pulsar R.
+ */
+function modosActuales() {
+  return [
+    estado.modo2d ? 'Vista 2D de respaldo' : '',
+    estado.animar ? '' : 'Animaciones en pausa',
+    (actual().paso?.ruidoAlterna && !estado.ruido) ? 'Sin ruido de instrumento' : '',
+  ].filter(Boolean);
+}
+
 function aplicarModo() {
   $('#lienzo3d').style.display = estado.modo2d ? 'none' : '';
   $('#lienzo2d').style.display = estado.modo2d ? '' : 'none';
   $('#capa-rotulos').style.display = estado.modo2d ? 'none' : '';
-  // Los distintivos de modo viven en la franja, no encima del 3D.
-  ui.modos = [
-    estado.modo2d ? 'Vista 2D de respaldo' : '',
-    estado.animar ? '' : 'Animaciones en pausa',
-  ].filter(Boolean);
+  ui.modos = modosActuales();
   // en 2D el rótulo fijo se dibuja dentro del SVG, así que el de HTML sobra
   const rf = $('#rotulo-fijo');
   rf.style.display = (!estado.modo2d && rf.dataset.hay) ? '' : 'none';
@@ -115,39 +125,45 @@ let ultimoFDD = null;
 
 /**
  * Pinta la escena 4 en el paso actual. Los cuatro tiempos de cada caso:
- *   falla        se ilumina el componente afectado; el modelo no ha leído nada
+ *   falla        la máquina se ve fallar (suciedad, ventiladores lentos); el
+ *                modelo todavía no ha leído nada
  *   lectura      UNA lectura: residuos fuera de banda y votos. No es diagnóstico
  *   persistencia N lecturas; solo si coinciden se emite
- *   veredicto    ¿acertó? Se iluminan el real y, si se señaló otro, el señalado
+ *   veredicto    ¿acertó? La falla sigue viéndose como falla y lo que el modelo
+ *                señala lleva un ANILLO propio, verde si acertó
  *   rechazo      el motor se niega: nada de casillas ni de clase
  */
 function pintarFDD(paso) {
   // OJO: las tarjetas se pintan SIEMPRE, haya 3D o no. El prompt pide que el
-  // diagnóstico funcione sin WebGL, y `escena4` solo existe si hay 3D: salir
-  // antes dejaba las dos tarjetas en blanco justo en el caso para el que se
-  // hicieron en HTML.
+  // diagnóstico funcione sin WebGL, y `escena4` solo existe si hay 3D.
   const t = tema();
   const datosCaso = escenarioFDD(paso.caso);
   const real = datosCaso.entradas.falla;
-  const idRuido = (paso.ruidoAlterna && !estado.ruido && CASOS.find(c => c.id === paso.caso)
-                   ?.conRuidoAlterna) || paso.caso;
+  // La tecla R solo tiene efecto en los pasos que la declaran. Cuando está
+  // activa, TODO lo visible cambia a la vez: residuos, votos, panel y marca.
+  const usaRuido = paso.ruidoAlterna ? estado.ruido : true;
 
   if (escena4) {
     escena4.raiz.visible = true;
     escena4.apagar(paso.fase === 'rechazo', t);
+    // La falla se muestra como lo que es (suciedad, ventiladores lentos), no
+    // con un color de alarma: el ámbar es de los sensores y los residuos que
+    // se salen, y el anillo es de lo que señala el modelo.
+    escena4.mostrarFalla(paso.fase === 'rechazo' ? 'sano' : real,
+                         datosCaso.entradas.severidad, t);
+    escena4.senalar([], t);
   }
   if (escena1) escena1.raiz.visible = false;
-  const marcar = (ids) => { if (escena4) escena4.marcar(ids, t); };
   const encender = (claves) => { if (escena4) escena4.encenderSensores(claves, t); };
+  const senalar = (ids, acierta) => { if (escena4) escena4.senalar(ids, t, acierta); };
 
-  ultimoFDD = { encendidos: new Set(), marca: [], real, fase: paso.fase };
+  ultimoFDD = { encendidos: new Set(), senalado: [], real, fase: paso.fase,
+                suciedad: paso.fase === 'rechazo' ? 0 : (real === 'condensador_sucio'
+                  ? datosCaso.entradas.severidad : 0) };
 
   if (paso.fase === 'rechazo') {
     const { sim } = leer(paso.caso);
     encender(new Set());
-    marcar([]);
-    // En la tarjeta va el titular; el texto entero del motor queda en el
-    // título emergente, porque a 36 px son cinco líneas.
     const corto = 'No hay lectura: la carga 0,30 está por debajo de 0,40, ' +
                   'que es el límite de lo que el modelo aprendió.';
     panelFDD.pintarVe(null, real,
@@ -157,57 +173,68 @@ function pintarFDD(paso) {
   }
 
   if (paso.fase === 'falla') {
-    // El público ve la falla; el modelo todavía no ha leído nada.
+    // El público ve la falla; el modelo todavía no ha leído nada. Esto NO es
+    // un rechazo: decir aquí «fuera de lo que el modelo aprendió» era falso.
     encender(new Set());
-    const m = COMPONENTE_DE_CLASE[real] ? [COMPONENTE_DE_CLASE[real]] : [];
-    marcar(m);
-    ultimoFDD.marca = m;
-    panelFDD.pintarVe(null, real, { rechazo: 'Todavía no se ha tomado ninguna lectura.' });
-    panelFDD.pintarModelo(null, { rechazo: 'El modelo aún no ha visto nada.' });
+    panelFDD.pintarVe(null, real,
+      { rechazo: 'Todavía no se ha tomado ninguna lectura.' });
+    // En el paso de la máquina sana no hay ninguna falla que anunciar: decir
+    // «la máquina ya falla» contradecía al panel de al lado, que dice que está
+    // sana. El texto sale del estado real del paso.
+    panelFDD.pintarModelo(null, { sinLectura: real === 'sano'
+      ? 'la máquina está sana, y nadie ha mirado todavía'
+      : 'la máquina ya falla, pero nadie ha mirado todavía' });
     return;
   }
 
-  const { sim, diag, ms } = leer(idRuido, { ruido: estado.ruido || !paso.ruidoAlterna });
-  const encendidos = sensoresEncendidos(sim);
+  const { sim, diag, ms } = leer(paso.caso, { ruido: usaRuido });
+  const encendidos = sensoresEncendidos(sim, usaRuido);
   encender(encendidos);
-  ultimoFDD = { sim, encendidos, marca: [], real, fase: paso.fase };
+  ultimoFDD.encendidos = encendidos;
+  ultimoFDD.sim = sim;
 
   if (paso.fase === 'lectura') {
-    marcar([]);
-    panelFDD.pintarVe(sim, real);
-    panelFDD.pintarModelo(diag, { ms });
+    panelFDD.pintarVe(sim, real, { ruido: usaRuido });
+    panelFDD.pintarModelo(diag, { ms, ruido: usaRuido });
     return;
   }
 
   const p = persistencia(paso.caso, estado.N);
-  panelFDD.pintarVe(sim, real);
-  panelFDD.pintarModelo(diag, { ms, persist: p });
+  panelFDD.pintarVe(sim, real, { ruido: usaRuido });
+  panelFDD.pintarModelo(diag, { ms, persist: p, ruido: usaRuido });
 
-  if (paso.fase === 'persistencia') {
-    marcar([]);
-  } else {           // veredicto
-    const marca = [];
-    if (COMPONENTE_DE_CLASE[real]) marca.push(COMPONENTE_DE_CLASE[real]);
-    if (p.decision && p.decision !== real && COMPONENTE_DE_CLASE[p.decision]) {
-      marca.push(COMPONENTE_DE_CLASE[p.decision]);
+  if (paso.fase === 'veredicto') {
+    const señal = [];
+    if (p.decision && COMPONENTE_DE_CLASE[p.decision]) {
+      señal.push(COMPONENTE_DE_CLASE[p.decision]);
     }
-    marcar(marca);
-    ultimoFDD.marca = marca;
+    senalar(señal, p.decision === real);
+    ultimoFDD.senalado = señal;
+    ultimoFDD.acierta = p.decision === real;
   }
 }
 
-
 function irAPaso(i, { saltarCamara = false } = {}) {
+  const antes = estado.i;
   estado.i = Math.max(0, Math.min(i, lista.length - 1));
+  // Al cambiar de paso se vuelve a «con ruido»: R es un apaño para enseñar una
+  // comparación, no un modo que deba arrastrarse al resto del recorrido.
+  if (estado.i !== antes) estado.ruido = true;
   const e = actual();
-  const nPasos = e.escena.pasos.length || 1;
+  // La cuenta del pie solo mira los pasos del RECORRIDO: los de reserva no
+  // suman, y por eso el pie decía «13 de 15» en el último paso del recorrido.
+  const delRecorrido = e.escena.pasos.filter(p => !p.reserva);
+  const nPasos = delRecorrido.length || 1;
+  const iRecorrido = e.paso ? delRecorrido.indexOf(e.paso) : 0;
   // Qué sellos de origen aparecen en este paso: los de sus rótulos, el del
   // rótulo fijo de la escena y los de los componentes que estén a la vista.
   const origenes = new Set();
   for (const r of (e.paso?.rotulos || [])) if (r.origen) origenes.add(r.origen);
   for (const k of (e.paso?.sellos || [])) origenes.add(k);
   if (e.escena.rotuloFijo?.origen) origenes.add(e.escena.rotuloFijo.origen);
-  ui.pintarPaso(e, nPasos, origenes);
+  ui.modos = modosActuales();
+  ui.pintarPaso({ ...e, iPaso: iRecorrido, reserva: !!e.paso?.reserva },
+                nPasos, origenes, { N: estado.N, ruido: estado.ruido });
 
   const esFDD = e.escena.n === 4 && !e.pendiente;
   $('#zona3d').classList.toggle('zona3d--fdd', esFDD);
@@ -283,6 +310,7 @@ window.addEventListener('keydown', ev => {
     }
     ev.preventDefault(); return;
   }
+
   if (k.toLowerCase() === 'n') {
     if (actual().paso?.N) {
       estado.N = estado.N === 3 ? 5 : 3;
@@ -367,6 +395,15 @@ window.__modelo = {
   modo2d: si => { estado.modo2d = si; aplicarModo(); },
   animar: si => { estado.animar = si; },
   chequeoPlano: chequeo,
+  /** Lo que la escena 4 está marcando ahora, para poder comprobarlo. */
+  marcasFDD: () => ({
+    suciedad: ultimoFDD ? ultimoFDD.suciedad : 0,
+    anillos: ultimoFDD ? ultimoFDD.senalado : [],
+    acierta: ultimoFDD ? !!ultimoFDD.acierta : false,
+    // Ningún componente debe quedar pintado de ámbar: el ámbar es de los
+    // sensores y de los residuos que se salen.
+    enAmbar: escena4 ? escena4.cuantosEnAmbar(TEMAS[estado.tema]) : 0,
+  }),
   diseno: DISENO,
   listo: true,
   // Ganchos para medir de dónde sale el coste de dibujo. Los usa

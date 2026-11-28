@@ -46,7 +46,17 @@ export function leer(id, { ruido = true } = {}) {
   const sim = F.simular(e.entradas);
   const t0 = performance.now();
   const d = F.diagnosticar(sim, { ruido });
-  const ms = performance.now() - t0;
+  let ms = performance.now() - t0;
+  // El reloj del navegador en un archivo local no baja de ~0,1 ms, así que una
+  // sola llamada daba 0 y la tarjeta tenía que escribir «menos de 0,01 ms».
+  // Cuando la medida cae por debajo de lo que el reloj resuelve, se repite el
+  // diagnóstico 50 veces y se divide: el número que se muestra es una medida,
+  // no un redondeo. `diagnosticar` no cambia nada, así que repetirlo es seguro.
+  if (ms < 0.05) {
+    const K = 50, t1 = performance.now();
+    for (let i = 0; i < K; i++) F.diagnosticar(sim, { ruido });
+    ms = (performance.now() - t1) / K;
+  }
   return { escenario: e, sim, diag: d, ms };
 }
 
@@ -78,21 +88,37 @@ export const RESIDUO_CORTO = {
   res_dT_air_cd: 'ΔT del aire',
 };
 
-/** Los residuos que se salen de su banda de ruido, que es lo que el modelo ve. */
-export function residuosFuera(sim, claseVerdadera) {
+/**
+ * Los residuos que se salen de su banda, que es lo que el modelo ve.
+ *
+ * Con `ruido` falso se usan los residuos LIMPIOS, que es lo que mira la tecla R:
+ * la banda p95 sigue siendo la referencia, porque mide cuánto puede moverse un
+ * residuo solo por el ruido; pasarla sin ruido significa que el movimiento es
+ * del defecto y no del instrumento.
+ */
+export function residuosFuera(sim, claseVerdadera, ruido = true) {
   if (!sim || !sim.residuos) return [];
   const firma = (FDD.clases()[claseVerdadera] || {}).firma || {};
-  return sim.residuos.filter(r => r.fuera_de_banda).sort(
+  const valor = r => ruido ? r.con_ruido : r.sin_ruido;
+  return sim.residuos.filter(r => {
+    const v = valor(r);
+    return typeof v === 'number' && isFinite(v) && Math.abs(v) > r.banda_p95;
+  }).sort(
     // de mayor a menor exceso sobre su banda: si no caben todos, los que se
     // quedan fuera de la tarjeta son los que menos dicen.
-    (a, b) => Math.abs(b.con_ruido) / b.banda_p95 - Math.abs(a.con_ruido) / a.banda_p95
+    (a, b) => Math.abs(valor(b)) / b.banda_p95 - Math.abs(valor(a)) / a.banda_p95
   ).map(r => {
+    const v = valor(r);
     const esperado = Object.prototype.hasOwnProperty.call(firma, r.clave) ? firma[r.clave] : null;
-    const observado = r.con_ruido > 0 ? 1 : r.con_ruido < 0 ? -1 : 0;
+    const observado = v > 0 ? 1 : v < 0 ? -1 : 0;
     return {
       clave: r.clave, nombre: r.nombre, unidad: r.unidad,
       corto: RESIDUO_CORTO[r.clave] || r.nombre,
-      valor: r.con_ruido, p95: r.banda_p95,
+      valor: v, p95: r.banda_p95,
+      // `de_la_firma` dice si la física de la clase verdadera predice un signo
+      // para este residuo. Sirve para no afirmar que «ninguno delata» cuando
+      // alguno sí está en la firma.
+      de_la_firma: esperado !== null && esperado !== 0,
       flecha: observado > 0 ? '▲' : observado < 0 ? '▼' : '—',
       // ✓ solo si la clase verdadera predice un signo y coincide
       coincide: esperado === null || esperado === 0 ? null : esperado === observado,
@@ -102,10 +128,13 @@ export function residuosFuera(sim, claseVerdadera) {
 }
 
 /** Los sensores que forman algún residuo fuera de banda: esos se encienden. */
-export function sensoresEncendidos(sim) {
+export function sensoresEncendidos(sim, ruido = true) {
   const s = new Set();
   for (const r of (sim?.residuos || [])) {
-    if (r.fuera_de_banda) for (const k of r.sensores) s.add(k);
+    const v = ruido ? r.con_ruido : r.sin_ruido;
+    if (typeof v === 'number' && isFinite(v) && Math.abs(v) > r.banda_p95) {
+      for (const k of r.sensores) s.add(k);
+    }
   }
   return s;
 }

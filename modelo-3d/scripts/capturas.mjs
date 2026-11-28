@@ -114,7 +114,7 @@ const medirChoques = () => {
   }
 
   const svg = document.querySelector('.svg2d');
-  const tubos = [], formas = [];
+  const tubos = [], formas = [], puntos = [];
   if (svg && visible(svg)) {
     const m = svg.getScreenCTM();
     const aPantalla = (x, y) => {
@@ -150,6 +150,15 @@ const medirChoques = () => {
       formas.push({ nom: f.dataset.que || f.getAttribute('class'),
                     x: Math.min(a1.x, a2.x), y: Math.min(a1.y, a2.y),
                     w: Math.abs(a2.x - a1.x), h: Math.abs(a2.y - a1.y) });
+    }
+    // Los puntos de sensor también son obstáculos: en la escena 4 pisaban los
+    // rótulos «Condensador» y «Evaporador» y la comprobación no los miraba.
+    for (const pt of svg.querySelectorAll('.svg2d__sensor')) {
+      const b = pt.getBBox();
+      const a1 = aPantalla(b.x, b.y), a2 = aPantalla(b.x + b.width, b.y + b.height);
+      puntos.push({ x: Math.min(a1.x, a2.x), y: Math.min(a1.y, a2.y),
+                    w: Math.abs(a2.x - a1.x), h: Math.abs(a2.y - a1.y),
+                    nom: (pt.textContent || 'sensor').trim() });
     }
     for (const tu of svg.querySelectorAll('.svg2d__tubo')) {
       const largo = tu.getTotalLength();
@@ -208,6 +217,46 @@ const medirChoques = () => {
       if (c.x + c.w > b.x + b.w - HOLGURA) {
         choques.push({ clase: 'texto que se sale de su bloque', a: c.nom, b: b.nom,
                        ta: c.texto, tb: '' });
+      }
+    }
+  }
+  // puntos de sensor contra los textos
+  for (const c of cajas) {
+    if (c.tipo !== 'svg') continue;
+    for (const pt of puntos) {
+      if (solapan(c, pt)) {
+        choques.push({ clase: 'texto contra punto de sensor', a: c.nom, b: pt.nom,
+                       ta: c.texto, tb: '' });
+      }
+    }
+  }
+  // Texto de FUERA tapado por una ficha o un rótulo. El texto que pertenece al
+  // bloque va dentro a propósito; el que no, queda escondido detrás de un
+  // rectángulo opaco. Así estaban «Compresor» y «Válvula» bajo dos fichas y no
+  // lo veía ninguna comprobación.
+  for (const b of formas) {
+    if (!/ficha|rótulo/.test(b.nom)) continue;
+    for (const c of cajas) {
+      if (c.tipo !== 'svg') continue;
+      const suyo = c.x >= b.x - HOLGURA && c.x + c.w <= b.x + b.w + HOLGURA &&
+                   c.y >= b.y - HOLGURA && c.y + c.h <= b.y + b.h + HOLGURA;
+      if (!suyo && solapan(c, b)) {
+        choques.push({ clase: 'texto tapado por una ficha', a: c.nom, b: b.nom,
+                       ta: c.texto, tb: b.nom });
+      }
+    }
+  }
+  // Texto contra el cuerpo de un componente. Faltaba: el rótulo «Compresor»
+  // se metía dentro del círculo del compresor y ninguna comprobación lo veía
+  // (las formas solo se comparaban entre ellas). Las fichas y los rótulos
+  // quedan fuera: ahí el texto va dentro a propósito.
+  for (const b of formas) {
+    if (/ficha|rótulo/.test(b.nom)) continue;
+    for (const c of cajas) {
+      if (c.tipo !== 'svg') continue;
+      if (solapan(c, b)) {
+        choques.push({ clase: 'texto contra el cuerpo de un componente',
+                       a: c.nom, b: b.nom, ta: c.texto, tb: b.nom });
       }
     }
   }
@@ -330,21 +379,35 @@ for (const esc of [1, 4]) {
 await pagina.evaluate(() => window.__modelo.tema('claro'));
 
 // --- la vista 2D de respaldo y la ayuda ------------------------------------
-await pagina.evaluate(() => window.__modelo.tema('claro'));
-await pagina.evaluate(() => window.__modelo.irAPaso(5));
-await pagina.evaluate(() => window.__modelo.modo2d(true));
-await pagina.waitForTimeout(260);
-await pagina.screenshot({ path: r('capturas/c2-respaldo2d-claro.png') });
-informe.tamanos.push({ paso: 'respaldo2d', tema: 'claro', ...(await pagina.evaluate(medirTextos)),
-                       desbordes: await pagina.evaluate(medirDesbordes),
-                       choques: await pagina.evaluate(medirChoques) });
-await pagina.evaluate(() => window.__modelo.tema('oscuro'));
-await pagina.waitForTimeout(200);
-await pagina.screenshot({ path: r('capturas/c2-respaldo2d-oscuro.png') });
-informe.tamanos.push({ paso: 'respaldo2d', tema: 'oscuro', ...(await pagina.evaluate(medirTextos)),
-                       desbordes: await pagina.evaluate(medirDesbordes),
-                       choques: await pagina.evaluate(medirChoques) });
-await pagina.evaluate(() => window.__modelo.modo2d(false));
+// Antes se medía UN paso en 2D (el 5, de la escena 1) y por eso los puntos de
+// sensor que pisaban «Evaporador» en la escena 4 no salían en ninguna medición.
+// Ahora se recorre un paso de cada escena que tenga dibujo 2D, en los dos temas.
+// Se recorren TODOS los pasos en 2D, no uno por escena: el primer paso de la
+// escena 1 no saca ninguna ficha de punto, y con solo ese paso medido las
+// fichas taparon los rótulos «Compresor» y «Válvula» sin que saltara nada.
+const pasos2d = await pagina.evaluate(() =>
+  window.__modelo.lista.map((x, i) => x.paso ? { esc: x.escena.n, i, id: x.paso.id } : null)
+    .filter(Boolean));
+const retratado = new Set();
+for (const { esc, i, id } of pasos2d) {
+  for (const tema of ['claro', 'oscuro']) {
+    await pagina.evaluate(t => window.__modelo.tema(t), tema);
+    await pagina.evaluate(k => window.__modelo.irAPaso(k), i);
+    await pagina.evaluate(() => window.__modelo.modo2d(true));
+    await pagina.waitForTimeout(280);
+    const clave = `${esc}-${tema}`;
+    if (!retratado.has(clave)) {
+      retratado.add(clave);
+      await pagina.screenshot({ path: r(`capturas/c2-respaldo2d-e${esc}-${tema}.png`) });
+    }
+    informe.tamanos.push({ paso: `respaldo2d-${id || 'e' + esc}`, tema,
+                           ...(await pagina.evaluate(medirTextos)),
+                           desbordes: await pagina.evaluate(medirDesbordes),
+                           choques: await pagina.evaluate(medirChoques) });
+    await pagina.evaluate(() => window.__modelo.modo2d(false));
+    await pagina.waitForTimeout(100);
+  }
+}
 await pagina.evaluate(() => window.__modelo.tema('claro'));
 await pagina.keyboard.press('h');
 await pagina.waitForTimeout(200);
@@ -415,6 +478,12 @@ Medidos durante 2 s con las animaciones encendidas, en el paso 1 de la escena 1.
 Chromium sin aceleración por hardware en este contenedor, así que en la laptop
 con Chrome deberían ser iguales o mejores.
 
+Este número **varía entre corridas del mismo archivo** según lo cargado que esté
+el contenedor: en C2 dio 12 y en las correcciones de C2 dio entre 7 y 9, con las
+mismas llamadas de dibujo y los mismos triángulos. No es un cambio de la escena;
+por eso la comparación entre escenas se hace con la tabla de arriba, que no
+depende de la máquina.
+
 ## Tamaño de letra en la captura a 1280 × 720
 
 La regla es que ningún texto baje de ${MINIMO} px en la captura a 1280 × 720.
@@ -481,7 +550,7 @@ vista 2D de respaldo (2 temas) y la ayuda. Todas a 1280 × 720, en \`capturas/\`
 
 ${informe.pasos.map(p => `- \`${p.archivo}\`${p.reserva ? ' (paso de reserva)' : ''}`).join('\n')}
 - las escenas 1 y 4, además, en tema oscuro (\`-oscuro.png\`)
-- \`c2-respaldo2d-claro.png\`, \`c2-respaldo2d-oscuro.png\`
+- \`c2-respaldo2d-e1-claro.png\`, \`c2-respaldo2d-e1-oscuro.png\` (escena 1 sin WebGL)\n- \`c2-respaldo2d-e4-claro.png\`, \`c2-respaldo2d-e4-oscuro.png\` (escena 4 sin WebGL)
 - \`c2-ayuda-claro.png\`
 `;
 await writeFile(r('MEDICIONES.md'), md, 'utf8');
