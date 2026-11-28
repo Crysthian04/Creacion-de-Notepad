@@ -54,6 +54,42 @@ export function crearVisor(lienzo, { alPerderContexto } = {}) {
   relleno.position.set(-8, 6, -6);
   escena.add(relleno);
 
+  // --- entorno: fondo en degradado y suelo grande ------------------------
+  // Con el 3D a pantalla completa, un color plano detrás se lee como un
+  // rectángulo beige. El fondo es un degradado vertical entre los dos tonos
+  // del tema, y debajo hay un suelo grande del tono de abajo que la niebla
+  // funde con el horizonte: así no se ve dónde acaba el suelo.
+  const lienzoFondo = document.createElement('canvas');
+  lienzoFondo.width = 4; lienzoFondo.height = 256;
+  const texturaFondo = new THREE.CanvasTexture(lienzoFondo);
+  texturaFondo.colorSpace = THREE.SRGBColorSpace;
+  function pintarFondo(tema, L) {
+    const g = lienzoFondo.getContext('2d');
+    const d = g.createLinearGradient(0, 0, 0, lienzoFondo.height);
+    // De noche el entorno también es de noche: con el fondo claro del tema, la
+    // escena «antes» quedaba con las cámaras negras sobre un cielo de día.
+    const arriba = L.nocturna ? L.cielo : (tema.fondo3dAlto || tema.fondo3d);
+    const abajo = L.nocturna ? L.suelo : (tema.fondo3dBajo || tema.fondo3d);
+    // El degradado llega al tono de abajo antes del horizonte (que según la
+    // cámara cae entre el 25 % y el 40 % del alto): así el borde del suelo no
+    // se recorta contra un cielo de otro color y no se ve la línea.
+    d.addColorStop(0, arriba);
+    d.addColorStop(0.3, abajo);
+    d.addColorStop(1, abajo);
+    g.fillStyle = d;
+    g.fillRect(0, 0, lienzoFondo.width, lienzoFondo.height);
+    texturaFondo.needsUpdate = true;
+  }
+  // Recibe sombras: es el único suelo que se ve, porque está por encima de los
+  // discos propios de cada escena.
+  const matSueloGrande = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 });
+  const sueloGrande = new THREE.Mesh(new THREE.CircleGeometry(60, 48), matSueloGrande);
+  sueloGrande.receiveShadow = true;
+  sueloGrande.rotation.x = -Math.PI / 2;
+  sueloGrande.position.y = -0.04;      // por debajo del piso de cada escena
+  sueloGrande.renderOrder = -1;
+  escena.add(sueloGrande);
+
   let momento = 'dia';
   function aplicarLuz(nombre, tema) {
     momento = nombre;
@@ -64,8 +100,11 @@ export function crearVisor(lienzo, { alPerderContexto } = {}) {
     sol.color.set(L.solColor);
     sol.intensity = L.sol;
     sol.position.set(...L.solPos);
-    escena.background = new THREE.Color(tema.fondo3d);
-    escena.fog = new THREE.FogExp2(tema.fondo3d, L.niebla);
+    pintarFondo(tema, L);
+    escena.background = texturaFondo;
+    const horizonte = L.nocturna ? L.suelo : (tema.fondo3dBajo || tema.fondo3d);
+    matSueloGrande.color.set(horizonte);
+    escena.fog = new THREE.FogExp2(horizonte, L.niebla);
     pendiente = true;
   }
 
@@ -98,6 +137,17 @@ export function crearVisor(lienzo, { alPerderContexto } = {}) {
     controles.update();
   }
 
+  // Desplazamiento del centro de la cámara. Con el panel flotando a la derecha,
+  // lo que se mira tiene que caer en la zona libre: `setViewOffset` corre el
+  // tronco de visión sin deformar nada y los rótulos, que se proyectan con la
+  // misma cámara, se mueven con él.
+  let despX = 0, despY = 0, despZ = 1;
+  function desplazar(x, y, z = 1) {
+    if (x === despX && y === despY && z === despZ) return;
+    despX = x; despY = y; despZ = z;
+    pendiente = true;
+  }
+
   function medir() {
     const r = lienzo.getBoundingClientRect();
     // El lienzo vive dentro del escenario escalado: su rect ya viene escalado,
@@ -109,6 +159,15 @@ export function crearVisor(lienzo, { alPerderContexto } = {}) {
       camara.aspect = ancho / alto;
       camara.updateProjectionMatrix();
     }
+    // La ventana que se dibuja es más grande que el lienzo (abre el tronco de
+    // visión: lo que se ve cabe en menos sitio) y está corrida, de modo que el
+    // centro de la cámara cae en la zona libre y no debajo del panel. Con solo
+    // correrla, sin abrirla, los planos cercanos se salían por la izquierda.
+    if (despX || despY || despZ !== 1) {
+      camara.setViewOffset(ancho, alto, despX, despY, ancho * despZ, alto * despZ);
+    } else if (camara.view && camara.view.enabled) {
+      camara.clearViewOffset();
+    }
     const k = api.escalaDibujo || 1;
     renderizador.setSize(Math.round(ancho * k), Math.round(alto * k), false);
     if (k !== 1) { lienzo.style.width = ancho + 'px'; lienzo.style.height = alto + 'px'; }
@@ -117,7 +176,7 @@ export function crearVisor(lienzo, { alPerderContexto } = {}) {
   const api = {
     escalaDibujo: 1,
     escena, camara, controles, renderizador,
-    aplicarLuz, irA, colocarYa, medir,
+    aplicarLuz, irA, colocarYa, medir, desplazar,
     /** Pide un redibujado: hay algo nuevo que mostrar. */
     invalidar() { pendiente = true; },
     get momento() { return momento; },

@@ -1,4 +1,148 @@
-# CHANGELOG — compuerta C2
+# CHANGELOG — compuerta C3
+
+Escenas 2 y 3, la distribución «escenario completo» en las cuatro escenas, y
+los tres detalles que pidió la auditoría de las correcciones de C2. Un commit.
+
+## 1. Distribución «escenario completo»
+
+Lo que pidió la auditoría, punto por punto:
+
+| qué pedía | qué se hizo |
+|---|---|
+| El 3D a toda la pantalla, sin caja, sin bordes redondeados y sin margen | `#zona3d` y los dos lienzos ocupan `inset: 0` de los 1920 × 1080. El escenario ya no es una rejilla |
+| Entorno en la paleta clara, no un rectángulo beige plano | Fondo en **degradado vertical** (#F6F5F0 arriba, #E4E1D6 abajo) pintado en un lienzo, más un **suelo grande** del tono de abajo que la niebla funde con el horizonte. De noche el degradado y la niebla son los de la luz nocturna |
+| Panel flotante a la derecha, semitransparente, como mucho el 34 % del ancho | 640 px de 1920 = **33,3 %**, fondo al 90 % sobre el 3D |
+| Franja delgada flotando encima | 72 px de alto, fondo al 86 % |
+| Que el panel no tape el componente del que se habla | La cámara corre su centro con `setViewOffset` y además **abre** la ventana, y hay una comprobación nueva que falla si una zona protegida se solapa con el panel o la franja |
+| Zonas protegidas que cubran también el panel y la franja | Los rótulos reciben una lista de **zonas vedadas** leída del DOM (panel, franja y rótulo fijo) y salen de ellas por el lado que menos los mueva |
+| Escena 4: las dos tarjetas y el texto del paso, en el panel | Las tarjetas viven dentro de `#panel`. La enfriadora ocupa el centro de la pantalla y sus cámaras se acercaron de 13-14 a 10 unidades |
+| Si no cabe a 24 px, una o dos frases y el resto al guion | Los pasos de la escena 4 muestran **dos frases**, y **una** en los de persistencia y veredicto, donde la tarjeta lleva además la lista de las N lecturas. Lo que no cabe está en `GUION_HABLADO.md`, generado desde los datos |
+| La vista 2D con la misma estructura | El SVG pasa a `viewBox` 0 0 1920 1080 —sus unidades son las del diseño— y cada escena se encaja con un `translate` + `scale` en la **zona libre** que dejan el panel y la franja |
+
+### Lo que costó que cupiera la escena 4
+
+El panel da 966 px de alto y el contenido pedía 1 398. Medido pieza por pieza y
+recortado donde no se pierde nada: nombre corto de la clase (el largo ocupaba
+dos líneas), «una lectura, no un diagnóstico» en vez de la frase larga,
+«confianza 0,34» con la explicación en el título emergente, el pie de la tarjeta
+en una línea, las casillas de voto a 13 px de alto y una frase menos en los
+pasos con lista de lecturas. Ningún texto baja de 36 px del diseño.
+
+### Un color nuevo
+
+`foco` (#1D6E8B): **de lo que habla el paso**. Hacía falta uno: el ámbar es
+alarma, el morado es lo que señala el modelo, el verde es acierto y el rojo es
+alta presión. Está en la ayuda con los demás.
+
+## 2. Escena 2 · el local
+
+Seis pasos: el local y sus zonas, las tres cámaras, la azotea despiezada, las
+líneas de refrigerante, la criticidad y los modos del AMEF.
+
+- Toda la geometría sale de `src/datos/plano.js`, que sigue en `provisional`:
+  **ninguna coordenada escrita a mano** en la escena. La franja lo dice en cada
+  paso.
+- El local mide 24 × 16 m y se dibuja a **0,28 unidades por metro**, para que
+  las cámaras del recorrido trabajen a las mismas distancias que en el resto.
+- La azotea sube 5,2 m en el despiece y **las líneas de refrigerante se
+  rehacen** para seguir uniendo los dos extremos de verdad; las anclas de los
+  rótulos también.
+- EV-01 y EV-03 llevan el rótulo «cámara no confirmada», que es lo que dice la
+  tabla 3.1. EV-02 dice «placa no legible».
+- Datos: tabla 3.1 y anexo A (los diez equipos), tabla 7.3 (criticidad) y tabla
+  8.5 (los seis modos de mayor NPR de F1). Todo en `src/datos/equipos.js`.
+
+## 3. Escena 3 · antes y después
+
+Cinco pasos: hoy de noche, el aviso, la respuesta, el margen y la trazabilidad.
+
+- **El «antes» es cualitativo**: no hay curva ni temperaturas, porque el local
+  no registra temperatura. El sello del dibujo es «ilustrativo» y el paso lo
+  dice.
+- **El margen de 4 horas NO se atribuye al congelador.** El informe lo da para
+  las cámaras de media temperatura con cama de hielo; el producto congelado se
+  traslada a otra sucursal. El rótulo y la frase lo dicen así.
+- Los tiempos: 0 min (corriente cero en los ventiladores de EV-02, M16, tabla
+  12.5), 30 min de retardo (tabla 12.5), 90 min de confirmación y contención
+  (meta de 60 min de respuesta, sección 12.6) y 2 h para el contratista
+  (anexo C). El margen son 240 min.
+- P1: orden de trabajo → bitácora → indicador «Visitas con orden de trabajo
+  completa», meta 100 % (tablas 12.5 y 12.6).
+- Las personas se nombran por su rol en todo el archivo.
+
+## 4. Los tres detalles de 85bab63
+
+| # | qué se hizo |
+|---|---|
+| 1 | Paso 10 con **R**: «Sin ruido se sale uno solo: el split del condensador, que sí es de su firma». Comprobado con el motor: 1,0973 contra una banda de 0,8458, y es el único que se sale |
+| 2 | Cuando el tiempo sale de repetir, la tarjeta añade **«media de 50 repeticiones»** |
+| 3 | El **morado** del anillo está en la ayuda (H), en una tira de colores con los demás |
+
+## 5. Cuatro huecos más tapados en las comprobaciones
+
+Cada uno se verificó rompiendo el archivo a propósito:
+
+- **una tarjeta de rótulo encima de otra**: sus líneas se intercalaban y ninguna
+  caja de tinta se solapaba, así que no saltaba nada;
+- **el panel tapando un componente protegido**: comprobación nueva, con las
+  zonas que da `window.__modelo.zonas()`;
+- **la ayuda (H)**: no se miraba si su contenido se salía, y la columna de
+  colores quedaba cortada por abajo;
+- **lo que un contenedor recorta**: ahora las cajas se cortan contra sus
+  antepasados con `overflow`, que es lo que de verdad se ve.
+
+Y dos reglas que afinaron para no cantar falsos: un texto **dentro** de un
+cuerpo y una forma **dentro** de otra ya no son choque (el nombre de una zona en
+su rectángulo; las cámaras dentro del pasillo de servicio).
+
+## 6. Medición
+
+| | |
+|---|---|
+| Texto más pequeño en la captura a 1280 × 720 | **24,0 px** |
+| Textos por debajo de 24 px | **0** |
+| Desbordes | **0** |
+| Choques | **0** |
+| Componentes tapados por el panel | **0** |
+| Errores de consola | **0** |
+| Pasos sin dibujo 2D al bloquear WebGL | **0** |
+
+| escena | llamadas de dibujo | triángulos |
+|---|---|---|
+| 1 (referencia de la auditoría de C1) | 98 | 18 586 |
+| 2 | 40 | 506 |
+| 3 | 7 | 110 |
+| 4 | 92 | 14 550 |
+
+Las escenas 2 y 3 cuestan **mucho menos** que la 1, que en la laptop de la
+sustentación dio 60 fps. Los fps de este contenedor no sirven de referencia:
+rasteriza por CPU y varían entre corridas del mismo archivo.
+
+Las capturas pasan a llamarse `c3-…`: son 63, una por paso de las cuatro
+escenas, las escenas 1 y 4 también en oscuro, las cuatro vistas 2D y la ayuda.
+Las de C1 y C2 se quitan porque enseñaban la distribución anterior; están en el
+historial de git.
+
+## 7. Datos personales
+
+Comprobado antes del commit con `scripts/buscar_datos_personales.py`, con el
+Word leído desde fuera del repositorio:
+
+| | |
+|---|---|
+| Nombres de persona del Word | **0** |
+| Cédulas | **0** |
+| Teléfonos | **0** |
+| Correos | **0** |
+
+## 8. Fuera de alcance en C3
+
+- Escena 5 (cierre) y el `GUION_OPERACION.md`: son de C4.
+- El plano real: `PLANO.meta.estado` sigue en `'provisional'`.
+
+---
+
+# CHANGELOG — compuerta C2 (anterior)
 
 Escena 4 (FDD en vivo) con el motor 1.0.1, más las seis correcciones que pidió
 la auditoría de C1. Luego, en un segundo commit, las seis correcciones que pidió

@@ -21,6 +21,8 @@
 // banda propia a todo lo ancho de arriba, y las fichas y el circuito bajan.
 
 import { ORIGENES } from '../datos/tema.js';
+import { PLANO } from '../datos/plano.js';
+import { DESPUES } from '../datos/respuesta.js';
 import { CICLO_RF01, COMPONENTES_RF01, AVISO_ENFRIADORA, num, numMil } from '../datos/cifras.js';
 
 // La ficha mide 360 de ancho porque la entalpía más larga, «353,825 kJ/kg»,
@@ -95,9 +97,25 @@ function esc(s) {
 
 export function crear2D(contenedor) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  // El lienzo 2D ocupa la pantalla entera, igual que el 3D: sus unidades SON
+  // las del diseño de 1920 x 1080. El dibujo de cada escena se coloca dentro de
+  // la ZONA LIBRE que dejan el panel flotante y la franja, con un solo
+  // `translate` + `scale`; así el panel nunca se le pone encima.
+  svg.setAttribute('viewBox', '0 0 1920 1080');
   svg.setAttribute('class', 'svg2d');
   contenedor.appendChild(svg);
+
+  // Zona libre por defecto, por si nadie la pasa: la pantalla menos un margen.
+  let libre = { x: 24, y: 24, w: 1872, h: 1032 };
+
+  /** Envuelve el dibujo de ancho x alto para que quepa centrado en la zona. */
+  function encajar(ancho, alto, dentro) {
+    const s = Math.min(libre.w / ancho, libre.h / alto);
+    const tx = libre.x + (libre.w - ancho * s) / 2;
+    const ty = libre.y + (libre.h - alto * s) / 2;
+    return `<g transform="translate(${tx.toFixed(2)} ${ty.toFixed(2)}) ` +
+           `scale(${s.toFixed(4)})">${dentro}</g>`;
+  }
 
   function serpentin(c, color) {
     const n = 7, paso = c.w / n;
@@ -220,8 +238,121 @@ export function crear2D(contenedor) {
     T_air_in_cd: [385, 410], T_air_out_cd: [560, 250],
   };
 
+  // --- escena 2: el local en planta ---------------------------------------
+  // Mismo plano que el 3D, visto desde arriba. Las unidades son metros por
+  // ESCALA_2D; el encaje en la zona libre lo hace `encajar`.
+  const ESCALA_2D = 46;                       // unidades por metro
+  const W2 = PLANO.local.ancho * ESCALA_2D, H2 = PLANO.local.fondo * ESCALA_2D + 268;
+  const u = v => +(v * ESCALA_2D).toFixed(1);
+
+  function pintar2(tema, muestra = {}) {
+    const destacar = new Set(muestra.destacar || []);
+    const pie = u(PLANO.local.fondo);          // borde de abajo del local
+    // El nombre de la zona va en una esquina de su rectángulo, no centrado: en
+    // el pasillo de servicio, centrado caía encima de las cámaras, que están
+    // dentro de él. Y en esa zona va ABAJO, porque arriba están las cámaras.
+    const zonas = PLANO.zonas.map(z => {
+      const y = z.id === 'servicio' ? u(z.z + z.fondo) - 26 : u(z.z) + 56;
+      return `<rect class="svg2d__forma" data-que="${esc(z.nombre)}" x="${u(z.x) + 3}" y="${u(z.z) + 3}"
+        width="${u(z.ancho) - 6}" height="${u(z.fondo) - 6}" rx="10"
+        fill="${tema.aislante}" stroke="${tema.linea}" stroke-width="3"/>` +
+      `<text class="svg2d__sello" x="${u(z.x) + 22}" y="${y}"
+        fill="${tema.texto}">${esc(z.corto || z.nombre)}</text>`;
+    }).join('');
+    // Las cámaras miden 3 x 2,8 m: dentro no cabe su nombre a 42 unidades, así
+    // que llevan un número y el nombre va en la leyenda del pie.
+    const camaras = PLANO.camaras.map((c, i) =>
+      `<rect class="svg2d__forma" data-que="${esc(c.nombre)}" x="${u(c.x)}" y="${u(c.z)}"
+        width="${u(c.ancho)}" height="${u(c.fondo)}" rx="8"
+        fill="${tema.metal}" stroke="${tema.metalOscuro}" stroke-width="4"/>` +
+      `<text class="svg2d__nombre" x="${u(c.x + c.ancho / 2)}" y="${u(c.z + c.fondo / 2) + 14}"
+        text-anchor="middle" fill="${tema.tarjetaTexto}">${i + 1}</text>`).join('');
+    const leyendaCamaras = PLANO.camaras
+      .map((c, i) => `${i + 1} ${c.servicio}`).join('   ·   ');
+    // Los equipos de azotea se dibujan como fichas en una banda del pie: en
+    // planta se montarían encima del local, que es justo lo que no puede pasar.
+    const deAzotea = PLANO.equipos.filter(e => e.donde === 'azotea');
+    const ancho = W2 / deAzotea.length;
+    const banda = deAzotea.map((e, i) =>
+      `<rect class="svg2d__bloque" data-que="ficha ${esc(e.cod)}"
+        x="${(i * ancho + 6).toFixed(1)}" y="${pie + 150}"
+        width="${(ancho - 12).toFixed(1)}" height="90" rx="10"
+        fill="${destacar.has(e.cod) ? tema.foco : tema.tarjeta}"/>` +
+      `<text class="svg2d__fijo" x="${(i * ancho + ancho / 2).toFixed(1)}"
+        y="${pie + 208}" text-anchor="middle"
+        fill="${tema.tarjetaTexto}">${esc(e.cod)}</text>`).join('');
+    svg.innerHTML = `<rect width="1920" height="1080" fill="${tema.fondo3d}"/>` +
+      encajar(W2, H2,
+        `<rect x="0" y="0" width="${u(PLANO.local.ancho)}" height="${pie}"
+          rx="12" fill="${tema.suelo}" stroke="${tema.metalOscuro}" stroke-width="5"/>` +
+        zonas + camaras +
+        `<text class="svg2d__fijo-s" x="0" y="${pie + 58}"
+          fill="${tema.textoTenue}">Cámaras: ${esc(leyendaCamaras)}</text>` +
+        `<text class="svg2d__fijo-s" x="0" y="${pie + 126}"
+          fill="${tema.textoTenue}">En la azotea</text>` + banda);
+  }
+
+  // --- escena 3: la regla del protocolo ------------------------------------
+  // 1180 de ancho y no 1480: con 1480 el dibujo se encogía a 0,8 y sus textos
+  // bajaban a 22,7 px en la captura, por debajo del piso de 24.
+  const W3 = 1180, H3 = 620;
+  function pintar3(tema, muestra = {}) {
+    const modo = muestra.modo || 'despues';
+    const x0 = 90, x1 = W3 - 90, y = 330;
+    const enX = min => x0 + (x1 - x0) * (min / DESPUES.margen.minutos);
+    let dentro = '';
+    if (modo === 'cadena') {
+      const n = muestra.cadena == null ? 3 : muestra.cadena;
+      const textos = ['Orden de trabajo', 'Bitácora', 'Indicador'];
+      dentro = textos.slice(0, n).map((tx, i) =>
+        `<rect class="svg2d__bloque" data-que="eslabón ${i + 1}"
+          x="${90 + i * 450}" y="240" width="400" height="140" rx="14" fill="${tema.tarjeta}"/>` +
+        `<text class="svg2d__fijo" x="${290 + i * 450}" y="320" text-anchor="middle"
+          fill="${tema.tarjetaTexto}">${esc(tx)}</text>` +
+        (i < n - 1 ? `<path class="svg2d__tubo" d="M ${500 + i * 450} 310 L ${530 + i * 450} 310"
+          stroke="${tema.texto}" stroke-width="10" fill="none"/>` : '')).join('');
+    } else if (modo === 'antes') {
+      // Un día entero, de 8:00 a. m. a 8:00 a. m., con la franja cerrada.
+      const anchoCerrado = (x1 - x0) * (8 / 24);
+      dentro =
+        `<rect class="svg2d__forma" data-que="el día" x="${x0}" y="${y - 22}"
+          width="${x1 - x0}" height="44" rx="10" fill="${tema.linea}"/>` +
+        // Mismo alto que la barra del día: la franja cerrada es un TRAMO del
+        // día, no otra cosa encima.
+        `<rect class="svg2d__forma" data-que="local cerrado" x="${x1 - anchoCerrado}" y="${y - 22}"
+          width="${anchoCerrado}" height="44" rx="10" fill="${tema.tarjeta}"/>` +
+        `<text class="svg2d__nombre" x="${x1 - anchoCerrado / 2}" y="${y + 100}"
+          text-anchor="middle" fill="${tema.texto}">Local cerrado</text>` +
+        `<text class="svg2d__sello" x="${x1 - anchoCerrado / 2}" y="${y + 150}"
+          text-anchor="middle" fill="${tema.textoTenue}">12:00 a. m. a 8:00 a. m.</text>` +
+        `<text class="svg2d__sello" x="${x0}" y="${y + 100}"
+          fill="${tema.textoTenue}">Sin registro ni alarma</text>`;
+    } else {
+      const hasta = muestra.hasta == null ? 10000 : muestra.hasta;
+      const foco = new Set(muestra.foco || []);
+      dentro =
+        (muestra.margen
+          ? `<rect class="svg2d__forma" data-que="margen de 4 h" x="${x0}" y="${y + 40}"
+              width="${x1 - x0}" height="46" rx="10" fill="${tema.cerrado}"/>` +
+            `<text class="svg2d__sello" x="${x0 + (x1 - x0) / 2}" y="${y + 150}"
+              text-anchor="middle" fill="${tema.textoTenue}">4 h · cámaras de vegetales y pollo</text>`
+          : '') +
+        `<rect class="svg2d__forma" data-que="la regla" x="${x0}" y="${y - 16}"
+          width="${x1 - x0}" height="32" rx="8" fill="${tema.linea}"/>` +
+        // Los rótulos van a dos alturas: «min 0» y «min 30» caen a 30 minutos uno
+        // del otro y en la misma línea se leían pegados.
+        DESPUES.hitos.filter(h => h.t <= hasta).map((h, i) =>
+          `<circle class="svg2d__sensor" cx="${enX(h.t)}" cy="${y}" r="20"
+            fill="${foco.has('t' + h.t) ? tema.foco : tema.metalOscuro}"
+            stroke="${tema.fondo3d}" stroke-width="4"><title>${esc(h.titulo)}</title></circle>` +
+          `<text class="svg2d__sello" x="${enX(h.t)}" y="${y - (i % 2 ? 50 : 112)}"
+            text-anchor="middle" fill="${tema.texto}">min ${h.t}</text>`).join('');
+    }
+    svg.innerHTML = `<rect width="1920" height="1080" fill="${tema.fondo3d}"/>` +
+      encajar(W3, H3, dentro);
+  }
+
   function pintar4(tema, fdd) {
-    svg.setAttribute('viewBox', `0 0 ${W4} ${H4}`);
     const marcados = new Set((fdd && fdd.marca) || []);
     const encendidos = (fdd && fdd.encendidos) || new Set();
     const col = id => marcados.has(id) ? tema.alarma : tema.metal;
@@ -264,8 +395,8 @@ export function crear2D(contenedor) {
         text-anchor="middle" fill="${tema.tarjetaTexto}">Enfriadora de 100 TR, R-134a</text>
        <text class="svg2d__fijo-s" x="${FIJO4.x + FIJO4.w / 2}" y="${FIJO4.y + 88}"
         text-anchor="middle" fill="${tema.tarjetaTenue}">simulada; no es el equipo del KFC</text>`;
-    svg.innerHTML = `<rect width="${W4}" height="${H4}" fill="${tema.fondo3d}"/>` +
-                    tubos + cuerpos + nombres + fijo + puntos;
+    svg.innerHTML = `<rect width="1920" height="1080" fill="${tema.fondo3d}"/>` +
+      encajar(W4, H4, tubos + cuerpos + nombres + fijo + puntos);
   }
 
   return {
@@ -273,12 +404,14 @@ export function crear2D(contenedor) {
     pintar(entrada, tema, fdd) {
       const { paso, escena, pendiente } = entrada;
       if (!pendiente && escena.n === 4) { pintar4(tema, fdd); return; }
-      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      if (!pendiente && escena.n === 2) { pintar2(tema, paso.muestra || {}); return; }
+      if (!pendiente && escena.n === 3) { pintar3(tema, paso.muestra || {}); return; }
       if (pendiente) {
         svg.innerHTML =
-          `<rect width="${W}" height="${H}" fill="${tema.fondo3d}"/>
-           <text class="svg2d__nombre" x="${W / 2}" y="${H / 2}" text-anchor="middle"
-            fill="${tema.textoTenue}">${esc(escena.pendiente)}</text>`;
+          `<rect width="1920" height="1080" fill="${tema.fondo3d}"/>` +
+          encajar(W, H,
+            `<text class="svg2d__nombre" x="${W / 2}" y="${H / 2}" text-anchor="middle"
+              fill="${tema.textoTenue}">${esc(escena.pendiente)}</text>`);
         return;
       }
       const tubos = TRAMOS.map(t =>
@@ -303,9 +436,11 @@ export function crear2D(contenedor) {
             `<text class="${c}" x="${cx}" y="${FIJO.y + dy}" text-anchor="middle"
               fill="${col}">${esc(t)}</text>`).join('')
         : '';
-      svg.innerHTML = `<rect width="${W}" height="${H}" fill="${tema.fondo3d}"/>` +
-                      tubos + comps + fijo + puntos;
+      svg.innerHTML = `<rect width="1920" height="1080" fill="${tema.fondo3d}"/>` +
+        encajar(W, H, tubos + comps + fijo + puntos);
     },
+    /** La zona de pantalla que el dibujo puede usar, sin el panel ni la franja. */
+    zonaLibre(z) { if (z && z.w > 0 && z.h > 0) libre = z; },
     svg,
   };
 }

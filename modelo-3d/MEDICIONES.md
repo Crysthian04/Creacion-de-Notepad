@@ -7,7 +7,7 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| `Modelo3D_KFC_GrupoA.html` | 9.770.883 bytes (9,32 MB) |
+| `Modelo3D_KFC_GrupoA.html` | 9.806.690 bytes (9,35 MB) |
 | three.js incrustado | r184, del proyecto de referencia |
 | Fuentes incrustadas | 5 archivos woff2, subconjunto latin (84 kB) |
 
@@ -15,7 +15,7 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| Tiempo hasta que la escena responde | **1622 ms** |
+| Tiempo hasta que la escena responde | **2575 ms** |
 | Presupuesto del prompt | menos de 3 000 ms |
 | Veredicto | **cumple** |
 
@@ -27,15 +27,17 @@ llamadas de dibujo y sus triángulos, que es lo que se puede medir sin GPU.
 
 | escena | llamadas de dibujo | triángulos | geometrías |
 |---|---|---|---|
-| 1 | 96 | 18.536 | 125 |
-| 4 | 90 | 14.500 | 125 |
+| 1 | 98 | 18.586 | 186 |
+| 2 | 40 | 506 | 186 |
+| 3 | 7 | 110 | 186 |
+| 4 | 92 | 14.550 | 186 |
 
 ## Fotogramas por segundo
 
 | resolución | fps |
 |---|---|
-| 1280 × 720 | **9** |
-| 1920 × 1080 | **9** |
+| 1280 × 720 | **4** |
+| 1920 × 1080 | **4** |
 
 Medidos durante 2 s con las animaciones encendidas, en el paso 1 de la escena 1.
 Chromium sin aceleración por hardware en este contenedor, así que en la laptop
@@ -56,7 +58,7 @@ visible y se multiplica su `font-size` por la escala del escenario (y por la del
 
 | | |
 |---|---|
-| Textos medidos | 2484 en 88 pantallas |
+| Textos medidos | 3106 en 119 pantallas |
 | Texto más pequeño encontrado | **24,0 px** |
 | Por debajo de 24 px | **ninguno** |
 
@@ -72,6 +74,17 @@ su contenedor. Un texto cortado por el borde no se ve en la sustentación.
 | Elementos desbordados | **ninguno** |
 
 Cumple.
+
+## Componentes tapados por el panel flotante
+
+El panel flota encima del 3D, así que puede taparle al público justo aquello de
+lo que se está hablando. En cada paso se compara dónde cae cada componente que
+el paso declara como protegido con dónde están el panel y la franja.
+
+| | |
+|---|---|
+| Componentes tapados | **0** |
+Ninguno.
 
 ## Choques entre textos y contra las tuberías
 
@@ -103,34 +116,42 @@ Ninguno.
 
 ## Capturas
 
-24 pasos en tema claro, las escenas 1 y 4 también en oscuro, más la
+33 pasos en tema claro, las escenas 1 y 4 también en oscuro, más la
 vista 2D de respaldo (2 temas) y la ayuda. Todas a 1280 × 720, en `capturas/`.
 
-- `c2-e1p1-claro.png`
-- `c2-e1p2-claro.png`
-- `c2-e1p3-claro.png`
-- `c2-e1p4-claro.png`
-- `c2-e1p5-claro.png`
-- `c2-e1p6-claro.png`
-- `c2-e2p1-claro.png`
-- `c2-e3p1-claro.png`
-- `c2-e4p1-claro.png`
-- `c2-e4p2-claro.png`
-- `c2-e4p3-claro.png`
-- `c2-e4p4-claro.png`
-- `c2-e4p5-claro.png`
-- `c2-e4p6-claro.png`
-- `c2-e4p7-claro.png`
-- `c2-e4p8-claro.png`
-- `c2-e4p9-claro.png`
-- `c2-e4p10-claro.png`
-- `c2-e4p11-claro.png`
-- `c2-e4p12-claro.png`
-- `c2-e4p13-claro.png`
-- `c2-e4p14-claro.png` (paso de reserva)
-- `c2-e4p15-claro.png` (paso de reserva)
-- `c2-e5p1-claro.png`
+- `c3-e1p1-claro.png`
+- `c3-e1p2-claro.png`
+- `c3-e1p3-claro.png`
+- `c3-e1p4-claro.png`
+- `c3-e1p5-claro.png`
+- `c3-e1p6-claro.png`
+- `c3-e2p1-claro.png`
+- `c3-e2p2-claro.png`
+- `c3-e2p3-claro.png`
+- `c3-e2p4-claro.png`
+- `c3-e2p5-claro.png`
+- `c3-e2p6-claro.png`
+- `c3-e3p1-claro.png`
+- `c3-e3p2-claro.png`
+- `c3-e3p3-claro.png`
+- `c3-e3p4-claro.png`
+- `c3-e3p5-claro.png`
+- `c3-e4p1-claro.png`
+- `c3-e4p2-claro.png`
+- `c3-e4p3-claro.png`
+- `c3-e4p4-claro.png`
+- `c3-e4p5-claro.png`
+- `c3-e4p6-claro.png`
+- `c3-e4p7-claro.png`
+- `c3-e4p8-claro.png`
+- `c3-e4p9-claro.png`
+- `c3-e4p10-claro.png`
+- `c3-e4p11-claro.png`
+- `c3-e4p12-claro.png`
+- `c3-e4p13-claro.png`
+- `c3-e4p14-claro.png` (paso de reserva)
+- `c3-e4p15-claro.png` (paso de reserva)
+- `c3-e5p1-claro.png`
 - las escenas 1 y 4, además, en tema oscuro (`-oscuro.png`)
-- `c2-respaldo2d-e1-claro.png`, `c2-respaldo2d-e1-oscuro.png` (escena 1 sin WebGL)
-- `c2-respaldo2d-e4-claro.png`, `c2-respaldo2d-e4-oscuro.png` (escena 4 sin WebGL)
-- `c2-ayuda-claro.png`
+- `c3-respaldo2d-e1-claro.png` y las de las escenas 2, 3 y 4 (sin WebGL)
+- `c3-ayuda-claro.png`

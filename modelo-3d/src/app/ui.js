@@ -2,6 +2,20 @@
 // coma decimal; nada aquí inventa cifras.
 
 import { ORIGENES } from '../datos/tema.js';
+
+/**
+ * Qué significa cada color. El valor NO se escribe aquí: se toma de la variable
+ * CSS que pone el tema activo, que es el único sitio donde se definen.
+ */
+const COLORES_AYUDA = [
+  ['alta', 'alta presión'],
+  ['baja', 'baja presión'],
+  ['alarma', 'fuera de su banda, con ▲'],
+  ['cerrado', 'correcto, con ✓; y el anillo que acierta'],
+  ['senalado', 'lo que señala el modelo sin acertar'],
+  ['foco', 'de lo que habla el paso'],
+  ['suciedad', 'suciedad: la falla se ve'],
+];
 import { rotuloPlano } from '../datos/plano.js';
 
 const TECLAS_AYUDA = [
@@ -78,6 +92,11 @@ export function crearUI(refs) {
     '<div class="ayuda__col"><h2>Sellos de origen</h2><dl>' +
       ORDEN.map(k => `<dt>${ORIGENES[k].etiqueta}</dt><dd>${ORIGENES[k].ayuda}</dd>`).join('') +
     '</dl></div>' +
+    '<div class="ayuda__colores"><h2>Colores</h2><div class="ayuda__tira">' +
+      COLORES_AYUDA.map(([k, q]) =>
+        `<span class="ayuda__color"><span class="ayuda__muestra" ` +
+        `style="background:var(--${k})"></span>${q}</span>`).join('') +
+    '</div></div>' +
     '<p class="ayuda__pie">H cierra esta ayuda. Ningún paso necesita el ratón.</p>';
 
   return {

@@ -9,6 +9,8 @@ import { crearRotulos } from './app/rotulos.js';
 import { crear2D } from './app/respaldo2d.js';
 import { crearUI } from './app/ui.js';
 import { crearEscena1 } from './escenas/escena1.js';
+import { crearEscena2 } from './escenas/escena2.js';
+import { crearEscena3 } from './escenas/escena3.js';
 import { crearEscena4 } from './escenas/escena4.js';
 import { crearPanelFDD } from './app/panelfdd.js';
 // `escenario` ya es el div del escenario, así que el del motor entra con otro
@@ -57,7 +59,7 @@ console.info('[plano]', chequeo.ok ? 'consistente' : 'INCONSISTENTE',
              '· avisos:', chequeo.avisos);
 
 // --- 3D, si se puede -------------------------------------------------------
-let visor = null, escena1 = null, escena4 = null;
+let visor = null, escena1 = null, escena2 = null, escena3 = null, escena4 = null;
 const puedeWebGL = hayWebGL();
 if (!puedeWebGL) {
   estado.modo2d = true;
@@ -74,6 +76,10 @@ if (!puedeWebGL) {
   });
   escena1 = crearEscena1();
   visor.escena.add(escena1.raiz);
+  escena2 = crearEscena2();
+  visor.escena.add(escena2.raiz);
+  escena3 = crearEscena3();
+  visor.escena.add(escena3.raiz);
   escena4 = crearEscena4();
   visor.escena.add(escena4.raiz);
 }
@@ -88,12 +94,56 @@ function aplicarTema() {
   }
   r.dataset.tema = estado.tema;
   if (escena1) escena1.aplicarTema(t);
+  if (escena2) escena2.aplicarTema(t);
+  if (escena3) escena3.aplicarTema(t);
   if (escena4) escena4.aplicarTema(t);
-  if (visor) { visor.aplicarLuz(actual().escena.luz || 'dia', t); visor.invalidar(); }
+  if (visor) { visor.aplicarLuz(actual().paso?.luz || actual().escena.luz || 'dia', t); visor.invalidar(); }
+  vista2d.zonaLibre(zonaLibre());
   vista2d.pintar(actual(), t, ultimoFDD);
 }
 
 function actual() { return lista[estado.i]; }
+
+/**
+ * Las zonas que el panel flotante y la franja ocupan encima del 3D, en píxeles
+ * del diseño. Se leen del DOM, no se escriben a mano: si el panel cambia de
+ * ancho, los rótulos y la cámara se enteran solos.
+ */
+/** La zona de pantalla que queda libre a la izquierda del panel y sobre la franja. */
+function zonaLibre() {
+  const panel = $('#panel'), franja = $('#franja');
+  const x = 24, y = 24;
+  return { x, y,
+           w: (panel.offsetLeft || DISENO.ancho) - 24 - x,
+           h: (franja.offsetTop || DISENO.alto) - 16 - y };
+}
+
+function zonasFlotantes() {
+  const caja = el => el && el.offsetParent
+    ? { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }
+    : null;
+  const rf = $('#rotulo-fijo');
+  return [caja($('#panel')), caja($('#franja')),
+          rf && rf.style.display !== 'none' ? caja(rf) : null].filter(Boolean);
+}
+
+/**
+ * Cuánto hay que correr el centro de la cámara para que lo que se mira caiga
+ * en la zona libre y no debajo del panel ni de la franja.
+ */
+function desplazamientoCamara() {
+  const z = zonaLibre();
+  // `z` (el aumento) abre la ventana lo justo para que lo que antes llenaba la
+  // pantalla entera quepa en la zona libre, y el desplazamiento lleva el centro
+  // de la cámara al centro de esa zona. La apertura es la mitad de lo que haría
+  // falta para encoger en proporción exacta: con la apertura entera la máquina
+  // quedaba diminuta, y lo que importa es que no la tape el panel.
+  const aumento = 1 + (DISENO.ancho / z.w - 1) * 0.5;
+  const cx = z.x + z.w / 2, cy = z.y + z.h / 2;
+  return { x: DISENO.ancho / 2 - cx * aumento,
+           y: DISENO.alto / 2 - cy * aumento,
+           z: aumento };
+}
 
 /**
  * Los distintivos de modo, que viven en la franja y no encima del 3D.
@@ -117,7 +167,7 @@ function aplicarModo() {
   // en 2D el rótulo fijo se dibuja dentro del SVG, así que el de HTML sobra
   const rf = $('#rotulo-fijo');
   rf.style.display = (!estado.modo2d && rf.dataset.hay) ? '' : 'none';
-  if (estado.modo2d) vista2d.pintar(actual(), tema(), ultimoFDD);
+  if (estado.modo2d) { vista2d.zonaLibre(zonaLibre()); vista2d.pintar(actual(), tema(), ultimoFDD); }
 }
 
 /** Lo último que se pintó de la escena 4, para que la vista 2D lo dibuje. */
@@ -153,7 +203,6 @@ function pintarFDD(paso) {
                          datosCaso.entradas.severidad, t);
     escena4.senalar([], t);
   }
-  if (escena1) escena1.raiz.visible = false;
   const encender = (claves) => { if (escena4) escena4.encenderSensores(claves, t); };
   const senalar = (ids, acierta) => { if (escena4) escena4.senalar(ids, t, acierta); };
 
@@ -187,7 +236,7 @@ function pintarFDD(paso) {
     return;
   }
 
-  const { sim, diag, ms } = leer(paso.caso, { ruido: usaRuido });
+  const { sim, diag, ms, repeticiones } = leer(paso.caso, { ruido: usaRuido });
   const encendidos = sensoresEncendidos(sim, usaRuido);
   encender(encendidos);
   ultimoFDD.encendidos = encendidos;
@@ -195,13 +244,13 @@ function pintarFDD(paso) {
 
   if (paso.fase === 'lectura') {
     panelFDD.pintarVe(sim, real, { ruido: usaRuido });
-    panelFDD.pintarModelo(diag, { ms, ruido: usaRuido });
+    panelFDD.pintarModelo(diag, { ms, repeticiones, ruido: usaRuido });
     return;
   }
 
   const p = persistencia(paso.caso, estado.N);
   panelFDD.pintarVe(sim, real, { ruido: usaRuido });
-  panelFDD.pintarModelo(diag, { ms, persist: p, ruido: usaRuido });
+  panelFDD.pintarModelo(diag, { ms, repeticiones, persist: p, ruido: usaRuido });
 
   if (paso.fase === 'veredicto') {
     const señal = [];
@@ -212,6 +261,14 @@ function pintarFDD(paso) {
     ultimoFDD.senalado = señal;
     ultimoFDD.acierta = p.decision === real;
   }
+}
+
+/** Deja visible solo la escena del paso: antes cada rama lo hacía a mano. */
+function soloVisible(n) {
+  if (escena1) escena1.raiz.visible = n === 1;
+  if (escena2) escena2.raiz.visible = n === 2;
+  if (escena3) escena3.raiz.visible = n === 3;
+  if (escena4) escena4.raiz.visible = n === 4;
 }
 
 function irAPaso(i, { saltarCamara = false } = {}) {
@@ -241,10 +298,9 @@ function irAPaso(i, { saltarCamara = false } = {}) {
   escenario.classList.toggle('escenario--fdd', esFDD);
   if (e.escena.n !== 4 || e.pendiente) panelFDD.limpiar();
 
+  soloVisible(e.pendiente ? 0 : e.escena.n);
   if (e.pendiente) {
     rotulos.definir([]);
-    if (escena1) escena1.raiz.visible = false;
-    if (escena4) escena4.raiz.visible = false;
   } else if (e.escena.n === 4) {
     rotulos.definir([]);
     if (visor) visor.invalidar();
@@ -255,21 +311,57 @@ function irAPaso(i, { saltarCamara = false } = {}) {
       escena1.raiz.visible = true;
       escena1.mostrar(e.paso.muestra || {});
     }
-    if (escena4) escena4.raiz.visible = false;
+    rotulos.definir(e.paso.rotulos || []);
+  } else if (e.escena.n === 2) {
+    if (visor) visor.invalidar();
+    if (escena2) {
+      escena2.raiz.visible = true;
+      escena2.mostrar(e.paso.muestra || {});
+    }
+    rotulos.definir(e.paso.rotulos || []);
+  } else if (e.escena.n === 3) {
+    if (visor) visor.invalidar();
+    if (escena3) {
+      escena3.raiz.visible = true;
+      escena3.mostrar(e.paso.muestra || {});
+    }
     rotulos.definir(e.paso.rotulos || []);
   } else {
     rotulos.definir([]);
-    if (escena1) escena1.raiz.visible = false;
-    if (escena4) escena4.raiz.visible = false;
   }
 
   if (visor) {
     const destino = CAMARAS[e.paso?.camara] || CAMARAS.general;
     if (saltarCamara) visor.colocarYa(destino); else visor.irA(destino);
-    visor.aplicarLuz(e.escena.luz || 'dia', tema());
+    visor.aplicarLuz(e.paso?.luz || e.escena.luz || 'dia', tema());
+    const d = desplazamientoCamara();
+    visor.desplazar(d.x, d.y, d.z);
   }
-  if (estado.modo2d) vista2d.pintar(e, tema(), ultimoFDD);
+  if (estado.modo2d) { vista2d.zonaLibre(zonaLibre()); vista2d.pintar(e, tema(), ultimoFDD); }
   aplicarModo();      // el rótulo fijo depende del paso Y del modo
+}
+
+/**
+ * Dónde cae en la pantalla cada componente que el paso pide no tapar. En
+ * píxeles del lienzo, que ahora es la pantalla entera.
+ */
+/** Las anclas de la escena que se está viendo. */
+function anclasActuales() {
+  const n = actual().escena.n;
+  const de = n === 1 ? escena1 : n === 2 ? escena2 : n === 3 ? escena3
+           : n === 4 ? escena4 : null;
+  return de ? de.anclas : {};
+}
+
+function zonasProtegidas() {
+  if (!visor) return [];
+  const c = $('#lienzo3d');
+  const a = c.clientWidth, h = c.clientHeight;
+  const e = actual();
+  const de = e.escena.n === 4 ? escena4 : e.escena.n === 3 ? escena3
+           : e.escena.n === 2 ? escena2 : e.escena.n === 1 ? escena1 : null;
+  if (!de || !de.zona) return [];
+  return (e.paso?.protege || []).map(id => de.zona(id, visor.camara, a, h)).filter(Boolean);
 }
 
 /** El siguiente paso que no sea de reserva, en la dirección dada. */
@@ -358,15 +450,15 @@ function bucle(ahora) {
   if (!estado.modo2d && visor) {
     const t = (ahora - t0) / 1000;
     if (escena1 && escena1.raiz.visible) escena1.actualizar(t, estado.animar);
+    if (escena2 && escena2.raiz.visible) escena2.actualizar(t, estado.animar);
+    if (escena3 && escena3.raiz.visible) escena3.actualizar(t, estado.animar);
     if (escena4 && escena4.raiz.visible) escena4.actualizar(t, estado.animar);
     dibujo = visor.dibujar(ahora, estado.animar);
     if (dibujo) {
       const c = $('#lienzo3d');
-      const prot = (actual().paso?.protege || [])
-        .map(id => escena1 && escena1.zona(id, visor.camara, c.clientWidth, c.clientHeight))
-        .filter(Boolean);
-      rotulos.colocar(visor.camara, escena1 ? escena1.anclas : {},
-                      c.clientWidth, c.clientHeight, prot);
+      rotulos.colocar(visor.camara, anclasActuales(),
+                      c.clientWidth, c.clientHeight,
+                      zonasProtegidas(), zonasFlotantes());
     }
   }
   if (dibujo) marcos++;
@@ -406,6 +498,13 @@ window.__modelo = {
   }),
   diseno: DISENO,
   listo: true,
+  /**
+   * Para la comprobación automática: dónde está el panel, dónde la franja y
+   * dónde cae cada componente protegido. Si una zona protegida se solapa con el
+   * panel, el paso está tapando aquello de lo que habla.
+   */
+  zonas: () => ({ flotantes: zonasFlotantes(), protegidas: zonasProtegidas(),
+                  protege: actual().paso?.protege || [] }),
   // Ganchos para medir de dónde sale el coste de dibujo. Los usa
   // scripts/capturas.mjs y sirven a quien audite para repetir la medición.
   perf: {

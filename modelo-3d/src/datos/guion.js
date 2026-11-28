@@ -5,6 +5,8 @@
 // del ancho y el texto va a 36 px en la referencia de 1920, para que en la
 // captura a 1280 x 720 mida 24 px.
 
+import { EQUIPOS, CRITICIDAD, MODOS_F1 } from './equipos.js';
+import { ANTES, DESPUES, TRAZABILIDAD } from './respuesta.js';
 import { CICLO_RF01, BALANCE_RF01, COMPONENTES_RF01, SUPUESTOS_RF01, METODO_RF01,
          FDD_CIFRAS, AVISO_ENFRIADORA, num, numMil } from './cifras.js';
 
@@ -51,87 +53,95 @@ function pasosFDD() {
     P.push({ caso, fase, titulo, frases, camara: extra.camara || 'fdd_general', ...extra });
 
   // --- Q · sano ------------------------------------------------------------
+  // En la escena 4 el panel lleva ADEMÁS las dos tarjetas del FDD, así que en
+  // pantalla caben dos frases por paso a 36 px. Lo que no cabe no se encoge: va
+  // a `notas`, que es lo que se dice de viva voz y lo que recoge
+  // GUION_HABLADO.md.
   mete('sano_nominal', 'falla', 'La máquina está sana',
     ['Punto nominal: 30 °C de aire y 70 % de carga.',
-     'No hay ninguna avería. El modelo no lo sabe: solo verá residuos.',
-     'Los residuos de una máquina sana son ruido puro.'],
-    { camara: 'fdd_general' });
+     'No hay ninguna avería. El modelo no lo sabe: solo verá residuos.'],
+    { camara: 'fdd_general',
+      dice: ['Los residuos de una máquina sana son ruido puro.'] });
   mete('sano_nominal', 'lectura', 'Una lectura, y una avería que no existe',
     ['Cuatro residuos se salen de su banda solo por el ruido.',
-     'El bosque los lee como una firma de avería.',
-     'Esto es una lectura, no un diagnóstico.'],
-    { camara: 'fdd_general' });
+     'El bosque los lee como una firma de avería.'],
+    { camara: 'fdd_general',
+      dice: ['Esto es una lectura, no un diagnóstico: lo dice la propia tarjeta.'] });
+  // En los pasos de persistencia y de veredicto la tarjeta del modelo lleva
+  // además la lista de las N lecturas, que con N = 5 son cinco líneas. Ahí el
+  // panel admite UNA frase; la otra se dice de viva voz.
   mete('sano_nominal', 'persistencia', '{N} lecturas no se ponen de acuerdo',
-    ['Se repite la lectura en el mismo punto: solo cambia el ruido.',
-     'Las lecturas discrepan, así que no se emite diagnóstico.',
-     `En el informe, exigir tres lecturas baja la falsa alarma de ${dec('falsa_alarma_1', 2)} a ${dec('falsa_alarma_3', 2)}.`,
-     'Esa cifra es de la variante con pesos por clase (tabla I.4).'],
-    { camara: 'fdd_general', N: true });
+    ['Las {N} lecturas discrepan, así que no se emite diagnóstico.'],
+    { camara: 'fdd_general', N: true,
+      dice: ['Se repite la lectura en el mismo punto: solo cambia el ruido.',`En el informe, exigir tres lecturas baja la falsa alarma de ${dec('falsa_alarma_1', 2)} a ${dec('falsa_alarma_3', 2)}.`,
+              'Esa cifra es de la variante con pesos por clase (tabla I.4).'] });
   mete('sano_nominal', 'veredicto', 'Callar es la respuesta correcta',
-    ['No se emitió ninguna orden de trabajo.',
-     'Una sola lectura habría mandado a alguien a la azotea sin motivo.',
-     'Para esto existe la persistencia.'],
-    { camara: 'fdd_general' });
+    ['Una sola lectura habría mandado a alguien a la azotea sin motivo.'],
+    { camara: 'fdd_general',
+      dice: ['No se emitió ninguna orden de trabajo.',
+              'Para esto existe la persistencia.'] });
 
   // --- W · condensador sucio ----------------------------------------------
   mete('condensador_sucio_claro', 'falla', 'Condensador sucio',
     ['El serpentín está sucio y los ventiladores mueven menos aire.',
-     'Severidad moderada: el defecto está desarrollado.',
-     'El modelo sigue sin saberlo.'],
-    { camara: 'fdd_condensador', marca: ['condensador'] });
+     'Severidad moderada: el defecto está desarrollado.'],
+    { camara: 'fdd_condensador', marca: ['condensador'], protege: ['condensador'],
+      dice: ['El modelo sigue sin saberlo: todavía no ha leído nada.'] });
   mete('condensador_sucio_claro', 'lectura', 'La primera lectura',
     ['Los residuos del lado de alta se mueven a la vez.',
-     'Los votos se concentran en una sola clase.',
-     'Aun así, una lectura no basta.'],
-    { camara: 'fdd_condensador' });
+     'Los votos se concentran en una sola clase.'],
+    { camara: 'fdd_condensador', protege: ['condensador'],
+      dice: ['Aun así, una lectura no basta.'] });
   mete('condensador_sucio_claro', 'persistencia', 'Las {N} coinciden',
-    ['{N} lecturas del mismo punto, con ruido distinto.',
-     'Las {N} dicen lo mismo, así que se emite la orden.'],
-    { camara: 'fdd_condensador', N: true });
+    ['Las {N} lecturas dicen lo mismo, así que se emite la orden.'],
+    { camara: 'fdd_condensador', N: true, protege: ['condensador'],
+      dice: ['{N} lecturas del mismo punto, cada una con su ruido.'] });
   mete('condensador_sucio_claro', 'veredicto', 'Acertó',
-    ['La clase emitida es la que falla de verdad.',
-     'Se ilumina el condensador: ahí hay que ir.',
-     `En la prueba balanceada el bosque da ${dec('f1_balanceada')} de F1 macro.`],
-    { camara: 'fdd_condensador', marca: ['condensador'] });
+    ['El anillo verde señala el condensador: ahí hay que ir.'],
+    { camara: 'fdd_condensador', marca: ['condensador'], protege: ['condensador'],
+      dice: ['La clase emitida es la que falla de verdad.',`En la prueba balanceada el bosque da ${dec('f1_balanceada')} de F1 macro (tabla 12.7).`] });
 
   // --- E · incipiente ------------------------------------------------------
   mete('incipiente_con_ruido', 'falla', 'El mismo defecto, recién empezado',
     ['Mismo condensador sucio, severidad 0,15.',
-     'La señal existe, pero es del tamaño del ruido.',
-     'Este es el límite del método.'],
-    { camara: 'fdd_condensador', marca: ['condensador'] });
+     'La señal existe, pero es del tamaño del ruido.'],
+    { camara: 'fdd_condensador', marca: ['condensador'], protege: ['condensador'],
+      dice: ['Este es el límite del método.'] });
   mete('incipiente_con_ruido', 'lectura', 'El modelo dice que está sana',
-    ['De los tres residuos que se salen, solo la relación de presiones es de la firma del condensador.',
-     'Los otros dos son del lado del evaporador.',
-     'El bosque vota «sano»: el defecto no se detecta.',
-     'R muestra la misma lectura sin ruido de instrumento.'],
-    { camara: 'fdd_condensador', ruidoAlterna: true,
+    // La auditoría de C2 pidió esta distinción en pantalla, no en el guion:
+    // de los tres, solo uno es de la firma del condensador.
+    ['De los tres, solo la relación de presiones es de la firma del condensador.',
+     'Los otros dos son del lado del evaporador.'],
+    { camara: 'fdd_condensador', ruidoAlterna: true, protege: ['condensador'],
+      dice: ['El bosque vota «sano»: el defecto no se detecta.',
+              'La tecla R muestra la misma lectura sin ruido de instrumento.'],
       // Lo que se dice cuando R está activa. Si el panel no cambiara con la
       // tecla, diría lo contrario de lo que se ve.
       frasesSinRuido: [
         'Los mismos residuos, sin el ruido del instrumento.',
-        'Ahora sí se salen los del lado de alta, que son los del condensador.',
-        'El bosque vota «condensador sucio»: sin ruido, el defecto se detecta.',
-        'Lo que falla no es el modelo: es la relación señal-ruido.',
+        // Sin ruido se sale UNO solo, comprobado con el motor: el split del
+        // condensador, 1,0973 contra una banda de 0,8458. En plural era falso.
+        'Sin ruido se sale uno solo: el split del condensador, que sí es de su firma.',
       ],
+      diceSinRuido: ['El bosque vota «condensador sucio»: sin ruido, el defecto se detecta.',
+                      'Lo que falla no es el modelo: es la relación señal-ruido.'],
       tituloSinRuido: 'Sin ruido, el modelo sí lo detecta' });
   mete('incipiente_con_ruido', 'persistencia', 'Ni repitiendo',
-    ['Las lecturas discrepan entre «sano» y «condensador sucio».',
-     'No se emite diagnóstico: el defecto pasa inadvertido.'],
-    { camara: 'fdd_condensador', N: true });
+    ['Las lecturas discrepan: no se emite nada y el defecto pasa inadvertido.'],
+    { camara: 'fdd_condensador', N: true, protege: ['condensador'],
+      dice: ['Unas dicen «sano» y otras «condensador sucio».'] });
   mete('incipiente_con_ruido', 'veredicto', 'Lo que cuesta el ruido',
-    [`En la malla, con ruido se acierta ${dec('malla_con_ruido')} y sin ruido ${dec('malla_limpia')}.`,
-     `A severidad baja, la detección es ${dec('deteccion_incip', 3)} y el diagnóstico ${dec('diagnostico_incip', 3)}.`,
-     'El método ve las averías desarrolladas, no las que nacen.'],
-    { camara: 'fdd_general' });
+    [`En la malla, con ruido se acierta ${dec('malla_con_ruido')} y sin ruido ${dec('malla_limpia')}.`],
+    { camara: 'fdd_condensador',
+      dice: ['El método ve las averías desarrolladas, no las que nacen.',`A severidad baja, la detección es ${dec('deteccion_incip', 3)} y el diagnóstico ${dec('diagnostico_incip', 3)}.`] });
 
   // --- T · fuera del dominio ----------------------------------------------
   mete('fuera_de_dominio', 'rechazo', 'Carga 0,30: no diagnostica',
     ['El clasificador nunca vio cargas por debajo de 0,40.',
-     'Un bosque aleatorio no sabe que está fuera: igual devuelve una clase.',
-     'El motor lo bloquea antes de clasificar.',
-     'Preferimos un hueco a una respuesta inventada.'],
-    { camara: 'fdd_general', gris: true });
+     'Un bosque aleatorio no sabe que está fuera: igual devuelve una clase.'],
+    { camara: 'fdd_general', gris: true,
+      dice: ['El motor lo bloquea antes de clasificar.',
+              'Preferimos un hueco a una respuesta inventada.'] });
 
   // --- Y · reserva ---------------------------------------------------------
   mete('persistencia_discrepante', 'lectura', 'Lecturas que discrepan',
@@ -139,11 +149,229 @@ function pasosFDD() {
      'La primera lectura señala una clase equivocada.'],
     { camara: 'fdd_general', reserva: true });
   mete('persistencia_discrepante', 'persistencia', 'Por eso no se emite',
-    ['Con {N} lecturas no hay acuerdo; con el otro valor de N, tampoco.',
-     'El sistema calla en vez de mandar a nadie a desmontar nada.'],
-    { camara: 'fdd_general', reserva: true, N: true });
+    ['Con {N} lecturas no hay acuerdo; con el otro valor de N, tampoco.'],
+    { camara: 'fdd_general', reserva: true, N: true,
+      dice: ['El sistema calla en vez de mandar a nadie a desmontar nada.'] });
 
   return P;
+}
+
+/**
+ * Escena 2: el local. Todo lo que se dibuja sale de `plano.js`, que mientras
+ * sea 'provisional' es una propuesta del grupo; la franja lo dice en cada paso.
+ * Los datos de los equipos salen de la tabla 3.1 y del anexo A, la criticidad
+ * de la tabla 7.3 y los modos de la tabla 8.5.
+ */
+function pasosLocal() {
+  const eq = c => EQUIPOS[c];
+  // Dos líneas: el modelo de placa y el refrigerante con la serie. Los datos
+  // eléctricos completos están en el anexo A; en pantalla no caben a 36 px.
+  const ficha = (cod, lado) => ({
+    id: cod, titulo: cod, lado,
+    lineas: [eq(cod).modelo,
+             eq(cod).refrigerante + (eq(cod).serie === 'no obtenida'
+               ? ' · serie no disponible' : ' · serie ' + eq(cod).serie)],
+    origen: eq(cod).origen, fuente: eq(cod).fuente,
+  });
+  return [
+    {
+      titulo: 'El local',
+      frases: [
+        'Comedor, área de juegos, mostrador, cocina y pasillo de servicio.',
+        'Las tres cámaras están en el pasillo de servicio, al fondo.',
+        'La disposición es provisional: el plano levantado llega después.',
+      ],
+      camara: 'local_general', sellos: ['declarado'],
+      muestra: { explosion: 1 },
+      rotulos: [
+        { id: 'comedor', titulo: 'Comedor', lineas: ['AA-02'],
+          origen: 'declarado', fuente: 'tabla 3.1' },
+        { id: 'cocina', titulo: 'Cocina', lineas: ['AA-01 · EXT-01'],
+          origen: 'declarado', fuente: 'tabla 3.1' },
+        { id: 'juegos', titulo: 'Área de juegos', lineas: ['AA-03'],
+          origen: 'declarado', fuente: 'tabla 3.1' },
+      ],
+    },
+    {
+      titulo: 'Las tres cámaras',
+      frases: [
+        'Congelados, vegetales y pollo: las tres operan las 24 horas.',
+        'La de congelados es la función F1, la única con AMEF completo.',
+      ],
+      dice: ['Las otras dos son F2 y F3, semicríticas, con preventivo reforzado.'],
+      camara: 'local_camaras', sellos: ['declarado'],
+      muestra: { explosion: 1, destacar: ['EV-02'] },
+      protege: ['congelados'],
+      rotulos: [
+        { id: 'congelados', titulo: 'Cámara de congelados', lineas: ['F1 · RF-01 + EV-02'],
+          origen: 'declarado', fuente: 'tabla 3.1' },
+        { id: 'vegetales', titulo: 'Cámara de vegetales', lineas: ['F2'],
+          origen: 'declarado', fuente: 'tabla 3.1' },
+        { id: 'pollo', titulo: 'Cámara de pollo', lineas: ['F3'],
+          origen: 'declarado', fuente: 'tabla 3.1' },
+      ],
+    },
+    {
+      titulo: 'La azotea',
+      frases: [
+        'Arriba están las tres condensadoras, los tres aires y el extractor.',
+        'La azotea se dibuja levantada: así se ve lo que hay debajo.',
+      ],
+      camara: 'local_azotea', sellos: ['placa'],
+      muestra: { explosion: 1 },
+      rotulos: [ficha('RF-01', 'izq'), ficha('AA-01')],
+    },
+    {
+      titulo: 'Cada condensadora con su cámara',
+      frases: [
+        'RF-01 alimenta a EV-02, en el congelador.',
+        'De EV-01 y EV-03 no se confirmó en qué cámara está cada uno.',
+      ],
+      dice: ['Las líneas son el recorrido, no el trazado real: eso llega con el plano levantado.'],
+      camara: 'local_lineas', sellos: ['placa', 'nd'],
+      muestra: { explosion: 1, lineas: true, destacar: ['RF-01', 'EV-02'] },
+      protege: ['RF-01'],
+      rotulos: [
+        { id: 'EV-02', titulo: 'EV-02', lineas: ['Cámara de congelados', 'placa no legible'],
+          origen: 'placa', fuente: 'tabla 3.1' },
+        { id: 'EV-01', titulo: 'EV-01', lineas: ['cámara no confirmada'],
+          origen: 'nd', fuente: 'tabla 3.1' },
+        { id: 'EV-03', titulo: 'EV-03', lineas: ['cámara no confirmada'],
+          origen: 'nd', fuente: 'tabla 3.1' },
+      ],
+    },
+    {
+      titulo: 'Criticidad por función',
+      frases: [
+        `F1, el congelador, da ${CRITICIDAD[0].criticidad}: crítico, y va a RCM completo.`,
+        `F2 y F3 dan ${CRITICIDAD[2].criticidad}: semicríticas, preventivo reforzado.`,
+      ],
+      dice: [`F7, la extracción, da ${CRITICIDAD[1].criticidad} y entra por veto de seguridad.`,
+             'Los tres aires acondicionados no son críticos.'],
+      camara: 'local_camaras', sellos: ['calculado'],
+      muestra: { explosion: 1, destacar: ['EV-02'] },
+      protege: ['congelados'],
+      rotulos: [
+        { id: 'congelados', titulo: 'F1 · Congelador',
+          lineas: [`criticidad ${CRITICIDAD[0].criticidad}`, CRITICIDAD[0].clase],
+          origen: 'calculado', fuente: 'tabla 7.3' },
+      ],
+    },
+    {
+      titulo: 'Los modos que vigila el plan',
+      frases: [
+        `De los 35 modos del congelador, ${MODOS_F1[0].cod} y ${MODOS_F1[1].cod} son los de mayor NPR: ${MODOS_F1[0].npr}.`,
+        `${MODOS_F1[2].cod}, los ventiladores de EV-02 parados, es el que la escena siguiente vigila.`,
+      ],
+      dice: ['Los 35 están en el anexo E; en pantalla solo caben los de arriba.'],
+      camara: 'local_camaras', sellos: ['calculado'],
+      muestra: { explosion: 1, destacar: ['EV-02'] },
+      protege: ['congelados'],
+      rotulos: [
+        { id: 'EV-02', titulo: MODOS_F1[2].cod,
+          lineas: [MODOS_F1[2].que, `NPR ${MODOS_F1[2].npr} · ${MODOS_F1[2].prior}`],
+          origen: 'calculado', fuente: 'tabla 8.5' },
+      ],
+    },
+  ];
+}
+
+/**
+ * Escena 3: hoy y con monitoreo. Los tiempos son los del informe. El margen de
+ * 4 horas es de las cámaras de MEDIA temperatura: el congelado se traslada.
+ */
+function pasosRespuesta() {
+  const h = DESPUES.hitos;
+  return [
+    {
+      titulo: ANTES.titulo,
+      frases: [
+        'La temperatura solo se lee en un indicador exterior, sin registro ni alarma.',
+        'Entre las 12:00 a. m. y las 8:00 a. m. no hay nadie en el local.',
+      ],
+      dice: ['Una falla nocturna se descubre al día siguiente.',
+             'No hay ninguna curva aquí porque no existe ningún registro de temperatura.'],
+      camara: 'resp_antes', luz: 'noche', sellos: ['declarado', 'ilustrativo'],
+      muestra: { modo: 'antes', foco: ['congelados'] },
+      rotulos: [
+        { id: 'cerrado', titulo: 'Local cerrado', lineas: ['12:00 a. m. a 8:00 a. m.'],
+          origen: 'declarado', fuente: 'sección 3' },
+        { id: 'congelados', titulo: 'Sin alarma', lineas: ['modo M28: no existe'],
+          origen: 'declarado', fuente: 'tabla 8.5' },
+      ],
+    },
+    {
+      titulo: 'Con monitoreo: salta el aviso',
+      frases: [
+        h[0].detalle,
+        'El aviso sale 30 minutos después, para no dispararse con cada apertura de puerta.',
+      ],
+      dice: ['El retardo de 30 minutos es un valor de referencia de Danfoss, 2018.',
+             'El aviso llega al supervisor de mantenimiento y al gerente de turno, también fuera de horario.'],
+      camara: 'resp_regla', sellos: ['calculado', 'propuesta'],
+      muestra: { modo: 'despues', hasta: 30, foco: ['t30'] },
+      rotulos: [
+        { id: 't0', titulo: 'Minuto 0', lineas: ['Ventiladores de EV-02 parados', 'corriente cero'],
+          origen: 'calculado', fuente: 'tabla 12.5 · M16' },
+        { id: 't30', titulo: 'Minuto 30', lineas: ['Sale el aviso'],
+          origen: 'propuesta', fuente: 'tabla 12.5' },
+      ],
+    },
+    {
+      titulo: 'La respuesta cabe en hora y media',
+      frases: [
+        'Meta de respuesta: 60 minutos desde el aviso.',
+        'Confirmación y contención quedan dentro de la primera hora y media.',
+      ],
+      dice: ['Si no se resuelve en sitio, el contratista debe llegar en un máximo de 2 horas tras el reporte.'],
+      camara: 'resp_regla', sellos: ['propuesta', 'declarado'],
+      muestra: { modo: 'despues', hasta: 150, foco: ['t90'] },
+      protege: ['t90'],
+      rotulos: [
+        { id: 't90', titulo: 'Minuto 90', lineas: ['Confirmación y contención'],
+          origen: 'propuesta', fuente: 'sección 12.6' },
+        { id: 't150', titulo: 'Minuto 150', lineas: ['El contratista, en sitio'],
+          origen: 'declarado', fuente: 'anexo C' },
+      ],
+    },
+    {
+      titulo: 'El margen de cuatro horas',
+      frases: [
+        'Las 4 horas del protocolo con cama de hielo son de las cámaras de vegetales y pollo.',
+        'El producto congelado no se queda con cama de hielo: se traslada a otra sucursal.',
+      ],
+      dice: ['Respondiendo en 90 minutos quedan unas 2,5 horas de ese margen.'],
+      camara: 'resp_margen', sellos: ['declarado'],
+      muestra: { modo: 'despues', hasta: 150, margen: true, foco: ['vegetales', 'pollo'] },
+      protege: ['margen', 'vegetales', 'pollo'],
+      rotulos: [
+        { id: 'margen', titulo: '4 horas', lineas: ['Cámaras de vegetales y pollo', 'protocolo con cama de hielo'],
+          origen: 'declarado', fuente: 'sección 3' },
+        { id: 'congelados', titulo: 'Congelados', lineas: ['se traslada a otra sucursal'],
+          origen: 'declarado', fuente: 'sección 9.10' },
+      ],
+    },
+    {
+      titulo: 'Y la visita deja rastro',
+      frases: [
+        'Orden de trabajo con lecturas, bitácora, indicador.',
+        `Meta de «${TRAZABILIDAD.indicador.nombre}»: ${TRAZABILIDAD.indicador.meta}.`,
+      ],
+      dice: [TRAZABILIDAD.hoy.texto,
+             'Sin la orden completa, la visita no se recibe.'],
+      camara: 'resp_cadena', sellos: ['propuesta', 'declarado'],
+      muestra: { modo: 'cadena', cadena: 3 },
+      // Dos rótulos y no tres: a 36 px, tres tarjetas no caben en fila en la
+      // zona libre y se apilaban encima de los eslabones. El del medio lo
+      // nombra el panel, y los tres bloques van en orden.
+      rotulos: [
+        { id: 'orden', titulo: 'Orden de trabajo', lineas: ['formato del anexo F'],
+          origen: 'propuesta', fuente: 'tabla 12.5' },
+        { id: 'indicador', titulo: 'Indicador', lineas: [TRAZABILIDAD.indicador.meta],
+          origen: 'propuesta', fuente: 'tabla 12.6' },
+      ],
+    },
+  ];
 }
 
 export const ESCENAS = [
@@ -252,13 +480,11 @@ export const ESCENAS = [
   // en blanco durante un ensayo.
   {
     n: 2, usaPlano: true, titulo: 'El sistema del KFC', duracion: '2:00', luz: 'dia',
-    pendiente: 'Llega en la compuerta C3, con el plano provisional.',
-    pasos: [],
+    pasos: pasosLocal(),
   },
   {
-    n: 3, usaPlano: true, titulo: 'Antes y después', duracion: '2:30', luz: 'noche',
-    pendiente: 'Llega en la compuerta C3.',
-    pasos: [],
+    n: 3, usaPlano: false, titulo: 'Antes y después', duracion: '2:30', luz: 'dia',
+    pasos: pasosRespuesta(),
   },
   {
     n: 4, usaPlano: false, titulo: 'FDD en vivo', duracion: '3:30', luz: 'dia',
@@ -285,16 +511,28 @@ export const CAMARAS = {
   condensador: { pos: [2.0, 2.4, 9.0],  mira: [0.0,  0.95, 0] },
   valvula:     { pos: [4.4, 1.0, 8.6],  mira: [1.6,  0.00, 0] },
   evaporador:  { pos: [1.8, 0.2, 9.2],  mira: [0.0, -1.00, 0] },
-  // La enfriadora de la escena 4 mide 6,8 de ancho por 5,4 de alto, y además
-  // la vista es MÁS ESTRECHA que en las otras escenas (774 x 960 en el diseño,
-  // porque las tarjetas del FDD ocupan la derecha). Con 42° de campo vertical
-  // y esa relación, hacen falta unas 13 unidades de distancia para que quepa.
-  // La máquina va de x -3,6 a 3,2: su centro está en -0,2, no en 0. Mirar al
-  // origen dejaba el compresor fuera por la izquierda.
-  fdd_general:     { pos: [0.6, 0.6, 14.2], mira: [-0.2, -0.20, 0] },
-  fdd_condensador: { pos: [0.4, 1.5, 13.6], mira: [-0.2, 0.40, 0] },
-  fdd_evaporador:  { pos: [0.4, -0.4, 13.6], mira: [-0.2, -1.00, 0] },
-  fdd_compresor:   { pos: [-0.8, 0.6, 13.4], mira: [-1.5, 0.05, 0] },
+  // La enfriadora de la escena 4 mide 6,8 de ancho por 5,4 de alto. Con la
+  // distribución «escenario completo» ya no vive en una columna estrecha: la
+  // zona libre da 1 200 x 968 del diseño, así que la cámara se acerca. Las
+  // distancias de antes (13-14) la dejaban diminuta en el centro de la
+  // pantalla. La máquina va de x -3,6 a 3,2: su centro está en -0,2, no en 0.
+  fdd_general:     { pos: [0.5, 0.5, 10.6], mira: [-0.2, -0.20, 0] },
+  fdd_condensador: { pos: [0.3, 1.3, 10.2], mira: [-0.2, 0.40, 0] },
+  fdd_evaporador:  { pos: [0.3, -0.4, 10.2], mira: [-0.2, -1.00, 0] },
+  fdd_compresor:   { pos: [-0.7, 0.5, 10.0], mira: [-1.5, 0.05, 0] },
+  // Escena 2. El local mide 24 x 16 m y se dibuja a 0,28 unidades por metro:
+  // 6,72 x 4,48 unidades. Las cámaras están al fondo a la derecha (x positivo,
+  // z positivo en metros), que en el modelo centrado cae arriba a la derecha.
+  // Las tres cámaras caen en x 1,3 a 3,2 y z -0,4 a 1,3 del modelo centrado.
+  local_general:  { pos: [0.2, 6.8, 8.2],  mira: [0.0, 0.5, 0.2] },
+  local_camaras:  { pos: [5.4, 3.6, 5.6],  mira: [2.2, 0.5, 0.45] },
+  local_azotea:   { pos: [1.4, 4.6, 5.8],  mira: [0.3, 1.5, -0.2] },
+  local_lineas:   { pos: [5.0, 4.6, 6.2],  mira: [2.0, 1.0, 0.4] },
+  // Escena 3. La regla mide 6,4 unidades de largo y las cámaras están detrás.
+  resp_antes:  { pos: [0.2, 3.0, 7.0], mira: [0.2, 1.4, -0.2] },
+  resp_regla:  { pos: [0.0, 2.6, 6.6], mira: [0.0, 1.2, 0.0] },
+  resp_margen: { pos: [0.0, 2.2, 6.6], mira: [0.0, 0.9, 0.0] },
+  resp_cadena: { pos: [0.0, 2.3, 7.8], mira: [0.0, 1.4, 1.0] },
 };
 
 /** Lista plana de pasos: [{escena, paso, iEscena, iPaso}] para → y ←. */

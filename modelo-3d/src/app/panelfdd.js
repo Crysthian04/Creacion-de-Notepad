@@ -76,13 +76,15 @@ export function crearPanelFDD(raiz) {
       // El rótulo dice CUÁL de los dos juegos de residuos se está mirando: con
       // la tecla R se muestran los limpios, y decir «con ruido» ahí era falso.
       (ruido
-        ? `<p class="fdd__pie">Residuos <b>con ruido</b>, no sensores.</p>`
-        : `<p class="fdd__pie fdd__pie--sinruido">Residuos <b>sin ruido</b> ` +
-          `(tecla R), no sensores.</p>`);
+        ? `<p class="fdd__pie" title="lo que el modelo lee son los residuos, ` +
+          `no las lecturas de los sensores">Residuos <b>con ruido</b></p>`
+        : `<p class="fdd__pie fdd__pie--sinruido" title="lo que el modelo lee son ` +
+          `los residuos, no las lecturas de los sensores">Residuos ` +
+          `<b>sin ruido</b> (R)</p>`);
   }
 
   /** Tarjeta 2: los votos de los 100 árboles y la decisión. */
-  function pintarModelo(diag, { ms = null, rechazo = null, persist = null,
+  function pintarModelo(diag, { ms = null, repeticiones = 1, rechazo = null, persist = null,
                                sinLectura = null, ruido = true } = {}) {
     // «Todavía no hay lectura» y «el motor se niega» son dos cosas distintas.
     // Antes los pasos de falla reutilizaban la tarjeta del rechazo y decían
@@ -121,15 +123,21 @@ export function crearPanelFDD(raiz) {
     // refiere. En los pasos de persistencia lo que decide es si las lecturas
     // coinciden, y repetir la confianza de la primera despistaba y, a 36 px,
     // echaba la lista de lecturas fuera de la tarjeta.
-    const conf = `<span class="fdd__sub">confianza (media de los árboles) ${num(d.confianza, 2)}</span>`;
+    // En el panel flotante el nombre largo de la clase ocupaba dos líneas y
+    // empujaba la tarjeta fuera. Se usa el corto y el largo queda en el título
+    // emergente. Lo mismo con el rótulo de la confianza.
+    const conf = `<span class="fdd__sub" title="media de las probabilidades de ` +
+      `los 100 árboles">confianza ${num(d.confianza, 2)}</span>`;
     const cabeza = persist
       ? (persist.decision
-          ? `<p class="fdd__clase">${esc(nombreClase(persist.decision))}` +
+          ? `<p class="fdd__clase" title="${esc(nombreClase(persist.decision))}">` +
+            `${esc(CLASE_CORTA[persist.decision] || nombreClase(persist.decision))}` +
             `<span class="fdd__sub">las ${persist.N} lecturas coinciden</span></p>`
           : `<p class="fdd__clase fdd__clase--no">Sin diagnóstico` +
             `<span class="fdd__sub">las ${persist.N} lecturas discrepan</span></p>`)
-      : `<p class="fdd__clase fdd__clase--una">${esc(d.clase_nombre)}` +
-        `<span class="fdd__sub">una sola lectura: todavía no es un diagnóstico</span>${conf}</p>`;
+      : `<p class="fdd__clase fdd__clase--una" title="${esc(d.clase_nombre)}">` +
+        `${esc(CLASE_CORTA[d.clase] || d.clase_nombre)}` +
+        `<span class="fdd__sub">una lectura, no un diagnóstico</span>${conf}</p>`;
     const lecturas = persist
       ? `<ol class="fdd__lecturas">${persist.lecturas.map((l, i) =>
           `<li title="${esc(nombreClase(l.clase))}"><b>${i + 1}</b> ` +
@@ -138,6 +146,9 @@ export function crearPanelFDD(raiz) {
     mo.innerHTML =
       `<h3 class="fdd__h">El modelo<span class="fdd__cuenta">${n} votos` +
       (ms !== null ? ` · ${tiempo(ms)}` : '') + `</span></h3>` +
+      // Cuando el número sale de repetir, se dice: no es una sola medición.
+      (ms !== null && repeticiones > 1
+        ? `<p class="fdd__repeticiones">media de ${repeticiones} repeticiones</p>` : '') +
       `<div class="fdd__votos">${casillas}</div>` +
       cabeza + lecturas;
   }

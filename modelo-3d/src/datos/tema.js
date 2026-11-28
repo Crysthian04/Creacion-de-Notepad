@@ -17,6 +17,11 @@ const SEMANTICO = {
   senalado: '#5A4FCF',
   // Suciedad del serpentín: la falla se ve, no se colorea.
   suciedad: '#5C5346',
+  // De lo que habla el paso ahora mismo. Tiene color propio porque ninguno de
+  // los de arriba sirve: el ámbar es alarma, el morado es lo que señala el
+  // modelo y el verde es acierto. Esto no dice que algo esté mal: dice «mira
+  // aquí».
+  foco: '#1D6E8B',
 };
 
 export const TEMAS = {
@@ -38,6 +43,11 @@ export const TEMAS = {
     metalOscuro: '#6E767C',
     aislante: '#C9CBC4',
     suelo: '#E2DFD5',
+    // El fondo del 3D no es un rectángulo plano: es un degradado suave entre
+    // estos dos, con el suelo grande en el tono de abajo. Los dos salen de la
+    // paleta clara (#F6F5F0 arriba).
+    fondo3dAlto: '#F6F5F0',
+    fondo3dBajo: '#E4E1D6',
     ...SEMANTICO,
   },
   oscuro: {
@@ -58,6 +68,8 @@ export const TEMAS = {
     metalOscuro: '#4C5459',
     aislante: '#5A5F5C',
     suelo: '#131A1F',
+    fondo3dAlto: '#121A21',
+    fondo3dBajo: '#080C10',
     ...SEMANTICO,
   },
 };
@@ -67,11 +79,17 @@ export const LUZ = {
   dia: {
     cielo: '#BFD4E0', suelo: '#C8C2B2',
     hemi: 0.85, sol: 1.25, solColor: '#FFF6E8',
-    solPos: [14, 20, 10], niebla: 0.012,
+    solPos: [14, 20, 10], niebla: 0.018,
   },
   noche: {
+    // `nocturna` lo usa el visor para pintar también el fondo y la niebla de
+    // noche: con el fondo claro del tema, las cámaras salían negras sobre un
+    // cielo de día.
+    nocturna: true,
     cielo: '#1A2630', suelo: '#0E1419',
-    hemi: 0.28, sol: 0.30, solColor: '#9FC0E8',
+    // Subida de 0,28 a 0,42: con 0,28 las cámaras de la escena 3 salían
+    // negras y no se distinguía ni su silueta.
+    hemi: 0.42, sol: 0.35, solColor: '#9FC0E8',
     solPos: [-10, 14, -8], niebla: 0.030,
   },
 };

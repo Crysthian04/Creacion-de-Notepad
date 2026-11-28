@@ -38,6 +38,41 @@ debe subirse.
 | diagnóstico de defecto incipiente | 0,4770 | — | Simulado | tabla 12.7 | escena 4 · caso E, paso 4 |
 | tasa de falsa alarma con una lectura (variante con pesos por clase) | 0,3600 | — | Simulado | tabla I.4 | escena 4 · caso Q, paso 3 |
 | tasa de falsa alarma con tres lecturas (variante con pesos por clase) | 0,0800 | — | Simulado | tabla I.4 | escena 4 · caso Q, paso 3 |
+| AA-01 · Carrier WeatherMaker 50TC-A12A1A5A0A0A0 · R-410A, 9,1 kg | — | — | Placa | tabla 3.1 y anexo A | escena 2 · pasos 3 y 4 |
+| AA-02 · Lennox LCM120U4EN1Y · R-410A (15 lb 8 oz + 11 lb 2 oz) | — | — | Placa | tabla 3.1 y anexo A | escena 2 · pasos 3 y 4 |
+| AA-03 · Lennox LPH060-1G0Y432 · R-410A, 5,0 kg | — | — | Placa | tabla 3.1 y anexo A | escena 2 · pasos 3 y 4 |
+| RF-01 · Heatcraft MOH019L63CF · R-404A | — | — | Placa | tabla 3.1 y anexo A | escena 2 · pasos 3 y 4 |
+| RF-02 · Heatcraft MOH010X63CFMT · R-404A | — | — | Placa | tabla 3.1 y anexo A | escena 2 · pasos 3 y 4 |
+| RF-03 · Heatcraft MOH010X63CFMT · R-404A | — | — | Placa | tabla 3.1 y anexo A | escena 2 · pasos 3 y 4 |
+| EV-01 · Climate Control LSC090AEWMC6K · R-404A (circuito) | — | — | Placa | tabla 3.1 y anexo A | escena 2 · pasos 3 y 4 |
+| EV-02 · Climate Control (por descarte) · R-404A (circuito) | — | — | Placa | tabla 3.1 y anexo A | escena 2 · pasos 3 y 4 |
+| EV-03 · Friga-Bohn FBADT120·C · R-404A (placa: R-22 / R-404A) | — | — | Placa | tabla 3.1 y anexo A | escena 2 · pasos 3 y 4 |
+| EXT-01 · No identificado (extractor tipo hongo) · — | — | — | No disponible | tabla 3.1 y anexo A | escena 2 · pasos 3 y 4 |
+| F1 Congelador (RF-01 + EV-02): Crítico | 57 | — | Calculado | tabla 7.3 | escena 2 · paso 5 |
+| F7 Extracción (EXT-01): Crítico (veto) | 44 | — | Calculado | tabla 7.3 | escena 2 · paso 5 |
+| F2 Cámara de media temperatura (RF-02 o RF-03 + EV-01): Semicrítico | 26 | — | Calculado | tabla 7.3 | escena 2 · paso 5 |
+| F3 Cámara de media temperatura (RF-03 o RF-02 + EV-03): Semicrítico | 26 | — | Calculado | tabla 7.3 | escena 2 · paso 5 |
+| F4 Aire acondicionado (AA-01): No crítico | 22 | — | Calculado | tabla 7.3 | escena 2 · paso 5 |
+| F5 Aire acondicionado (AA-02): No crítico | 11 | — | Calculado | tabla 7.3 | escena 2 · paso 5 |
+| F6 Aire acondicionado (AA-03): No crítico | 11 | — | Calculado | tabla 7.3 | escena 2 · paso 5 |
+| M12 · Circuito: fuga en uniones o válvula de servicio (S 9 · O 6 · D 9) | 486 | NPR | Calculado | tabla 8.5 | escena 2 · paso 6 |
+| M26 · Paneles de cámara: humedad o pérdida de aislamiento (S 9 · O 6 · D 9) | 486 | NPR | Calculado | tabla 8.5 | escena 2 · paso 6 |
+| M16 · Ventiladores de EV-02: motor detenido (S 7 · O 5 · D 9) | 315 | NPR | Calculado | tabla 8.5 | escena 2 · paso 6 |
+| M17 · Resistencia de deshielo: abierta (S 5 · O 5 · D 9) | 225 | NPR | Calculado | tabla 8.5 | escena 2 · paso 6 |
+| M02 · Compresor: golpe de líquido (S 8 · O 3 · D 9) | 216 | NPR | Calculado | tabla 8.5 | escena 2 · paso 6 |
+| M28 · Alarma de alta temperatura: no existe (S 9 · O 2 · D 9) | 162 | NPR | Calculado | tabla 8.5 | escena 2 · paso 6 |
+| La temperatura solo se lee en un indicador exterior, sin registro. | — | — | Declarado | sección 3 | escena 3 · paso 1 |
+| No hay alarma de temperatura en ninguna cámara. | — | — | Declarado | sección 3 y modo M28 | escena 3 · paso 1 |
+| Entre las 12:00 a. m. y las 8:00 a. m. no hay nadie en el local. | — | — | Declarado | sección 3 | escena 3 · paso 1 |
+| Una falla nocturna se descubre al día siguiente. | — | — | Declarado | sección 3 | escena 3 · paso 1 |
+| Empieza la desviación: Los ventiladores de EV-02 se detienen: corriente cero con el compresor en marcha y fuera de deshielo. | 0 | min | Calculado | tabla 12.5, modo M16 | escena 3 · pasos 2 a 4 |
+| Sale el aviso: Retardo general de 30 minutos antes de avisar, para no disparar con cada apertura de puerta. | 30 | min | Propuesta | tabla 12.5 (valor de referencia, Danfoss, 2018) | escena 3 · pasos 2 a 4 |
+| Confirmación y contención: Meta de respuesta de 60 minutos: la confirmación y la contención caben en la primera hora y media. | 90 | min | Propuesta | sección 12.6 | escena 3 · pasos 2 a 4 |
+| El contratista puede estar en sitio: Máximo 2 horas después del reporte. | 150 | min | Declarado | anexo C | escena 3 · pasos 2 a 4 |
+| Margen del protocolo con cama de hielo, de las cámaras de vegetales y pollo | 240 | min | Declarado | sección 3 y sección 12.6 | escena 3 · paso 4 |
+| El producto congelado no se queda con cama de hielo: se traslada a otra sucursal. | — | — | Declarado | sección 9.10 | escena 3 · paso 4 |
+| Meta del indicador «Visitas con orden de trabajo completa» | 100 % | — | Propuesta | tabla 12.6 y metas de la sección 12.6 | escena 3 · paso 5 |
+| Hoy la empresa externa no entrega informes técnicos: no deja mediciones, hallazgos ni registro de lo que hizo. | — | — | Declarado | sección 3 | escena 3 · paso 5 |
 | Compresor: Dentro de la condensadora RF-01, Heatcraft MOH019L63CF | — | — | Placa | tabla 3.1 | escena 1 · todos los pasos (vista 2D) |
 | Condensador: Enfriado por aire, en la azotea | — | — | Placa | tabla 3.1 | escena 1 · todos los pasos (vista 2D) |
 | Válvula de expansión: Elemento de expansión del evaporador EV-02 | — | — | Estimado | sección 5, supuestos del ciclo | escena 1 · todos los pasos (vista 2D) |

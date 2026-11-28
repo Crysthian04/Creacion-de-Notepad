@@ -52,12 +52,14 @@ export function leer(id, { ruido = true } = {}) {
   // Cuando la medida cae por debajo de lo que el reloj resuelve, se repite el
   // diagnóstico 50 veces y se divide: el número que se muestra es una medida,
   // no un redondeo. `diagnosticar` no cambia nada, así que repetirlo es seguro.
+  let repeticiones = 1;
   if (ms < 0.05) {
     const K = 50, t1 = performance.now();
     for (let i = 0; i < K; i++) F.diagnosticar(sim, { ruido });
     ms = (performance.now() - t1) / K;
+    repeticiones = K;
   }
-  return { escenario: e, sim, diag: d, ms };
+  return { escenario: e, sim, diag: d, ms, repeticiones };
 }
 
 /** N lecturas del mismo punto. Solo emite si todas coinciden. */
@@ -84,7 +86,8 @@ export const RESIDUO_CORTO = {
   res_kW_TR: 'Consumo específico',
   res_approach_ev: 'Approach evaporador',
   res_dT_agua_ev: 'ΔT del agua',
-  res_split_cond: 'Split del condensador',
+  res_split_cond: 'Split condensador',   // en dos palabras: en la tarjeta del
+                                         // panel flotante, con «del» partía en dos líneas
   res_dT_air_cd: 'ΔT del aire',
 };
 

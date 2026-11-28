@@ -386,3 +386,40 @@ modelo señala lleva anillo: verde si acierta, morado si no.
 **Las comprobaciones se verifican rompiendo el archivo.** Un detector que no ha
 cantado nunca no sirve de nada. Cada regla nueva de `medirChoques` se probó
 moviendo a propósito un elemento encima de otro y comprobando que salta.
+
+---
+
+## 12. Decisiones de C3
+
+**El 3D es el escenario; el texto flota encima.** El panel ocupa 640 px de
+1920 (33,3 %) y la franja 72 px de alto. Para que el panel no tape aquello de
+lo que se habla, la cámara no se mueve en el mundo: se corre y se abre su
+ventana con `setViewOffset`. Así los rótulos, que se proyectan con la misma
+cámara, se mueven con ella sin tocar ni una posición.
+
+**Lo que no cabe en pantalla se dice, no se encoge.** En la escena 4 el panel
+lleva además las dos tarjetas del FDD, así que caben una o dos frases por paso.
+Las demás están en `dice` y salen en `GUION_HABLADO.md`, que se genera desde los
+mismos datos. El piso de 24 px en la captura no se toca nunca.
+
+**El margen de 4 horas es de las cámaras de media temperatura.** El informe lo
+dice así: con cama de hielo, en vegetales y pollo. El producto congelado se
+traslada a otra sucursal. En la escena 3 el rótulo nombra a quién pertenece el
+margen, y la frase dice qué pasa con el congelado.
+
+**El «antes» de la escena 3 no lleva ni una temperatura.** No hay registro del
+que sacarla. El dibujo lleva el sello «ilustrativo» y lo único que se dibuja con
+dato es la franja en que el local está cerrado, que es un horario declarado.
+
+**Un color nuevo, `foco`, para «de lo que habla el paso».** Ninguno de los que
+había servía: el ámbar es alarma, el morado es lo que señala el modelo, el verde
+es acierto y el rojo es alta presión. Usar el morado para resaltar un equipo
+habría roto el significado que la escena 4 le da. Está en la ayuda.
+
+**El tiempo de diagnóstico, cuando sale de repetir, se rotula.** «media de 50
+repeticiones», para no presentar como una sola medición lo que es un promedio.
+
+**Las comprobaciones se amplían cuando encuentran su primer defecto, no antes.**
+De C3 salieron cuatro: una tarjeta de rótulo encima de otra, el panel tapando un
+componente protegido, la ayuda desbordada y las cajas que un contenedor recorta.
+Cada una se verificó rompiendo el archivo a propósito.

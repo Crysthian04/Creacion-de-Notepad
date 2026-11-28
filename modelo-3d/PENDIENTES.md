@@ -52,8 +52,15 @@ informe y no del código:
 
 | compuerta | contenido | lo que hace falta |
 |---|---|---|
-| **C3** | escenas 3 y 2 | ya están en el Word adjunto las tablas 3.1, 7.3, 8.5, 12.5 y 12.6 y los anexos A y C |
-| **C4** | plano real, versión final y `GUION_OPERACION.md` | el plano del supervisor de mantenimiento |
+| **C4** | escena 5 (cierre), plano real, versión final y `GUION_OPERACION.md` | el plano del supervisor de mantenimiento |
+
+### Lo que ya está apalabrado para C4
+
+- La escena 5 lleva una línea con el sello **«propuesta del grupo»**: «Uso del
+  modelo: ver antes de intervenir: planificar la visita del contratista y
+  capacitar al personal nuevo». Lo pidió la auditoría de las correcciones de C2.
+- `GUION_OPERACION.md` parte de `GUION_HABLADO.md`, que ya se genera desde
+  `src/datos/guion.js` con lo que se ve y lo que se dice en cada paso.
 
 ## 5. Cosas menores anotadas
 
@@ -73,6 +80,10 @@ informe y no del código:
 - El motor FDD **no se copia** dentro de `modelo-3d/`: el empaquetador lo lee de
   `proyecto-fdd/entrega_3d/` y anota el SHA-256 de cada archivo. Si alguien
   cambia el motor sin volver a construir, el hash del CHANGELOG deja de cuadrar.
+- Las capturas de C1 y C2 se quitaron del repositorio al cambiar la
+  distribución: enseñaban la anterior. Están en el historial de git.
+- La escena 2 dibuja el local a 0,28 unidades por metro. Si el plano real trae
+  otras medidas, no hay que tocar la escena: solo `src/datos/plano.js`.
 - `scripts/buscar_datos_personales.py` excluye el contenido de los `<script>`
   del archivo construido al buscar **dígitos**: un entero de siete cifras dentro
   de three.js minificado es indistinguible de un teléfono fijo panameño. Los

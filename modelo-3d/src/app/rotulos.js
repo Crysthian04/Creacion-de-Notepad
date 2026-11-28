@@ -67,9 +67,16 @@ export function crearRotulos(capa) {
      * El hilo que une la caja con su punto se dibuja después, para que se siga
      * viendo a qué se refiere aunque la caja se haya movido.
      */
-    colocar(camara, anclas, ancho, alto, protegidas = []) {
+    colocar(camara, anclas, ancho, alto, protegidas = [], vedadas = []) {
       const MARGEN = 14;
-      const ZONA_FIJA = { x: 0, y: alto - 130, w: ancho * 0.56, h: 130 };
+      // Zonas donde NINGUNA caja puede quedarse: el rótulo fijo de la escena y,
+      // desde la distribución «escenario completo», el panel flotante y la
+      // franja, que están encima del 3D y taparían cualquier rótulo que caiga
+      // debajo.
+      // La lista llega entera desde fuera (panel, franja y rótulo fijo): sus
+      // posiciones se leen del DOM, que es donde están de verdad. Antes la del
+      // rótulo fijo iba escrita a mano aquí y al moverlo dejó de coincidir.
+      const VEDADAS = vedadas.filter(Boolean);
       const cajas = [];
 
       for (const [id, reg] of vivos) {
@@ -102,11 +109,26 @@ export function crearRotulos(capa) {
       // del rótulo fijo, que es justo lo que se quería evitar.
       const choca = (c, z) => c.cx < z.x + z.w && z.x < c.cx + c.w &&
                               c.cy < z.y + z.h && z.y < c.cy + c.h;
+      const libre = c => !VEDADAS.some(z => choca(c, z));
       const encajar = c => {
         c.cx = Math.max(MARGEN, Math.min(c.cx, ancho - c.w - MARGEN));
         c.cy = Math.max(MARGEN, Math.min(c.cy, alto - c.h - MARGEN));
-        if (c.cy + c.h > ZONA_FIJA.y && c.cx < ZONA_FIJA.x + ZONA_FIJA.w) {
-          c.cy = Math.max(MARGEN, ZONA_FIJA.y - c.h - 10);
+        // Salir de cada zona vedada por el lado que menos mueva la caja y que
+        // la deje dentro del lienzo.
+        for (const z of VEDADAS) {
+          if (!choca(c, z)) continue;
+          const salidas = [
+            { cx: z.x - c.w - 12, cy: c.cy },
+            { cx: z.x + z.w + 12, cy: c.cy },
+            { cx: c.cx, cy: z.y - c.h - 12 },
+            { cx: c.cx, cy: z.y + z.h + 12 },
+          ].filter(o => o.cx >= MARGEN && o.cx + c.w <= ancho - MARGEN &&
+                        o.cy >= MARGEN && o.cy + c.h <= alto - MARGEN);
+          if (!salidas.length) continue;
+          salidas.sort((a, b) =>
+            (Math.abs(a.cx - c.cx) + Math.abs(a.cy - c.cy)) -
+            (Math.abs(b.cx - c.cx) + Math.abs(b.cy - c.cy)));
+          c.cx = salidas[0].cx; c.cy = salidas[0].cy;
         }
         // Apartarse de lo que el paso pide no tapar: el componente del que se
         // está hablando tiene que verse mientras se habla de él.
@@ -119,7 +141,7 @@ export function crearRotulos(capa) {
             { cx: c.cx, cy: z.y - c.h - 16 },
           ].filter(o => o.cx >= MARGEN && o.cx + c.w <= ancho - MARGEN &&
                         o.cy >= MARGEN && o.cy + c.h <= alto - MARGEN &&
-                        !(o.cy + c.h > ZONA_FIJA.y && o.cx < ZONA_FIJA.x + ZONA_FIJA.w));
+                        libre({ ...c, cx: o.cx, cy: o.cy }));
           if (!opciones.length) continue;
           // la que menos mueva el rótulo respecto a donde estaba
           opciones.sort((a, b) =>
@@ -130,23 +152,42 @@ export function crearRotulos(capa) {
       };
       for (const c of cajas) encajar(c);
 
+      // Despegar las que se solapen. Se colocan de arriba abajo y cada una
+      // busca el primer sitio libre: debajo de la que estorba, encima, a su
+      // derecha o a su izquierda, y se queda con el que menos la mueva. Antes
+      // se empujaba solo una vez y, con el panel y la franja vedados, dos
+      // fichas podían quedarse una encima de otra; lo canta `capturas.mjs`.
       cajas.sort((a, b) => a.cy - b.cy);
-      for (let paso = 0; paso < 2; paso++) {
-        for (let i = 0; i < cajas.length; i++) {
-          for (let j = i + 1; j < cajas.length; j++) {
-            const a = cajas[i], b = cajas[j];
-            const chocan = a.cx < b.cx + b.w && b.cx < a.cx + a.w &&
-                           a.cy < b.cy + b.h && b.cy < a.cy + a.h;
-            if (!chocan) continue;
-            // se separan en horizontal si hay sitio: mueve menos la vista que
-            // apilarlas, y deja el circuito visible entre las dos
-            const aIzq = a.cx + a.w / 2 < b.cx + b.w / 2;
-            const destino = aIzq ? a.cx + a.w + 16 : a.cx - b.w - 16;
-            if (destino >= MARGEN && destino + b.w <= ancho - MARGEN) b.cx = destino;
-            else b.cy = a.cy + a.h + 14;
-            encajar(b);
+      const solapa = (a, b) => a.cx < b.cx + b.w && b.cx < a.cx + a.w &&
+                               a.cy < b.cy + b.h && b.cy < a.cy + a.h;
+      const colocadas = [];
+      for (const c of cajas) {
+        for (let intento = 0; intento < 8; intento++) {
+          const choque = colocadas.find(o => solapa(c, o));
+          if (!choque) break;
+          const candidatos = [
+            { cx: c.cx, cy: choque.cy + choque.h + 14 },
+            { cx: c.cx, cy: choque.cy - c.h - 14 },
+            { cx: choque.cx + choque.w + 14, cy: c.cy },
+            { cx: choque.cx - c.w - 14, cy: c.cy },
+          ].filter(o => o.cx >= MARGEN && o.cx + c.w <= ancho - MARGEN &&
+                        o.cy >= MARGEN && o.cy + c.h <= alto - MARGEN &&
+                        libre({ ...c, cx: o.cx, cy: o.cy }) &&
+                        !colocadas.some(o2 => solapa({ ...c, cx: o.cx, cy: o.cy }, o2)));
+          if (!candidatos.length) {
+            // Nada libre del todo: al menos salir de encima de la que estorba.
+            const abajo = choque.cy + choque.h + 14;
+            if (abajo + c.h <= alto - MARGEN) c.cy = abajo;
+            else c.cy = Math.max(MARGEN, choque.cy - c.h - 14);
+            encajar(c);
+            break;
           }
+          candidatos.sort((a, b) =>
+            (Math.abs(a.cx - c.cx) + Math.abs(a.cy - c.cy)) -
+            (Math.abs(b.cx - c.cx) + Math.abs(b.cy - c.cy)));
+          c.cx = candidatos[0].cx; c.cy = candidatos[0].cy;
         }
+        colocadas.push(c);
       }
 
       for (const c of cajas) {

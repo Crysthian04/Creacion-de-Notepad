@@ -46,14 +46,16 @@ const medirTextos = () => {
     if (px < 24) malos.push({ tipo: 'html', sel: nombre(el), px,
                               texto: el.textContent.trim().slice(0, 40) });
   }
-  // SVG: su escala es la del escenario por la del viewBox
+  // SVG: la escala de CADA texto, no la del viewBox. El dibujo va dentro de un
+  // grupo con `translate` + `scale` que lo encaja en la zona libre, y la matriz
+  // de la raíz no lo incluye: medido con la de la raíz, un texto encogido se
+  // daba por bueno.
   const svg = document.querySelector('.svg2d');
   if (svg && visible(svg)) {
-    const vb = svg.viewBox.baseVal;
-    const cr = svg.getBoundingClientRect();
-    const k = Math.min(cr.width / vb.width, cr.height / vb.height);
     for (const t of svg.querySelectorAll('text')) {
       if (!t.textContent.trim()) continue;
+      const m = t.getScreenCTM();
+      const k = m ? Math.hypot(m.a, m.b) : 1;
       const px = parseFloat(getComputedStyle(t).fontSize) * k;
       vistos.push({ tipo: 'svg', sel: t.getAttribute('class') || 'text', px });
       if (px < 24) malos.push({ tipo: 'svg', sel: t.getAttribute('class') || 'text', px,
@@ -108,22 +110,39 @@ const medirChoques = () => {
     // un defecto. Lo que no puede solaparse son las cajas: tarjetas, rótulos y
     // bloques, que sí tienen fondo.
     if (getComputedStyle(el).display === 'inline') continue;
+    // Lo que cuenta es lo que SE VE: si un antepasado recorta (overflow), la
+    // caja se corta contra él. Sin esto, una ficha de la franja recortada
+    // seguía midiendo entera y chocaba con el separador de al lado.
     const r = el.getBoundingClientRect();
+    let x0 = r.left, y0 = r.top, x1 = r.right, y1 = r.bottom;
+    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+      const s = getComputedStyle(p);
+      if (s.overflow === 'visible' && s.overflowX === 'visible' &&
+          s.overflowY === 'visible') continue;
+      const rp = p.getBoundingClientRect();
+      x0 = Math.max(x0, rp.left); y0 = Math.max(y0, rp.top);
+      x1 = Math.min(x1, rp.right); y1 = Math.min(y1, rp.bottom);
+    }
+    if (x1 - x0 < 1 || y1 - y0 < 1) continue;
     cajas.push({ el, nom: nombre(el), texto: el.textContent.trim().slice(0, 30),
-                 x: r.left, y: r.top, w: r.width, h: r.height, tipo: 'html' });
+                 x: x0, y: y0, w: x1 - x0, h: y1 - y0, tipo: 'html' });
   }
 
   const svg = document.querySelector('.svg2d');
   const tubos = [], formas = [], puntos = [];
   if (svg && visible(svg)) {
-    const m = svg.getScreenCTM();
+    // La matriz se toma de CADA elemento: el dibujo vive dentro de un grupo con
+    // `translate` + `scale` y la de la raíz no lo tiene en cuenta.
+    const matriz = el => el.getScreenCTM() || svg.getScreenCTM();
+    let m = matriz(svg);
     const aPantalla = (x, y) => {
       const pt = svg.createSVGPoint(); pt.x = x; pt.y = y;
       const q = pt.matrixTransform(m);
       return { x: q.x, y: q.y };
     };
-    const k = Math.hypot(m.a, m.b);
+    let k = Math.hypot(m.a, m.b);
     for (const t of svg.querySelectorAll('text')) {
+      m = matriz(t); k = Math.hypot(m.a, m.b);
       const txt = dibujado(t);
       if (!txt || !visible(t)) continue;
       const cs = getComputedStyle(t);
@@ -145,6 +164,7 @@ const medirChoques = () => {
     // ficha opaca encima del condensador se ve igual de mal que dos textos
     // superpuestos, y la comprobación anterior no lo miraba.
     for (const f of svg.querySelectorAll('.svg2d__forma, .svg2d__bloque')) {
+      m = matriz(f);
       const b = f.getBBox();
       const a1 = aPantalla(b.x, b.y), a2 = aPantalla(b.x + b.width, b.y + b.height);
       formas.push({ nom: f.dataset.que || f.getAttribute('class'),
@@ -154,6 +174,7 @@ const medirChoques = () => {
     // Los puntos de sensor también son obstáculos: en la escena 4 pisaban los
     // rótulos «Condensador» y «Evaporador» y la comprobación no los miraba.
     for (const pt of svg.querySelectorAll('.svg2d__sensor')) {
+      m = matriz(pt);
       const b = pt.getBBox();
       const a1 = aPantalla(b.x, b.y), a2 = aPantalla(b.x + b.width, b.y + b.height);
       puntos.push({ x: Math.min(a1.x, a2.x), y: Math.min(a1.y, a2.y),
@@ -161,6 +182,7 @@ const medirChoques = () => {
                     nom: (pt.textContent || 'sensor').trim() });
     }
     for (const tu of svg.querySelectorAll('.svg2d__tubo')) {
+      m = matriz(tu); k = Math.hypot(m.a, m.b);
       const largo = tu.getTotalLength();
       const grosor = parseFloat(getComputedStyle(tu).strokeWidth || '10') * k / 2;
       for (let d = 0; d <= largo; d += 6) {
@@ -174,6 +196,27 @@ const medirChoques = () => {
   const choques = [];
   const solapan = (a, b) => a.x < b.x + b.w - HOLGURA && b.x < a.x + a.w - HOLGURA &&
                             a.y < b.y + b.h - HOLGURA && b.y < a.y + a.h - HOLGURA;
+  // Las tarjetas de los rótulos tienen FONDO: una encima de otra esconde su
+  // texto aunque las líneas se intercalen y ninguna caja de tinta se solape.
+  // Por eso se comparan como bloques opacos, igual que las fichas del SVG.
+  const opacos = [];
+  for (const el of document.querySelectorAll('.rotulo__caja')) {
+    if (!visible(el)) continue;
+    const r = el.getBoundingClientRect();
+    opacos.push({ el, nom: 'tarjeta de rótulo', texto: el.textContent.trim().slice(0, 24),
+                  x: r.left, y: r.top, w: r.width, h: r.height });
+  }
+  for (let i = 0; i < opacos.length; i++) {
+    for (let j = i + 1; j < opacos.length; j++) {
+      const a = opacos[i], b = opacos[j];
+      if (a.x < b.x + b.w - HOLGURA && b.x < a.x + a.w - HOLGURA &&
+          a.y < b.y + b.h - HOLGURA && b.y < a.y + a.h - HOLGURA) {
+        choques.push({ clase: 'tarjeta de rótulo encima de otra', a: a.nom, b: b.nom,
+                       ta: a.texto, tb: b.texto });
+      }
+    }
+  }
+
   for (let i = 0; i < cajas.length; i++) {
     for (let j = i + 1; j < cajas.length; j++) {
       const a = cajas[i], b = cajas[j];
@@ -254,18 +297,29 @@ const medirChoques = () => {
     if (/ficha|rótulo/.test(b.nom)) continue;
     for (const c of cajas) {
       if (c.tipo !== 'svg') continue;
-      if (solapan(c, b)) {
+      // Un texto DENTRO del cuerpo es un rótulo puesto ahí a propósito (el
+      // nombre de una zona dentro de su rectángulo). Lo que no puede pasar es
+      // que lo pise a medias, como «Compresor» metiéndose en su círculo.
+      const dentro = c.x >= b.x - HOLGURA && c.x + c.w <= b.x + b.w + HOLGURA &&
+                     c.y >= b.y - HOLGURA && c.y + c.h <= b.y + b.h + HOLGURA;
+      if (!dentro && solapan(c, b)) {
         choques.push({ clase: 'texto contra el cuerpo de un componente',
                        a: c.nom, b: b.nom, ta: c.texto, tb: b.nom });
       }
     }
   }
-  // fichas y rótulos contra las formas de los componentes
+  // Fichas y rótulos contra las formas de los componentes. Una forma DENTRO de
+  // otra no es un choque: en el plano, las tres cámaras están dentro del
+  // pasillo de servicio, que es donde están de verdad.
+  const contenida = (a, b) => a.x >= b.x - HOLGURA && a.y >= b.y - HOLGURA &&
+                              a.x + a.w <= b.x + b.w + HOLGURA &&
+                              a.y + a.h <= b.y + b.h + HOLGURA;
   for (let i = 0; i < formas.length; i++) {
     for (let j = i + 1; j < formas.length; j++) {
-      if (solapan(formas[i], formas[j])) {
-        choques.push({ clase: 'forma contra forma', a: formas[i].nom, b: formas[j].nom,
-                       ta: '', tb: '' });
+      const a = formas[i], b = formas[j];
+      if (contenida(a, b) || contenida(b, a)) continue;
+      if (solapan(a, b)) {
+        choques.push({ clase: 'forma contra forma', a: a.nom, b: b.nom, ta: '', tb: '' });
       }
     }
   }
@@ -295,8 +349,35 @@ const medirDesbordes = () => {
   };
   revisar('#panel');
   revisar('#franja');
+  // La ayuda no se miraba: la columna de colores se salía por abajo y como
+  // tiene overflow oculto no se veía en ninguna medida, solo en la captura.
+  revisar('#ayuda');
   revisar('#fdd-ve');
   revisar('#fdd-modelo');
+  return fuera;
+};
+
+/**
+ * El panel flota ENCIMA del 3D, así que puede tapar aquello de lo que habla el
+ * paso. Se compara dónde cae cada componente protegido con dónde está el panel
+ * y la franja. Lo pide la auditoría de las correcciones de C2.
+ */
+const medirTapados = () => {
+  const z = window.__modelo.zonas ? window.__modelo.zonas() : null;
+  if (!z) return [];
+  const solapa = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w &&
+                           a.y < b.y + b.h && b.y < a.y + a.h;
+  const fuera = [];
+  for (const c of z.protegidas) {
+    for (const f of z.flotantes) {
+      if (!solapa(c, f)) continue;
+      // Cuánto del componente queda debajo
+      const ancho = Math.min(c.x + c.w, f.x + f.w) - Math.max(c.x, f.x);
+      const alto = Math.min(c.y + c.h, f.y + f.h) - Math.max(c.y, f.y);
+      fuera.push({ componente: c.id,
+                   parte: Math.round(100 * (ancho * alto) / (c.w * c.h)) });
+    }
+  }
   return fuera;
 };
 
@@ -315,6 +396,9 @@ const medirFps = async (pagina, ms = 2000) => pagina.evaluate(async d => {
 
 const navegador = await chromium.launch();
 await mkdir(r('capturas'), { recursive: true });
+/** Prefijo de las capturas: la compuerta que las genera. */
+const COMPUERTA = 'c3';
+
 const informe = { pasos: [], fps: {}, carga: null, tamanos: [], errores: [] };
 
 const pagina = await navegador.newPage({ viewport: { width: 1280, height: 720 },
@@ -348,12 +432,13 @@ for (const tema of ['claro', 'oscuro']) {
                reserva: !!x.paso?.reserva };
     });
     if (tema === 'oscuro' && !CON_OSCURO.has(info.escena)) continue;
-    const nombre = `c2-${info.id}-${tema}.png`;
+    const nombre = `${COMPUERTA}-${info.id}-${tema}.png`;
     await pagina.screenshot({ path: r('capturas/' + nombre) });
     const m = await pagina.evaluate(medirTextos);
     const d = await pagina.evaluate(medirDesbordes);
     const ch = await pagina.evaluate(medirChoques);
-    informe.tamanos.push({ paso: info.id, tema, ...m, desbordes: d, choques: ch });
+    const tap = await pagina.evaluate(medirTapados);
+    informe.tamanos.push({ paso: info.id, tema, ...m, desbordes: d, choques: ch, tapados: tap });
     if (tema === 'claro') {
       informe.pasos.push({ id: info.id, archivo: nombre, escena: info.escena,
                            reserva: info.reserva });
@@ -365,7 +450,7 @@ for (const tema of ['claro', 'oscuro']) {
 // La auditoría pide comparar cada escena con la 1. Se mide en el primer paso
 // de cada escena que dibuje algo en 3D.
 informe.coste = [];
-for (const esc of [1, 4]) {
+for (const esc of [1, 2, 3, 4]) {
   const j = await pagina.evaluate(e =>
     window.__modelo.lista.findIndex(x => x.escena.n === e && x.paso), esc);
   if (j < 0) continue;
@@ -398,7 +483,7 @@ for (const { esc, i, id } of pasos2d) {
     const clave = `${esc}-${tema}`;
     if (!retratado.has(clave)) {
       retratado.add(clave);
-      await pagina.screenshot({ path: r(`capturas/c2-respaldo2d-e${esc}-${tema}.png`) });
+      await pagina.screenshot({ path: r(`capturas/${COMPUERTA}-respaldo2d-e${esc}-${tema}.png`) });
     }
     informe.tamanos.push({ paso: `respaldo2d-${id || 'e' + esc}`, tema,
                            ...(await pagina.evaluate(medirTextos)),
@@ -411,7 +496,7 @@ for (const { esc, i, id } of pasos2d) {
 await pagina.evaluate(() => window.__modelo.tema('claro'));
 await pagina.keyboard.press('h');
 await pagina.waitForTimeout(200);
-await pagina.screenshot({ path: r('capturas/c2-ayuda-claro.png') });
+await pagina.screenshot({ path: r(`capturas/${COMPUERTA}-ayuda-claro.png`) });
 informe.tamanos.push({ paso: 'ayuda', tema: 'claro', ...(await pagina.evaluate(medirTextos)),
                        desbordes: [], choques: [] });
 await pagina.keyboard.press('h');
@@ -433,6 +518,8 @@ const desbordes = informe.tamanos.flatMap(t =>
   (t.desbordes || []).map(d => ({ ...d, paso: t.paso, tema: t.tema })));
 const choques = informe.tamanos.flatMap(t =>
   (t.choques || []).map(c => ({ ...c, paso: t.paso, tema: t.tema })));
+const tapados = informe.tamanos.flatMap(t =>
+  (t.tapados || []).map(c => ({ ...c, paso: t.paso, tema: t.tema })));
 const minimoGlobal = Math.min(...informe.tamanos.filter(t => t.minimo).map(t => t.minimo));
 const com = x => String(x).replace('.', ',');
 
@@ -514,6 +601,17 @@ ${desbordes.length === 0 ? 'Cumple.' :
   '| pantalla | tema | contenedor | elemento | se sale (px) | texto |\n|---|---|---|---|---|---|\n' +
   desbordes.map(d => `| ${d.paso} | ${d.tema} | \`${d.donde}\` | \`${d.que}\` | ${d.por} | ${d.texto} |`).join('\n')}
 
+## Componentes tapados por el panel flotante
+
+El panel flota encima del 3D, así que puede taparle al público justo aquello de
+lo que se está hablando. En cada paso se compara dónde cae cada componente que
+el paso declara como protegido con dónde están el panel y la franja.
+
+| | |
+|---|---|
+| Componentes tapados | **${tapados.length}** |
+${tapados.length ? tapados.map(t => `- ${t.paso} (${t.tema}): «${t.componente}» tapado al ${t.parte} %`).join('\n') : 'Ninguno.'}
+
 ## Choques entre textos y contra las tuberías
 
 Se comparan todas las cajas de texto visibles entre sí, y las del SVG de
@@ -550,8 +648,8 @@ vista 2D de respaldo (2 temas) y la ayuda. Todas a 1280 × 720, en \`capturas/\`
 
 ${informe.pasos.map(p => `- \`${p.archivo}\`${p.reserva ? ' (paso de reserva)' : ''}`).join('\n')}
 - las escenas 1 y 4, además, en tema oscuro (\`-oscuro.png\`)
-- \`c2-respaldo2d-e1-claro.png\`, \`c2-respaldo2d-e1-oscuro.png\` (escena 1 sin WebGL)\n- \`c2-respaldo2d-e4-claro.png\`, \`c2-respaldo2d-e4-oscuro.png\` (escena 4 sin WebGL)
-- \`c2-ayuda-claro.png\`
+- \`${COMPUERTA}-respaldo2d-e1-claro.png\` y las de las escenas 2, 3 y 4 (sin WebGL)
+- \`${COMPUERTA}-ayuda-claro.png\`
 `;
 await writeFile(r('MEDICIONES.md'), md, 'utf8');
 
@@ -563,7 +661,13 @@ if (malos.length) {
     console.log(`  ${m.paso}/${m.tema} ${m.sel} ${m.px.toFixed(1)}px "${m.texto}"`);
   }
 }
-console.log(`desbordes: ${desbordes.length} · choques: ${choques.length}`);
+console.log(`desbordes: ${desbordes.length} · choques: ${choques.length} · ` +
+            `componentes tapados por el panel: ${tapados.length}`);
+if (tapados.length) {
+  for (const t of tapados.slice(0, 8)) {
+    console.log(`  ${t.paso}/${t.tema} «${t.componente}» tapado al ${t.parte} %`);
+  }
+}
 if (choques.length) {
   for (const c of choques.slice(0, 10)) {
     console.log(`  ${c.paso}/${c.tema} ${c.clase}: "${c.ta}" vs "${c.tb}"`);
@@ -578,4 +682,4 @@ console.log(`plano: ${informe.plano.ok ? 'consistente' : 'INCONSISTENTE'} · ` +
             `errores de consola: ${informe.errores.length}`);
 if (informe.errores.length) for (const e of informe.errores.slice(0, 6)) console.log('  ' + e);
 process.exit(malos.length === 0 && desbordes.length === 0 && choques.length === 0 &&
-             informe.errores.length === 0 && informe.plano.ok ? 0 : 1);
+             tapados.length === 0 && informe.errores.length === 0 && informe.plano.ok ? 0 : 1);

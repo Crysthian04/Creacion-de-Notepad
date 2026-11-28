@@ -15,6 +15,8 @@ import { CICLO_RF01, BALANCE_RF01, COMPONENTES_RF01, SUPUESTOS_RF01, METODO_RF01
          FDD_CIFRAS, AVISO_ENFRIADORA, num, numMil } from '../src/datos/cifras.js';
 import { ORIGENES } from '../src/datos/tema.js';
 import { PLANO, validarPlano } from '../src/datos/plano.js';
+import { EQUIPOS, CRITICIDAD, MODOS_F1 } from '../src/datos/equipos.js';
+import { ANTES, DESPUES, TRAZABILIDAD } from '../src/datos/respuesta.js';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 const sello = k => ORIGENES[k] ? ORIGENES[k].etiqueta : k;
@@ -63,6 +65,39 @@ const DONDE_FDD = {
 for (const [k, v] of Object.entries(FDD_CIFRAS)) {
   anota(num(v.valor, 4), v.unidad, v.origen, v.fuente, DONDE_FDD[k] || 'escena 4', v.que);
 }
+
+// --- escena 2: los equipos, la criticidad y los modos ----------------------
+for (const [cod, e] of Object.entries(EQUIPOS)) {
+  anota('—', '—', e.origen, e.fuente, 'escena 2 · pasos 3 y 4',
+        `${cod} · ${e.modelo} · ${e.refrigerante}`);
+}
+for (const c of CRITICIDAD) {
+  anota(String(c.criticidad), '—', 'calculado', 'tabla 7.3', 'escena 2 · paso 5',
+        `${c.f} ${c.nombre} (${c.equipos}): ${c.clase}`);
+}
+for (const m of MODOS_F1) {
+  anota(String(m.npr), 'NPR', 'calculado', 'tabla 8.5', 'escena 2 · paso 6',
+        `${m.cod} · ${m.que} (S ${m.s} · O ${m.o} · D ${m.d})`);
+}
+
+// --- escena 3: los tiempos de la respuesta --------------------------------
+for (const h of ANTES.hechos) {
+  anota('—', '—', h.origen, h.fuente, 'escena 3 · paso 1', h.texto);
+}
+for (const h of DESPUES.hitos) {
+  anota(String(h.t), 'min', h.origen, h.fuente, 'escena 3 · pasos 2 a 4',
+        `${h.titulo}: ${h.detalle}`);
+}
+anota(String(DESPUES.margen.minutos), 'min', DESPUES.margen.origen, DESPUES.margen.fuente,
+      'escena 3 · paso 4',
+      `Margen del protocolo con cama de hielo, de las ${DESPUES.margen.deQuien}`);
+anota('—', '—', DESPUES.congelado.origen, DESPUES.congelado.fuente, 'escena 3 · paso 4',
+      DESPUES.congelado.texto);
+anota(TRAZABILIDAD.indicador.meta, '—', TRAZABILIDAD.indicador.origen,
+      TRAZABILIDAD.indicador.fuente, 'escena 3 · paso 5',
+      `Meta del indicador «${TRAZABILIDAD.indicador.nombre}»`);
+anota('—', '—', TRAZABILIDAD.hoy.origen, TRAZABILIDAD.hoy.fuente, 'escena 3 · paso 5',
+      TRAZABILIDAD.hoy.texto);
 
 // --- lo que no es cifra pero lleva sello ----------------------------------
 for (const c of COMPONENTES_RF01) {

@@ -28,7 +28,10 @@ export const PLANO = {
     { id: 'juegos',   nombre: 'Área de juegos',  x: 13.0, z: 0.0,  ancho: 11.0, fondo: 6.0 },
     { id: 'mostrador',nombre: 'Mostrador',       x: 0.0,  z: 9.5,  ancho: 13.0, fondo: 2.5 },
     { id: 'cocina',   nombre: 'Cocina',          x: 0.0,  z: 12.0, ancho: 16.0, fondo: 4.0 },
-    { id: 'servicio', nombre: 'Pasillo de servicio', x: 16.0, z: 6.0, ancho: 8.0, fondo: 10.0 },
+    // `corto` es para la vista 2D: el nombre entero mide más que el ancho de
+    // la zona y se salía encima de las cámaras.
+    { id: 'servicio', nombre: 'Pasillo de servicio', corto: 'Servicio',
+      x: 16.0, z: 6.0, ancho: 8.0, fondo: 10.0 },
   ],
 
   // Las tres cámaras, con su puerta. `servicio` es lo que declara la tabla 3.1.

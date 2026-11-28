@@ -253,8 +253,29 @@ export function crearEscena4() {
     agua:        new THREE.Vector3(2.9, -2.75, 0),
   };
 
+  const _v = new THREE.Vector3(), _d = new THREE.Vector3();
+
   return {
     raiz, anclas, sensores, ventiladores,
+
+    /**
+     * Dónde cae un componente en la pantalla, en píxeles del lienzo. Con el 3D
+     * a pantalla completa hace falta para comprobar que el panel flotante no
+     * tapa aquello de lo que se está hablando. Mismo cálculo que en la escena 1.
+     */
+    zona(id, camara, ancho, alto) {
+      const centro = SITIO[id];
+      const r = RADIO_ANILLO[id];
+      if (!centro || !r) return null;
+      _v.copy(centro).project(camara);
+      const cx = (_v.x * 0.5 + 0.5) * ancho;
+      const cy = (-_v.y * 0.5 + 0.5) * alto;
+      camara.getWorldDirection(_d);
+      _d.cross(camara.up).normalize().multiplyScalar(r);
+      _v.copy(centro).add(_d).project(camara);
+      const rx = Math.abs((_v.x * 0.5 + 0.5) * ancho - cx);
+      return { x: cx - rx, y: cy - rx, w: rx * 2, h: rx * 2, id };
+    },
 
     aplicarTema(tema) {
       mats.metal.color.set(tema.metal);

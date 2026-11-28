@@ -33,57 +33,53 @@
   html, body { height: 100%; overflow: hidden; background: #000; }
   body { font-family: var(--sans); }
 
+  /* DISTRIBUCIÓN «ESCENARIO COMPLETO» (auditoría de las correcciones de C2)
+     El 3D ocupa la pantalla entera, sin caja, sin bordes redondeados y sin
+     margen: es el escenario. El panel de texto y la franja FLOTAN encima. Para
+     que el panel no tape aquello de lo que se está hablando, la cámara desplaza
+     su centro hacia la zona libre con `setViewOffset` y los rótulos tratan el
+     panel y la franja como zonas vedadas. */
   #escenario {
     position: absolute; left: 50%; top: 50%;
     width: 1920px; height: 1080px;
     transform-origin: center center;
     background: var(--fondo); color: var(--texto);
-    display: grid;
-    grid-template-columns: 1fr 538px;
-    grid-template-rows: 1fr 84px;
-    column-gap: 36px;
-    padding: 36px 36px 0 36px;
   }
 
-  /* ---- zona 3D ---- */
-  #zona3d { position: relative; grid-row: 1; grid-column: 1; min-width: 0; }
+  /* ---- zona 3D: toda la pantalla ---- */
+  #zona3d { position: absolute; inset: 0; }
   #lienzo3d, #lienzo2d {
     position: absolute; inset: 0; width: 100%; height: 100%;
-    border-radius: 14px; overflow: hidden; display: block;
+    overflow: hidden; display: block;
   }
-  /* En la escena 4 la zona se parte en dos: el 3D a la izquierda y las
-     tarjetas del FDD a la derecha. Las tarjetas NO van encima del 3D: son
-     hermanas suyas, para no tapar la máquina. */
+  /* Las dos tarjetas del FDD viven DENTRO del panel flotante: la enfriadora
+     ocupa el centro de la pantalla y el texto del paso y el diagnóstico van
+     juntos en la misma columna. */
   #fdd { display: none; }
-  /* `width: auto` NO vale aquí: un <canvas> es un elemento reemplazado y con
-     `auto` usa su ancho intrínseco (el atributo width), ignorando el `right`.
-     Hay que darle el ancho calculado. */
-  /* 560 px de columna y no 500: con 520 de ancho útil, cada residuo y cada
-     lectura caben en UNA línea a 36 px. Con la columna estrecha ocupaban dos y
-     el contenido se salía de la tarjeta. Al 3D le quedan 714 px, que siguen
-     bastando para ver la máquina entera. */
-  .zona3d--fdd #lienzo3d, .zona3d--fdd #lienzo2d {
-    right: 560px; width: calc(100% - 560px);
-  }
-  .zona3d--fdd #capa-rotulos { right: 560px; }
-  .zona3d--fdd #rotulo-fijo { max-width: calc(100% - 580px); }
-  .zona3d--fdd #fdd {
-    display: flex; flex-direction: column; gap: 14px;
-    position: absolute; top: 0; right: 0; bottom: 0; width: 546px;
+  .escenario--fdd #fdd {
+    display: flex; flex-direction: column; gap: 12px; min-height: 0; flex: 1 1 auto;
   }
   .fdd__tarjeta {
-    background: var(--panel); border: 2px solid var(--linea); border-radius: 14px;
-    padding: 16px 20px; overflow: hidden; display: flex; flex-direction: column;
+    background: color-mix(in srgb, var(--fondo) 70%, transparent);
+    border: 2px solid var(--linea); border-radius: 14px;
+    padding: 14px 18px; overflow: hidden; display: flex; flex-direction: column;
   }
   /* Las dos se reparten el alto y ninguna crece a costa de la otra: el
      contenido está acotado (tres residuos como mucho, nombres cortos en las
      lecturas) para que quepa sin recortes. */
-  #fdd-ve { flex: 45 1 0; min-height: 0; }
-  #fdd-modelo { flex: 55 1 0; min-height: 0; }
+  /* Las tarjetas miden lo que mide su contenido. Repartiendo el alto sobrante
+     (`flex: 45/55`) se encogían por debajo de lo que necesitaban y el pie de
+     una se montaba sobre el encabezado de la otra. */
+  #fdd-ve, #fdd-modelo { flex: 0 0 auto; min-height: 0; }
   .fdd__h { font-size: var(--t-min); font-weight: 700; margin-bottom: 10px;
     display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
     white-space: nowrap; }
   .fdd__cuenta { font-size: var(--t-min); font-weight: 600; color: var(--textoTenue); }
+  /* El reloj del navegador no resuelve una sola llamada, así que a veces el
+     tiempo es la media de 50. Se dice, para no presentarlo como una medición
+     única. Va en su propia línea: en la cabecera no cabía. */
+  .fdd__repeticiones { font-size: var(--t-min); font-weight: 600;
+    color: var(--textoTenue); margin: -4px 0 10px 0; }
   .fdd__lista { list-style: none; display: flex; flex-direction: column; gap: 9px; }
   .fdd__res { display: flex; justify-content: space-between; gap: 14px;
     font-size: var(--t-min); line-height: 1.12; }
@@ -98,18 +94,21 @@
   /* Marca visible de que se está mirando sin ruido de instrumento. */
   .fdd__pie--sinruido { color: var(--texto); }
   .fdd__pie--sinruido b { color: var(--senalado); }
-  .fdd__pie { margin-top: auto; padding-top: 10px; font-size: var(--t-min);
-    color: var(--textoTenue); line-height: 1.18; }
-  .fdd__votos { display: grid; grid-template-columns: repeat(25, 1fr); gap: 4px;
-    margin-bottom: 12px; }
-  .fdd__voto { display: block; width: 100%; aspect-ratio: 1; border-radius: 3px; }
+  .fdd__pie { margin-top: auto; padding-top: 6px; font-size: var(--t-min);
+    color: var(--textoTenue); line-height: 1.15; }
+  .fdd__votos { display: grid; grid-template-columns: repeat(25, 1fr); gap: 3px;
+    margin-bottom: 10px; }
+  /* Las casillas no son cuadradas del todo: con `aspect-ratio: 1` las cuatro
+     filas ocupaban 85 px del panel flotante y echaban fuera la lista de
+     lecturas. Siguen siendo 100, una por árbol. */
+  .fdd__voto { display: block; width: 100%; height: 13px; border-radius: 3px; }
   .fdd__voto--gana { background: var(--baja); }
   .fdd__voto--otro { background: var(--linea); }
-  .fdd__clase { font-size: 40px; font-weight: 700; line-height: 1.08; }
+  .fdd__clase { font-size: 40px; font-weight: 700; line-height: 1.06; }
   .fdd__clase--una { color: var(--textoTenue); }
   .fdd__clase--no { color: var(--alarma); }
   .fdd__sub { display: block; font-size: var(--t-min); font-weight: 600;
-    color: var(--textoTenue); margin-top: 6px; }
+    color: var(--textoTenue); margin-top: 4px; line-height: 1.12; }
   .fdd__lecturas { list-style: none; margin-top: 8px; display: flex;
     flex-direction: column; gap: 2px; font-size: var(--t-min); color: var(--textoTenue);
     line-height: 1.1; }
@@ -149,7 +148,11 @@
   .rotulo--baja .rotulo__hilo { background: var(--baja); opacity: .75; }
   .rotulo__caja {
     position: absolute; left: 22px; top: -26px; display: block;
-    white-space: nowrap;
+    /* Los modelos de placa son largos («Carrier WeatherMaker 50TC-A12A1A5A0A0A0»)
+       y en una sola línea la tarjeta cruzaba media pantalla. Se parte, pero con
+       `width: max-content`: el contenedor del rótulo mide 0 y sin esto el texto
+       se partía palabra por palabra. */
+    white-space: normal; width: max-content; max-width: 520px;
     background: var(--tarjeta); color: var(--tarjetaTexto);
     border-radius: 12px; padding: 13px 18px 11px 18px;
     box-shadow: 0 10px 28px rgba(0, 0, 0, .28);
@@ -175,17 +178,22 @@
 
   /* ---- rótulo fijo de la escena ---- */
   #rotulo-fijo {
-    position: absolute; left: 20px; bottom: 20px; max-width: 70%;
+    position: absolute; left: 32px; bottom: 92px; max-width: 56%;
     background: var(--tarjeta); color: var(--tarjetaTexto);
     font-size: var(--t-min); font-weight: 600; line-height: 1.2;
     padding: 14px 20px; border-radius: 12px;
   }
 
-  /* ---- panel derecho ---- */
+  /* ---- panel flotante, a la derecha y encima del 3D ----
+     640 de 1920 es el 33,3 %: por debajo del 34 % que fija la auditoría. El
+     fondo es semitransparente para que se vea que el 3D sigue detrás. */
   #panel {
-    grid-row: 1; grid-column: 2; background: var(--panel);
-    border: 2px solid var(--linea); border-radius: 14px;
-    padding: 30px 28px; display: flex; flex-direction: column; gap: 20px;
+    position: absolute; right: 32px; top: 26px; bottom: 88px; width: 640px;
+    z-index: 5;
+    background: color-mix(in srgb, var(--panel) 90%, transparent);
+    border: 2px solid var(--linea); border-radius: 18px;
+    box-shadow: 0 20px 54px rgba(0, 0, 0, .16);
+    padding: 26px 26px; display: flex; flex-direction: column; gap: 18px;
     overflow: hidden;
   }
   #panel-titulo {
@@ -205,18 +213,36 @@
   }
   #panel-sellos { margin-top: auto; padding-top: 16px; border-top: 2px solid var(--linea);
     display: flex; flex-direction: column; gap: 12px; }
+  /* En la escena 4 el panel lleva además las dos tarjetas: el bloque de sellos
+     se queda en una línea de fichas, sin título. El origen sigue a la vista
+     también en la franja. */
+  .escenario--fdd #panel-sellos { padding-top: 10px; gap: 0; }
+  .escenario--fdd .panel__sellos-t { display: none; }
+  .escenario--fdd #panel { gap: 8px; padding: 20px 24px; }
+  /* Los últimos píxeles del paso más cargado (tres residuos, cien casillas,
+     clase, confianza y la línea de «media de 50 repeticiones»). */
+  .escenario--fdd .fdd__h { margin-bottom: 6px; }
+  .escenario--fdd .fdd__lista { gap: 7px; }
+  .escenario--fdd .fdd__votos { margin-bottom: 8px; }
+  .escenario--fdd #panel-frases { gap: 12px; }
+  .escenario--fdd .frase { line-height: 1.16; }
+  .escenario--fdd .fdd__tarjeta { padding: 12px 16px; }
+  .escenario--fdd #panel-titulo { font-size: 44px; line-height: 1.04; }
+  .escenario--fdd .fdd__clase { font-size: 38px; }
   .panel__sellos-t { font-size: var(--t-min); color: var(--textoTenue); }
   .panel__sellos-f { display: flex; flex-wrap: wrap; gap: 10px; }
   .sello--panel { background: var(--sello); color: var(--selloTexto); margin: 0; }
   .frase--pendiente { color: var(--textoTenue); }
   .frase--pendiente::before { background: var(--textoTenue); }
 
-  /* ---- franja inferior ---- */
+  /* ---- franja inferior, flotando encima del 3D ---- */
   #franja {
-    grid-row: 2; grid-column: 1 / -1;
+    position: absolute; left: 0; right: 0; bottom: 0; height: 72px; z-index: 6;
+    padding: 0 32px;
     display: flex; align-items: center; gap: 22px;
     font-size: var(--t-franja); font-weight: 600; color: var(--textoTenue);
-    border-top: 2px solid var(--linea); margin-top: 20px;
+    background: color-mix(in srgb, var(--fondo) 86%, transparent);
+    border-top: 2px solid var(--linea);
     overflow: hidden; white-space: nowrap;
   }
   #franja-partes { display: flex; align-items: center; gap: 22px;
@@ -231,12 +257,10 @@
   .sello--leyenda { margin: 0; }
 
   /* ---- avisos, ayuda, indicadores ---- */
+  /* El aviso vive en la zona libre, a la izquierda del panel flotante. */
   #aviso {
-    position: absolute; left: 36px; right: 610px; top: 36px; z-index: 9;
+    position: absolute; left: 32px; right: 712px; top: 32px; z-index: 9;
   }
-  /* En la escena 4 las tarjetas del FDD viven dentro de la zona 3D, así que el
-     aviso tiene que terminar antes de ellas o las tapa. */
-  .escenario--fdd #aviso { right: 1170px; }
   #aviso {
     display: flex; gap: 16px; align-items: flex-start;
     font-size: var(--t-min); font-weight: 600; line-height: 1.25;
@@ -250,19 +274,33 @@
   #ayuda {
     position: absolute; inset: 0; z-index: 20; display: none;
     background: color-mix(in srgb, var(--fondo) 96%, transparent);
-    padding: 52px 64px 40px 64px;
+    padding: 40px 64px 32px 64px;
     overflow: hidden;
   }
-  /* Dos columnas: con una sola, los nueve sellos no cabían a 1280 x 720 y solo
-     se veían tres. Aquí entra todo sin recortar nada. */
-  #ayuda.abierta { display: grid; grid-template-columns: 1fr 1fr;
+  /* Dos columnas: con una sola, los nueve sellos no cabían a 1280 x 720; con
+     tres, las columnas quedaban tan estrechas que todo partía en dos líneas y
+     se salía por abajo. Teclas y Colores van en la primera, los sellos en la
+     segunda. Que quepa lo comprueba `revisar('#ayuda')`. */
+  #ayuda.abierta { display: grid; grid-template-columns: 0.85fr 1.15fr;
     column-gap: 56px; align-content: start; }
-  #ayuda h2 { font-family: var(--serif); font-size: 46px; margin-bottom: 18px; }
+  /* Los colores van en una tira a todo lo ancho, debajo de las dos columnas:
+     en una columna propia no cabían y quedaban cortados por abajo. */
+  .ayuda__colores { grid-column: 1 / -1; margin-top: 20px; }
+  .ayuda__colores h2 { font-family: var(--sans); font-size: 40px; margin-bottom: 10px; }
+  .ayuda__tira { display: flex; flex-wrap: wrap; gap: 12px 36px;
+    font-size: var(--t-min); color: var(--textoTenue); }
+  .ayuda__color { display: flex; align-items: center; gap: 12px; }
+  #ayuda h2 { font-family: var(--serif); font-size: 46px; margin-bottom: 14px; }
   #ayuda dl { display: grid; grid-template-columns: max-content 1fr;
     gap: 10px 26px; font-size: var(--t-min); align-content: start; }
   #ayuda dt { font-weight: 700; white-space: nowrap; }
   #ayuda dd { color: var(--textoTenue); }
   .ayuda__col { min-width: 0; }
+  /* La muestra de color va en la ayuda, que es donde hay sitio para explicar
+     qué significa cada uno. El morado («lo que señala el modelo cuando no
+     acierta») tiene que estar aquí junto a los demás. */
+  .ayuda__muestra { display: inline-block; width: 46px; height: 28px; flex: 0 0 auto;
+    border-radius: 7px; border: 2px solid rgba(0, 0, 0, .18); }
   .ayuda__pie { grid-column: 1 / -1; margin-top: 24px; font-size: var(--t-min);
     color: var(--textoTenue); }
   #ayuda dt { font-weight: 700; }
@@ -282,11 +320,11 @@
     <div id="lienzo2d"></div>
     <div id="capa-rotulos"></div>
     <div id="rotulo-fijo"></div>
-    <div id="fdd"></div>
   </div>
   <aside id="panel">
     <h1 id="panel-titulo">—</h1>
     <ul id="panel-frases"></ul>
+    <div id="fdd"></div>
     <div id="panel-sellos"></div>
   </aside>
   <footer id="franja">
