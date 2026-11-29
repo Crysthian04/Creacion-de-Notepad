@@ -7,7 +7,7 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| `Modelo3D_KFC_GrupoA.html` | 9.858.255 bytes (9,40 MB) |
+| `Modelo3D_KFC_GrupoA.html` | 9.867.383 bytes (9,41 MB) |
 | three.js incrustado | r184, del proyecto de referencia |
 | Fuentes incrustadas | 5 archivos woff2, subconjunto latin (84 kB) |
 
@@ -15,7 +15,7 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| Tiempo hasta que la escena responde | **3023 ms** |
+| Tiempo hasta que la escena responde | **3371 ms** |
 | Presupuesto del prompt | menos de 3 000 ms |
 | Veredicto | **NO cumple** |
 
@@ -44,9 +44,9 @@ Se mide el paso MÁS CARO de cada escena, con las animaciones encendidas.
 
 | escena | pasos | llamadas de dibujo | triángulos | geometrías | dentro del presupuesto |
 |---|---|---|---|---|---|
-| 1 | 7 | 76 | 7394 | 207 | sí |
-| 2 | 7 | 73 | 986 | 205 | sí |
-| 3 | 6 | 70 | 866 | 205 | sí |
+| 1 | 7 | 88 | 7682 | 207 | sí |
+| 2 | 7 | 85 | 1274 | 205 | sí |
+| 3 | 6 | 83 | 3406 | 205 | sí |
 | 4 | 16 | 145 | 16.454 | 205 | sí |
 | 5 | 2 | 61 | 718 | 205 | sí |
 
@@ -76,7 +76,7 @@ visible y se multiplica su `font-size` por la escala del escenario (y por la del
 
 | | |
 |---|---|
-| Textos medidos | 7149 en 147 pantallas |
+| Textos medidos | 7184 en 147 pantallas |
 | Texto más pequeño encontrado | **24,0 px** |
 | Por debajo de 24 px | **ninguno** |
 

@@ -54,6 +54,12 @@ export function crearEscena2() {
     equipoOscuro: new THREE.MeshStandardMaterial({ roughness: 0.45, metalness: 0.45 }),
     linea: new THREE.MeshStandardMaterial({ roughness: 0.4, metalness: 0.3 }),
     destacado: new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0.2 }),
+    // La falla de la escena 3, de noche: sin iluminar, para que se lea con el
+    // local a oscuras. Es el único equipo que «brilla».
+    alerta: new THREE.MeshBasicMaterial(),
+    // Los ventiladores: un disco con las aspas pintadas, que gira.
+    aspas: new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0.2,
+      transparent: true, alphaTest: 0.5, side: THREE.DoubleSide }),
   };
 
   // --- planta: losa y zonas ---------------------------------------------
@@ -105,6 +111,28 @@ export function crearEscena2() {
 
   // --- evaporadores, dentro de su cámara ---------------------------------
   const evaporadores = {};
+  /** Las aspas de un ventilador, pintadas en un disco de radio 1. */
+  function texturaAspas() {
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const g = c.getContext('2d');
+    g.translate(64, 64);
+    g.fillStyle = '#ffffff';
+    for (let i = 0; i < 4; i++) {
+      g.rotate(Math.PI / 2);
+      g.beginPath();
+      g.ellipse(0, -30, 15, 30, 0.35, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.beginPath(); g.arc(0, 0, 14, 0, Math.PI * 2); g.fill();
+    g.lineWidth = 6; g.strokeStyle = '#ffffff';
+    g.beginPath(); g.arc(0, 0, 60, 0, Math.PI * 2); g.stroke();
+    return new THREE.CanvasTexture(c);
+  }
+  mats.aspas.map = texturaAspas();
+  const geoAspas = new THREE.CircleGeometry(1, 24);
+  const ventiladores = [];
+  let parados = new Set();
   for (const e of PLANO.equipos.filter(x => x.donde === 'camara')) {
     const dentro = e.camara ? PLANO.camaras.find(c => c.id === e.camara) : null;
     // EV-01 y EV-03 no tienen cámara confirmada: se colocan en las dos de media
@@ -119,6 +147,19 @@ export function crearEscena2() {
     malla.userData.cod = e.cod;
     base.add(malla);
     evaporadores[e.cod] = malla;
+    // Dos ventiladores en la cara que mira a la fachada. Genéricos: el número
+    // de ventiladores del equipo real no está en el informe.
+    const r = Math.min(mv(e.alto) * 0.36, mv(e.ancho) * 0.2);
+    for (const lado of [-1, 1]) {
+      const v = new THREE.Mesh(geoAspas, mats.aspas);
+      v.position.set(malla.position.x + lado * mv(e.ancho) / 4, malla.position.y,
+                     malla.position.z - mv(e.fondo) / 2 - mv(0.03));
+      v.rotation.y = Math.PI;
+      v.scale.setScalar(r);
+      v.userData.cod = e.cod;
+      base.add(v);
+      ventiladores.push(v);
+    }
   }
 
   // --- azotea: losa y equipos, todo en un grupo que sube -----------------
@@ -233,6 +274,7 @@ export function crearEscena2() {
   });
   let tuboAlta = null, tuboBaja = null;
   let puntosVisibles = new Set();
+  let verDentro = false;
 
   /** Un recorrido de tramos rectos, como una tubería, para TubeGeometry. */
   function recorrido(puntos) {
@@ -305,9 +347,10 @@ export function crearEscena2() {
     marcas.forEach((m, i) => { m.visible = puntosVisibles.has(i); });
     // Con el circuito puesto, la cámara de congelados se ve por dentro: EV-02
     // y el punto 4 están ahí, y una caja opaca los tapaba.
-    mats.camaraFria.transparent = circuito.visible;
-    mats.camaraFria.opacity = circuito.visible ? 0.22 : 1;
-    mats.camaraFria.depthWrite = !circuito.visible;
+    const abierta = circuito.visible || verDentro;
+    mats.camaraFria.transparent = abierta;
+    mats.camaraFria.opacity = abierta ? 0.22 : 1;
+    mats.camaraFria.depthWrite = !abierta;
     mats.camaraFria.needsUpdate = true;
   }
 
@@ -418,6 +461,8 @@ export function crearEscena2() {
       mats.equipoOscuro.color.set(tema.metalOscuro);
       mats.linea.color.set(tema.alta);
       mats.destacado.color.set(tema.foco);
+      mats.alerta.color.set(tema.alta);
+      mats.aspas.color.set(tema.metal);
       matAlta.color.set(tema.alta);
       matBaja.color.set(tema.baja);
       matPunto.color.set(tema.texto);
@@ -451,22 +496,40 @@ export function crearEscena2() {
       for (const [cod, g] of Object.entries(equipos)) {
         g.children[0].material = destacados.has(cod) ? mats.destacado : mats.equipo;
       }
+      // `alerta`: el equipo de la falla, en rojo sin iluminar (escena 3).
+      const alerta = new Set(muestra.alerta || []);
       for (const [cod, malla] of Object.entries(evaporadores)) {
-        malla.material = destacados.has(cod) ? mats.destacado : mats.equipoOscuro;
+        malla.material = alerta.has(cod) ? mats.alerta
+          : destacados.has(cod) ? mats.destacado : mats.equipoOscuro;
       }
+      // `parados`: los ventiladores que no giran (EV-02 en la falla M16).
+      parados = new Set(muestra.parados || []);
+      // `verDentro`: la cámara de congelados translúcida aunque no esté el
+      // circuito, para ver EV-02 desde fuera.
+      verDentro = !!muestra.verDentro;
       aplicarExplosion();
       aplicarCircuito();
+      // `sinAzotea`: la escena 3 de noche no necesita la azotea levantada, y
+      // arriba del cuadro quedaba cortada por la barra.
+      if (muestra.sinAzotea) azotea.visible = false;
       // `lineas` lo decide la vista; con el circuito puesto, se impone.
       if (muestra.circuito) lineas.visible = false;
     },
 
     /** El refrigerante fluye: la franja corre en el sentido del flujo. */
     actualizar(t, animar) {
-      if (!circuito.visible || !animar) return;
-      const paso = 0.35 * (t - (this._t || t)) / 1000;
+      // `t` llega en SEGUNDOS desde el bucle. Antes se dividía otra vez entre
+      // mil y la franja apenas se movía.
+      const dt = Math.min(0.1, t - (this._t ?? t));
       this._t = t;
-      matAlta.map.offset.x -= paso;
-      matBaja.map.offset.x -= paso;
+      if (!animar) return;
+      if (circuito.visible) {
+        matAlta.map.offset.x -= 0.35 * dt;
+        matBaja.map.offset.x -= 0.35 * dt;
+      }
+      for (const v of ventiladores) {
+        if (!parados.has(v.userData.cod)) v.rotation.z += 9 * dt;
+      }
     },
 
     dispose() {

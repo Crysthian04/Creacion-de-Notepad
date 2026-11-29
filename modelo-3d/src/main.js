@@ -432,8 +432,16 @@ function irAPaso(i, { saltarCamara = false } = {}) {
   } else if (e.escena.n === 3) {
     if (visor) visor.invalidar();
     if (escena3) {
-      escena3.raiz.visible = !e.paso.muestra?.local;
-      if (escena3.raiz.visible) escena3.mostrar(e.paso.muestra || {});
+      // `sitio`: la escena 3 pasa en el edificio, de noche, con el local de la
+      // escena 2 como escenario; sus vehículos y su regla se sitúan con las
+      // anclas del edificio y de EV-02, sin coordenadas propias.
+      const m = e.paso.muestra || {};
+      escena3.raiz.visible = !m.local || !!m.sitio;
+      if (m.sitio) {
+        escena3.situar({ ...(edificio ? edificio.anclas : {}),
+                         ev: escena2 ? escena2.anclas['EV-02'] : null });
+      }
+      if (escena3.raiz.visible) escena3.mostrar(m);
     }
     rotulos.definir(e.paso.rotulos || []);
   } else if (e.escena.n === 5) {

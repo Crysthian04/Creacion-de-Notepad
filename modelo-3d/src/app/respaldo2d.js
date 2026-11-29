@@ -501,7 +501,9 @@ const W2 = PLANO.local.ancho * ESCALA_2D, H2 = PLANO.local.fondo * ESCALA_2D + 2
       // escena que sea: en 2D no hay enfriadora ni lazo que enseñar ahí.
       // La escena 1 es la excepción: en 2D se queda con su esquema del ciclo,
       // que es lo que mejor se lee en plano.
-      if (!pendiente && paso?.muestra?.local && escena.n !== 1) {
+      // La escena 1 conserva su lazo y la escena 3 de noche (`sitio`) su
+      // línea de tiempo: en 2D es lo que cuenta el paso.
+      if (!pendiente && paso?.muestra?.local && escena.n !== 1 && !paso.muestra.sitio) {
         pintar2(tema, paso.muestra.local === true ? {} : paso.muestra.local);
         return;
       }

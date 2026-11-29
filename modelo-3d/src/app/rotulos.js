@@ -50,6 +50,13 @@ export function crearRotulos(capa) {
         if (!ids.has(id)) { reg.el.remove(); vivos.delete(id); }
       }
       for (const r of quiero) {
+        // Mismo id con otro contenido (la cámara de congelados es «Cámara de
+        // congelados» en un paso y «Sin alarma» en el siguiente): se rehace.
+        // Antes se reutilizaba la tarjeta vieja y el texto no cambiaba.
+        const viejo = vivos.get(r.id);
+        if (viejo && JSON.stringify(viejo.r) !== JSON.stringify(r)) {
+          viejo.el.remove(); vivos.delete(r.id);
+        }
         if (!vivos.has(r.id)) {
           const el = nodo(r);
           capa.appendChild(el);

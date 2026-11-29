@@ -375,7 +375,7 @@ function pasoDondePasa() {
       'La de congelados es la crítica: su producto se traslada a otra sucursal.',
     ],
     dice: ['Las otras dos son las que aguantan cuatro horas con cama de hielo.'],
-    camara: 'local_camaras', sellos: ['declarado'],
+    camara: 'local_camaras', luz: 'noche', sellos: ['declarado'],
     muestra: { edificio: true, local: { explosion: 1, destacar: ['EV-02'] } },
     protege: ['congelados'],
     rotulos: [
@@ -384,6 +384,21 @@ function pasoDondePasa() {
     ],
   };
 }
+
+/**
+ * La escena 3 pasa EN EL EDIFICIO, DE NOCHE: el local a oscuras, EV-02 en rojo
+ * con sus ventiladores parados (la falla M16) y la cámara de congelados
+ * translúcida para verlo. La regla del tiempo es una banda en el
+ * estacionamiento. Lo que se mueve (el aviso, los vehículos) es ilustrativo.
+ */
+const EN_LA_NOCHE = (extra = {}) => ({
+  sitio: true, edificio: true,
+  local: { explosion: 1, sinAzotea: true, verDentro: true, alerta: ['EV-02'], parados: ['EV-02'] },
+  ...extra,
+});
+/** Desde el estacionamiento, de frente y un poco alto: fachada y banda. */
+// Función y no constante: `hacia` se define más abajo en el módulo.
+const nocheFrente = () => hacia('estacionamiento', [-0.12, 0.62, -1], 6.4);
 
 function pasosRespuesta() {
   const h = DESPUES.hitos;
@@ -396,8 +411,9 @@ function pasosRespuesta() {
       ],
       dice: ['Una falla nocturna se descubre al día siguiente.',
              'No hay ninguna curva aquí porque no existe ningún registro de temperatura.'],
-      camara: 'resp_antes', luz: 'noche', sellos: ['declarado', 'ilustrativo'],
-      muestra: { modo: 'antes', foco: ['congelados'] },
+      camara: nocheFrente(), luz: 'noche', sellos: ['declarado', 'ilustrativo'],
+      ...DENTRO_DEL_LOCAL,
+      muestra: EN_LA_NOCHE({ modo: 'antes', foco: ['congelados'] }),
       rotulos: [
         { id: 'cerrado', titulo: 'Local cerrado', lineas: ['12:00 a. m. a 8:00 a. m.'],
           origen: 'declarado', fuente: 'sección 3' },
@@ -413,8 +429,10 @@ function pasosRespuesta() {
       ],
       dice: ['El retardo de 30 minutos es un valor de referencia de Danfoss, 2018.',
              'El aviso llega al supervisor de mantenimiento y al gerente de turno, también fuera de horario.'],
-      camara: 'resp_regla', sellos: ['propuesta', 'ilustrativo'],
-      muestra: { modo: 'despues', hasta: 30, foco: ['t30'] },
+      camara: nocheFrente(), luz: 'noche', sellos: ['propuesta', 'ilustrativo'],
+      ...DENTRO_DEL_LOCAL,
+      // El aviso SALE del local: tres anillos que suben desde EV-02.
+      muestra: EN_LA_NOCHE({ modo: 'despues', hasta: 30, foco: ['t30'], aviso: true }),
       rotulos: [
         // El instante en que empieza la desviación es ILUSTRATIVO: lo que da la
         // tabla 12.5 es el criterio de alarma (corriente cero), no la hora.
@@ -431,8 +449,10 @@ function pasosRespuesta() {
         'Confirmación y contención quedan dentro de la primera hora y media.',
       ],
       dice: ['Si no se resuelve en sitio, el contratista debe llegar en un máximo de 2 horas tras el reporte.'],
-      camara: 'resp_regla', sellos: ['propuesta', 'declarado'],
-      muestra: { modo: 'despues', hasta: 150, foco: ['t90'] },
+      camara: nocheFrente(), luz: 'noche', sellos: ['propuesta', 'declarado', 'ilustrativo'],
+      ...DENTRO_DEL_LOCAL,
+      // Llega un vehículo genérico del contratista al estacionamiento.
+      muestra: EN_LA_NOCHE({ modo: 'despues', hasta: 150, foco: ['t90'], llega: true }),
       protege: ['t90'],
       rotulos: [
         { id: 't90', titulo: 'Minuto 90', lineas: ['Confirmación y contención'],
@@ -453,8 +473,11 @@ function pasosRespuesta() {
         'El producto congelado no se queda con cama de hielo: se traslada a otra sucursal.',
       ],
       dice: ['Respondiendo en 90 minutos quedan unas 2,5 horas de ese margen.'],
-      camara: 'resp_margen', sellos: ['declarado'],
-      muestra: { modo: 'despues', hasta: 150, margen: true, foco: ['vegetales', 'pollo'] },
+      camara: nocheFrente(), luz: 'noche', sellos: ['declarado', 'ilustrativo'],
+      ...DENTRO_DEL_LOCAL,
+      // El producto congelado se va en otro vehículo, por el portón.
+      muestra: EN_LA_NOCHE({ modo: 'despues', hasta: 150, margen: true,
+                             foco: ['vegetales', 'pollo'], sale: true }),
       protege: ['margen', 'vegetales', 'pollo'],
       rotulos: [
         { id: 'margen', titulo: '4 horas', lineas: ['Cámaras de vegetales y pollo', 'protocolo con cama de hielo'],

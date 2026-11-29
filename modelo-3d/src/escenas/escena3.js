@@ -14,6 +14,7 @@
 
 import * as THREE from 'three';
 import { DESPUES } from '../datos/respuesta.js';
+import { PLANO } from '../datos/plano.js';
 
 // La regla manda en la composición: va centrada y es lo más grande de la
 // escena. Las cámaras quedan detrás y más pequeñas.
@@ -41,6 +42,16 @@ export function crearEscena3() {
     puerta: new THREE.MeshStandardMaterial({ roughness: 0.8, metalness: 0.1 }),
     manilla: new THREE.MeshStandardMaterial({ roughness: 0.4, metalness: 0.6 }),
     cadena: new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0.1 }),
+    // Lo del sitio, de noche: vehículos genéricos y el aviso que sale.
+    // Con un poco de emisión propia: de noche, sin ella, eran dos manchas
+    // negras sobre el asfalto negro.
+    furgon: new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0.2 }),
+    camion: new THREE.MeshStandardMaterial({ roughness: 0.7, metalness: 0.1 }),
+    cabina: new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0.3 }),
+    vidrio: new THREE.MeshStandardMaterial({ roughness: 0.2, metalness: 0.4 }),
+    rueda: new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0 }),
+    aviso: new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false,
+      side: THREE.DoubleSide }),
   };
 
   // Esta escena no pone suelo propio: el del entorno ya está en y = -0,04 y
@@ -76,9 +87,15 @@ export function crearEscena3() {
     bultos[c.id] = { grupo: g, caja, frio: c.id === 'congelados' };
   }
 
+  // Las dos reglas van en un grupo, `banda`: en el sitio (de noche, delante
+  // del edificio) se encoge, se baja al estacionamiento y se gira para leerse
+  // de izquierda a derecha desde la cámara de la fachada.
+  const banda = new THREE.Group();
+  raiz.add(banda);
+
   // --- regla «antes»: un día entero --------------------------------------
   const antes = new THREE.Group();
-  raiz.add(antes);
+  banda.add(antes);
   const railDia = new THREE.Mesh(new THREE.BoxGeometry(LARGO, 0.12, 0.3), mats.rail);
   railDia.position.set(0, Y_REGLA, 0);
   antes.add(railDia);
@@ -93,7 +110,7 @@ export function crearEscena3() {
 
   // --- regla «después»: las cuatro horas del protocolo -------------------
   const despues = new THREE.Group();
-  raiz.add(despues);
+  banda.add(despues);
   const railProt = new THREE.Mesh(new THREE.BoxGeometry(LARGO, 0.12, 0.3), mats.rail);
   railProt.position.set(0, Y_REGLA, 0);
   despues.add(railProt);
@@ -155,6 +172,125 @@ export function crearEscena3() {
     }
   }
 
+  // --- EL SITIO, DE NOCHE (punto 6) -------------------------------------
+  // Todo lo de aquí es ILUSTRATIVO: dos vehículos genéricos (sin marcas ni
+  // letras) y el aviso que sale del local. Medidas aproximadas de un furgón y
+  // de un camión pequeño, en metros, pasadas a unidades con la misma escala
+  // que el edificio. Ninguna se enseña en pantalla.
+  const U = PLANO.meta.unidadesPorMetro;
+  const E = PLANO.exterior;
+  const sitio = new THREE.Group();
+  sitio.visible = false;
+  raiz.add(sitio);
+
+  const geoRueda = new THREE.CylinderGeometry(0.36 * U, 0.36 * U, 0.26 * U, 14);
+  geoRueda.rotateX(Math.PI / 2);
+  /** Un vehículo genérico que mira hacia +x: caja, cabina y ruedas. */
+  function vehiculo({ largo, alto, ancho, cabina, matCaja }) {
+    const g = new THREE.Group();
+    const caja = new THREE.Mesh(
+      new THREE.BoxGeometry((largo - cabina) * U, alto * U, ancho * U), matCaja);
+    caja.position.set(-cabina / 2 * U, (alto / 2 + 0.45) * U, 0);
+    g.add(caja);
+    const cab = new THREE.Mesh(
+      new THREE.BoxGeometry(cabina * U, Math.min(alto, 2.3) * U, ancho * U), mats.cabina);
+    cab.position.set((largo - cabina) / 2 * U, (Math.min(alto, 2.3) / 2 + 0.45) * U, 0);
+    g.add(cab);
+    const parabrisas = new THREE.Mesh(
+      new THREE.BoxGeometry(0.06 * U, 0.8 * U, (ancho - 0.3) * U), mats.vidrio);
+    parabrisas.position.set(largo / 2 * U + 0.02 * U, (Math.min(alto, 2.3) + 0.05) * U, 0);
+    g.add(parabrisas);
+    const ruedas = new THREE.InstancedMesh(geoRueda, mats.rueda, 4);
+    const m4 = new THREE.Matrix4();
+    [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(([sx, sz], i) => {
+      m4.makeTranslation(sx * (largo / 2 - 0.9) * U, 0.36 * U, sz * (ancho / 2 - 0.1) * U);
+      ruedas.setMatrixAt(i, m4);
+    });
+    g.add(ruedas);
+    sitio.add(g);
+    return g;
+  }
+  // El furgón del contratista y el camión que se lleva el congelado.
+  const furgon = vehiculo({ largo: 5.2, alto: 2.1, ancho: 2.0, cabina: 1.6, matCaja: mats.furgon });
+  const camion = vehiculo({ largo: 7.0, alto: 3.0, ancho: 2.4, cabina: 2.0, matCaja: mats.camion });
+
+  // El aviso: tres anillos que suben desde EV-02 y salen por encima del local.
+  const geoAnillo = new THREE.RingGeometry(0.80, 1.0, 40);
+  geoAnillo.rotateX(-Math.PI / 2);
+  const anillos = [0, 1, 2].map(() => {
+    const a = new THREE.Mesh(geoAnillo, mats.aviso.clone());
+    sitio.add(a);
+    return a;
+  });
+
+  // Los recorridos se sacan del edificio (sus anclas) y del plano: ninguna
+  // coordenada escrita a mano. `situar` los rehace cada vez que se entra.
+  let rutaFurgon = [], rutaCamion = [], origenAviso = new THREE.Vector3();
+  const zFachada = -E.fondo.m / 2 * U;
+  function situar(a) {
+    if (!a) return;
+    // El furgón entra por la calle del costado (x positivo), recorre el
+    // carril del estacionamiento y se mete en una plaza delante de la entrada.
+    const zCarril = zFachada - (E.estacionamiento.m * 0.62) * U;
+    const zPlaza = zFachada - 3.2 * U;
+    const xCalle = (E.largo.m / 2 + E.retiroCalle.m + 4.5) * U;
+    const xPlaza = (a.entrada ? a.entrada.x : 0) - 6.0 * U;
+    rutaFurgon = [
+      new THREE.Vector3(xCalle, 0, zCarril - 6 * U),
+      new THREE.Vector3(xCalle, 0, zCarril),
+      new THREE.Vector3(xPlaza, 0, zCarril),
+      new THREE.Vector3(xPlaza, 0, zPlaza),
+    ];
+    // El camión sale del portón al carril y se va por la calle del costado,
+    // la misma por la que entra el furgón: así cruza todo el cuadro y no se
+    // esconde detrás del panel, que está del lado del portón.
+    const xP = a.porton ? a.porton.x : 0;
+    rutaCamion = [
+      new THREE.Vector3(xP, 0, zFachada - 4.5 * U),
+      new THREE.Vector3(xP, 0, zCarril),
+      new THREE.Vector3(xCalle, 0, zCarril),
+      new THREE.Vector3(xCalle, 0, zCarril - 12 * U),
+    ];
+    if (a.ev) origenAviso.copy(a.ev);
+  }
+
+  /** Coloca un vehículo a la fracción `u` de su ruta, mirando hacia donde va. */
+  function enRuta(g, ruta, u) {
+    if (ruta.length < 2) return;
+    const largos = [];
+    let total = 0;
+    for (let i = 1; i < ruta.length; i++) {
+      largos.push(ruta[i].distanceTo(ruta[i - 1]));
+      total += largos[largos.length - 1];
+    }
+    let d = Math.max(0, Math.min(1, u)) * total, i = 0;
+    while (i < largos.length - 1 && d > largos[i]) { d -= largos[i]; i++; }
+    const a = ruta[i], b = ruta[i + 1];
+    g.position.lerpVectors(a, b, largos[i] ? d / largos[i] : 0);
+    g.rotation.y = Math.atan2(-(b.z - a.z), b.x - a.x);
+  }
+
+  // Qué se anima en el paso actual y desde cuándo.
+  let anima = { aviso: false, llega: false, sale: false };
+  let inicio = null;
+  const DURA = 9;   // segundos de cada viaje
+  function pose(seg) {
+    const u = seg == null ? 1 : Math.min(1, seg / DURA);
+    furgon.visible = anima.llega;
+    if (anima.llega) enRuta(furgon, rutaFurgon, u);
+    camion.visible = anima.sale;
+    // Sin animación, el camión se queda saliendo: ya en el carril, yéndose.
+    if (anima.sale) enRuta(camion, rutaCamion, seg == null ? 0.2 : u);
+    anillos.forEach((r, i) => {
+      r.visible = anima.aviso;
+      if (!anima.aviso) return;
+      const f = ((seg == null ? 0 : seg / 2.4) + i / 3) % 1;
+      r.position.set(origenAviso.x, origenAviso.y + f * 2.2, origenAviso.z);
+      r.scale.setScalar(0.25 + f * 1.1);
+      r.material.opacity = 0.85 * (1 - f);
+    });
+  }
+
   const anclas = {
     congelados: new THREE.Vector3(-2.0, Y_CAMARAS + 0.6, -0.9),
     vegetales: new THREE.Vector3(0.0, Y_CAMARAS + 0.6, -0.9),
@@ -171,6 +307,31 @@ export function crearEscena3() {
     anclas['t' + h.t] = new THREE.Vector3(enX(h.t),
       i % 2 ? Y_REGLA + 1.35 : Y_REGLA - 0.30, 0);
   });
+
+  // Las anclas de la regla son de la BANDA: en el sitio se mueven con ella.
+  const DE_LA_BANDA = ['cerrado', 'margen', ...DESPUES.hitos.map(h => 't' + h.t)];
+  const anclasBanda = Object.fromEntries(DE_LA_BANDA.map(k => [k, anclas[k].clone()]));
+  function recolocarAnclas() {
+    banda.updateWorldMatrix(true, true);
+    for (const k of DE_LA_BANDA) anclas[k] = banda.localToWorld(anclasBanda[k].clone());
+  }
+  // En el sitio, la banda queda en el estacionamiento, cerca de la acera.
+  const ESCALA_BANDA = 0.6;
+  function colocarBanda(enSitio) {
+    if (enSitio) {
+      banda.scale.setScalar(ESCALA_BANDA);
+      banda.rotation.y = Math.PI;
+      // La regla queda a 0,45 unidades del suelo: la barra del margen, que va
+      // por debajo, tiene que quedar por encima del asfalto.
+      banda.position.set(0, 0.45 - Y_REGLA * ESCALA_BANDA,
+                         zFachada - E.estacionamiento.m * 0.85 * U);
+    } else {
+      banda.scale.setScalar(1);
+      banda.rotation.y = 0;
+      banda.position.set(0, 0, 0);
+    }
+    recolocarAnclas();
+  }
 
   let foco = new Set();
 
@@ -200,6 +361,14 @@ export function crearEscena3() {
       mats.manilla.color.set(tema.metal);
       mats.camaraFoco.color.set(tema.foco);
       mats.cadena.color.set(tema.metal);
+      mats.furgon.color.set(tema.aislante);
+      mats.camion.color.set(tema.metal);
+      mats.furgon.emissive.set(tema.aislante).multiplyScalar(0.45);
+      mats.camion.emissive.set(tema.metal).multiplyScalar(0.45);
+      mats.cabina.color.set(tema.metalOscuro);
+      mats.vidrio.color.set(tema.textoTenue);
+      mats.rueda.color.set(tema.texto);
+      for (const r of anillos) r.material.color.set(tema.alta);
       for (const g of Object.values(hitos)) {
         for (const hijo of g.children) {
           hijo.material = foco.has('t' + g.userData.t) ? mats.hitoFoco : mats.hito;
@@ -212,7 +381,19 @@ export function crearEscena3() {
      * `margen` enciende la barra de las 4 h; `cadena` cuántos eslabones;
      * `foco` qué se resalta.
      */
+    situar,
+
     mostrar(muestra = {}) {
+      // `sitio`: la escena pasa en el edificio, de noche. Las cámaras propias
+      // no se dibujan (las del local ya están) y la regla baja al
+      // estacionamiento. `aviso`, `llega` y `sale` encienden lo ilustrativo.
+      const enSitio = !!muestra.sitio;
+      sitio.visible = enSitio;
+      colocarBanda(enSitio);
+      anima = { aviso: enSitio && !!muestra.aviso, llega: enSitio && !!muestra.llega,
+                sale: enSitio && !!muestra.sale };
+      inicio = null;
+      pose(null);
       const esAntes = muestra.modo === 'antes';
       antes.visible = esAntes;
       despues.visible = !esAntes && muestra.modo !== 'cadena';
@@ -221,7 +402,7 @@ export function crearEscena3() {
       for (const [id, b] of Object.entries(bultos)) {
         b.caja.material = foco.has(id) ? mats.camaraFoco
                         : (b.frio ? mats.camaraFria : mats.camara);
-        b.grupo.visible = muestra.modo !== 'cadena';
+        b.grupo.visible = muestra.modo !== 'cadena' && !enSitio;
       }
       const hasta = muestra.hasta == null ? 10000 : muestra.hasta;
       for (const g of Object.values(hitos)) {
@@ -236,7 +417,13 @@ export function crearEscena3() {
       eslabones.forEach((e, i) => { e.visible = Math.ceil((i + 1) / 2) <= n; });
     },
 
-    actualizar() { /* sin movimiento propio */ },
+    /** Los vehículos y el aviso se mueven; sin animación, pose de reposo. */
+    actualizar(t, animar) {
+      if (!sitio.visible) return;
+      if (!animar) { inicio = null; pose(null); return; }
+      if (inicio == null) inicio = t;
+      pose(t - inicio);
+    },
 
     dispose() {
       raiz.traverse(o => {
