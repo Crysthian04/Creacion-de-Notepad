@@ -27,6 +27,22 @@ const SEMANTICO = {
   asfalto: '#8A8880',
   acera: '#C9C5BC',
   torre: '#A8AEB4',
+  // C7 · E: una por clase del bosque, para pintar los árboles por su voto.
+  // Apagados y distintos de los colores con significado (rojo de alta, ámbar
+  // de alarma, verde de acierto, morado de lo señalado). La leyenda los nombra.
+  clases: {
+    sano: '#8FA89A',
+    condensador_sucio: '#3E7FA6',
+    incondensables: '#86B3CC',
+    incrustacion_evaporador: '#A9825A',
+    caudal_agua_bajo: '#D1B27A',
+    compresor_desgastado: '#7B7393',
+    txv_restringida: '#B07489',
+    txv_sobrealimenta: '#D3A6B3',
+    carga_baja: '#5E8E73',
+    sobrecarga: '#A3AD6E',
+    restriccion_linea_liquido: '#4F7F86',
+  },
   // Mobiliario genérico (C6 · D): tonos apagados, sin colores de marca.
   madera: '#A58A6B',
   juegos: ['#8FA39A', '#9AA7B8', '#C2B59B'],

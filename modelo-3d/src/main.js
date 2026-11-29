@@ -1,6 +1,6 @@
 // Ensamblado: teclas, pasos, temas, respaldo 2D y el validador del plano.
 
-import { TEMAS } from './datos/tema.js';
+import { TEMAS, ORIGENES } from './datos/tema.js';
 import { PLANO, validarPlano } from './datos/plano.js';
 import { ESCENAS, CAMARAS, pasosPlanos } from './datos/guion.js';
 import { montarEscalado, DISENO } from './app/escalado.js';
@@ -21,7 +21,7 @@ import { EQUIPOS } from './datos/equipos.js';
 // `escenario` ya es el div del escenario, así que el del motor entra con otro
 // nombre.
 import { CASOS, escenario as escenarioFDD, leer, persistencia,
-         sensoresEncendidos, COMPONENTE_DE_CLASE } from './datos/fdd.js';
+         sensoresEncendidos, COMPONENTE_DE_CLASE, CLASE_CORTA, CLASE_LEYENDA, nombreClase } from './datos/fdd.js';
 
 const $ = s => document.querySelector(s);
 
@@ -150,8 +150,10 @@ function zonasFlotantes() {
     ? { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }
     : null;
   const rf = $('#rotulo-fijo');
+  const lb = $('#leyenda-bosque');
   return [caja($('#barra')), caja($('#panel')), caja($('#franja')),
-          rf && rf.style.display !== 'none' ? caja(rf) : null].filter(Boolean);
+          rf && rf.style.display !== 'none' ? caja(rf) : null,
+          lb && !lb.hidden ? caja(lb) : null].filter(Boolean);
 }
 
 /**
@@ -227,6 +229,8 @@ function aplicarModo() {
   // en 2D el rótulo fijo se dibuja dentro del SVG, así que el de HTML sobra
   const rf = $('#rotulo-fijo');
   rf.style.display = (!estado.modo2d && rf.dataset.hay) ? '' : 'none';
+  // C7 · E: el bosque es del 3D; en 2D su leyenda no tiene a qué referirse.
+  $('#leyenda-bosque').classList.toggle('en-2d', estado.modo2d);
   if (estado.modo2d) { vista2d.zonaLibre(zonaLibre()); vista2d.pintar(actual(), tema(), ultimoFDD); }
 }
 
@@ -243,6 +247,26 @@ let ultimoFDD = null;
  *                señala lleva un ANILLO propio, verde si acertó
  *   rechazo      el motor se niega: nada de casillas ni de clase
  */
+/**
+ * La leyenda del bosque (C7 · E), fija encima del rótulo fijo. `null` la
+ * esconde. Su sitio se mide del rótulo fijo, no se escribe.
+ */
+function leyendaBosque(html) {
+  const el = $('#leyenda-bosque');
+  if (!html) { el.hidden = true; el.innerHTML = ''; return; }
+  el.innerHTML = html;
+  el.hidden = false;
+  recolocarLeyenda();
+}
+/** Encima del rótulo fijo, midiéndolo cuando ya está a la vista. */
+function recolocarLeyenda() {
+  const el = $('#leyenda-bosque');
+  if (!el || el.hidden) return;
+  const rf = $('#rotulo-fijo');
+  const visible = rf && rf.offsetHeight > 0 && getComputedStyle(rf).display !== 'none';
+  el.style.bottom = (visible ? (parseFloat(getComputedStyle(rf).bottom) || 92) + rf.offsetHeight + 14 : 92) + 'px';
+}
+
 function pintarFDD(paso) {
   // OJO: las tarjetas se pintan SIEMPRE, haya 3D o no. El prompt pide que el
   // diagnóstico funcione sin WebGL, y `escena4` solo existe si hay 3D.
@@ -270,7 +294,14 @@ function pintarFDD(paso) {
                 suciedad: paso.fase === 'rechazo' ? 0 : (real === 'condensador_sucio'
                   ? datosCaso.entradas.severidad : 0) };
 
+  // C7 · E: el bosque y las barras. Sin lectura, árboles grises y barras a cero.
+  const bosqueSinLectura = () => {
+    if (escena4) { escena4.bosque.votos(null); escena4.bosque.residuos([]); }
+    leyendaBosque(null);
+  };
+
   if (paso.fase === 'rechazo') {
+    bosqueSinLectura();
     const { sim } = leer(paso.caso);
     encender(new Set());
     const corto = 'No hay lectura: la carga 0,30 está por debajo de 0,40, ' +
@@ -284,6 +315,7 @@ function pintarFDD(paso) {
   if (paso.fase === 'falla') {
     // El público ve la falla; el modelo todavía no ha leído nada. Esto NO es
     // un rechazo: decir aquí «fuera de lo que el modelo aprendió» era falso.
+    bosqueSinLectura();
     encender(new Set());
     panelFDD.pintarVe(null, real,
       { rechazo: 'Todavía no se ha tomado ninguna lectura.' });
@@ -302,13 +334,41 @@ function pintarFDD(paso) {
   ultimoFDD.encendidos = encendidos;
   ultimoFDD.sim = sim;
 
+  /**
+   * El bosque enseña los votos de la LECTURA QUE ESTÁ EN PANTALLA (la del
+   * panel, que es la lectura 1 de las N), y las barras, sus once residuos con
+   * los mismos valores que el panel: con ruido o sin él (R).
+   */
+  const pintarBosque = (N) => {
+    if (!escena4 || !diag || !diag.diagnostico) return;
+    const clases = FDD_DATOS.modelo.clases;
+    const votos = diag.diagnostico.votos;
+    escena4.bosque.votos({ clases, votos });
+    escena4.bosque.residuos((sim.residuos || []).map(r => ({
+      clave: r.clave, valor: usaRuido ? r.con_ruido : r.sin_ruido, p95: r.banda_p95 })));
+    ultimoFDD.bosque = { clases, votos };
+    const t2 = tema();
+    const chips = clases.map((k, i) => ({ k, n: votos[i] })).filter(x => x.n > 0)
+      .map(x => `<span class="rotulo__chipt" title="${nombreClase(x.k)}"><i class="rotulo__chip" ` +
+                `style="background:${t2.clases[x.k]}"></i>${CLASE_LEYENDA[x.k] || x.k} ${x.n}</span>`).join('');
+    // El sello va en la línea del título: en una línea propia, la caja
+    // crecía hasta tapar el compresor.
+    leyendaBosque(
+      `<span class="rotulo__titulo">Los 100 árboles · lectura 1 de ${N}` +
+      `${usaRuido ? '' : ' · sin ruido'} <span class="sello" ` +
+      `title="${ORIGENES.simulado.ayuda} · votos duros, ordenados por clase">Simulado</span></span>` +
+      `<span class="rotulo__dato rotulo__chips">${chips}</span>`);
+  };
+
   if (paso.fase === 'lectura') {
     panelFDD.pintarVe(sim, real, { ruido: usaRuido });
     panelFDD.pintarModelo(diag, { ms, repeticiones, ruido: usaRuido });
+    pintarBosque(1);
     return;
   }
 
   const p = persistencia(paso.caso, estado.N);
+  pintarBosque(estado.N);
   panelFDD.pintarVe(sim, real, { ruido: usaRuido });
   panelFDD.pintarModelo(diag, { ms, repeticiones, persist: p, ruido: usaRuido });
 
@@ -400,7 +460,7 @@ function irAPaso(i, { saltarCamara = false } = {}) {
   const esFDD = e.escena.n === 4 && !e.pendiente && !!e.paso.caso;
   $('#zona3d').classList.toggle('zona3d--fdd', esFDD);
   escenario.classList.toggle('escenario--fdd', esFDD);
-  if (!esFDD) panelFDD.limpiar();
+  if (!esFDD) { panelFDD.limpiar(); leyendaBosque(null); }
 
   soloVisible(e.pendiente ? 0 : e.escena.n);
   pintarEdificio(e);
@@ -438,8 +498,8 @@ function irAPaso(i, { saltarCamara = false } = {}) {
       // escena 2 como escenario; sus vehículos y su regla se sitúan con las
       // anclas del edificio y de EV-02, sin coordenadas propias.
       const m = e.paso.muestra || {};
-      escena3.raiz.visible = !m.local || !!m.sitio;
-      if (m.sitio) {
+      escena3.raiz.visible = !m.local || !!m.sitio || !!m.visita;
+      if (m.sitio || m.visita) {
         escena3.situar({ ...(edificio ? edificio.anclas : {}),
                          ev: escena2 ? escena2.anclas['EV-02'] : null });
       }
@@ -466,6 +526,7 @@ function irAPaso(i, { saltarCamara = false } = {}) {
   }
   if (estado.modo2d) { vista2d.zonaLibre(zonaLibre()); vista2d.pintar(e, tema(), ultimoFDD); }
   aplicarModo();      // el rótulo fijo depende del paso Y del modo
+  recolocarLeyenda(); // C7 · E: ya con el rótulo fijo medido
 }
 
 /**
@@ -1049,6 +1110,10 @@ window.__modelo = {
   animar: si => { estado.animar = si; },
   chequeoPlano: chequeo,
   /** Lo que la escena 4 está marcando ahora, para poder comprobarlo. */
+  /** C7 · E: el color de cada árbol y la altura de cada barra, para las pruebas. */
+  bosque: () => (escena4 ? escena4.bosque.info() : null),
+  /** Los colores de las clases y el gris de «sin lectura» del tema actual. */
+  paleta: () => ({ clases: TEMAS[estado.tema].clases, sinLectura: TEMAS[estado.tema].linea }),
   marcasFDD: () => ({
     suciedad: ultimoFDD ? ultimoFDD.suciedad : 0,
     anillos: ultimoFDD ? ultimoFDD.senalado : [],

@@ -15,6 +15,7 @@
 import * as THREE from 'three';
 import { DESPUES } from '../datos/respuesta.js';
 import { PLANO } from '../datos/plano.js';
+import { crearVisita } from './visita.js';
 
 // La regla manda en la composición: va centrada y es lo más grande de la
 // escena. Las cámaras quedan detrás y más pequeñas.
@@ -182,6 +183,9 @@ export function crearEscena3() {
   const sitio = new THREE.Group();
   sitio.visible = false;
   raiz.add(sitio);
+  // C7 · D: la visita del paso 6, dentro del local y de día.
+  const visita = crearVisita();
+  raiz.add(visita.raiz);
 
   const geoRueda = new THREE.CylinderGeometry(0.36 * U, 0.36 * U, 0.26 * U, 14);
   geoRueda.rotateX(Math.PI / 2);
@@ -252,6 +256,8 @@ export function crearEscena3() {
       new THREE.Vector3(xCalle, 0, zCarril - 12 * U),
     ];
     if (a.ev) origenAviso.copy(a.ev);
+    visita.situar(a.ev);
+    Object.assign(anclas, visita.anclas);
     // El rótulo del aviso cuelga de lo alto de su recorrido.
     anclas.aviso = origenAviso.clone().add(new THREE.Vector3(0, 0.2, 0));
   }
@@ -371,6 +377,7 @@ export function crearEscena3() {
       mats.vidrio.color.set(tema.textoTenue);
       mats.rueda.color.set(tema.texto);
       for (const r of anillos) r.material.color.set(tema.alta);
+      visita.aplicarTema(tema);
       for (const g of Object.values(hitos)) {
         for (const hijo of g.children) {
           hijo.material = foco.has('t' + g.userData.t) ? mats.hitoFoco : mats.hito;
@@ -391,20 +398,23 @@ export function crearEscena3() {
       // estacionamiento. `aviso`, `llega` y `sale` encienden lo ilustrativo.
       const enSitio = !!muestra.sitio;
       sitio.visible = enSitio;
+      // `visita`: el paso 6, con el local de escenario. Nada de lo demás.
+      const enVisita = !!muestra.visita;
+      visita.raiz.visible = enVisita;
       colocarBanda(enSitio);
       anima = { aviso: enSitio && !!muestra.aviso, llega: enSitio && !!muestra.llega,
                 sale: enSitio && !!muestra.sale };
       inicio = null;
       pose(null);
       const esAntes = muestra.modo === 'antes';
-      antes.visible = esAntes;
-      despues.visible = !esAntes && muestra.modo !== 'cadena';
-      cadena.visible = muestra.modo === 'cadena';
+      antes.visible = esAntes && !enVisita;
+      despues.visible = !esAntes && muestra.modo !== 'cadena' && !enVisita;
+      cadena.visible = muestra.modo === 'cadena' && !enVisita;
       foco = new Set(muestra.foco || []);
       for (const [id, b] of Object.entries(bultos)) {
         b.caja.material = foco.has(id) ? mats.camaraFoco
                         : (b.frio ? mats.camaraFria : mats.camara);
-        b.grupo.visible = muestra.modo !== 'cadena' && !enSitio;
+        b.grupo.visible = muestra.modo !== 'cadena' && !enSitio && !enVisita;
       }
       const hasta = muestra.hasta == null ? 10000 : muestra.hasta;
       for (const g of Object.values(hitos)) {
@@ -421,6 +431,7 @@ export function crearEscena3() {
 
     /** Los vehículos y el aviso se mueven; sin animación, pose de reposo. */
     actualizar(t, animar) {
+      visita.actualizar(t, animar);
       if (!sitio.visible) return;
       if (!animar) { inicio = null; pose(null); return; }
       if (inicio == null) inicio = t;

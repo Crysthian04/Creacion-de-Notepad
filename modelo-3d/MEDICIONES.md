@@ -1,4 +1,4 @@
-# Mediciones — compuerta C6
+# Mediciones — compuerta C7
 
 Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 `file://`, sin servidor y sin red. Lo genera `scripts/capturas.mjs`.
@@ -7,7 +7,7 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| `Modelo3D_KFC_GrupoA.html` | 10.092.574 bytes (9,63 MB) |
+| `Modelo3D_KFC_GrupoA.html` | 10.113.869 bytes (9,65 MB) |
 | three.js incrustado | r184, del proyecto de referencia |
 | Fuentes incrustadas | 5 archivos woff2, subconjunto latin (84 kB) |
 
@@ -15,9 +15,9 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| Tiempo hasta que la escena responde | **3262 ms** |
+| Tiempo hasta que la escena responde | **2357 ms** |
 | Presupuesto del prompt | menos de 3 000 ms |
-| Veredicto | **NO cumple** |
+| Veredicto | **cumple** |
 
 ## La barra de navegación
 
@@ -44,11 +44,11 @@ Se mide el paso MÁS CARO de cada escena, con las animaciones encendidas.
 
 | escena | pasos | llamadas de dibujo | triángulos | geometrías | dentro del presupuesto |
 |---|---|---|---|---|---|
-| 1 | 7 | 100 | 10.858 | 211 | sí |
-| 2 | 7 | 97 | 4450 | 209 | sí |
-| 3 | 6 | 95 | 6582 | 209 | sí |
-| 4 | 16 | 145 | 16.454 | 209 | sí |
-| 5 | 2 | 63 | 766 | 209 | sí |
+| 1 | 7 | 104 | 10.914 | 203 | sí |
+| 2 | 7 | 101 | 4506 | 201 | sí |
+| 3 | 6 | 99 | 6638 | 200 | sí |
+| 4 | 16 | 138 | 20.838 | 200 | sí |
+| 5 | 2 | 67 | 810 | 200 | sí |
 
 ## Coste del mobiliario (C6 · D)
 
@@ -69,8 +69,8 @@ mobiliario en el edificio de fondo.
 
 | resolución | fps |
 |---|---|
-| 1280 × 720 | **3** |
-| 1920 × 1080 | **3** |
+| 1280 × 720 | **5** |
+| 1920 × 1080 | **5** |
 
 Medidos durante 2 s con las animaciones encendidas, en el paso 1 de la escena 1.
 Chromium sin aceleración por hardware en este contenedor, así que en la laptop
@@ -91,7 +91,7 @@ visible y se multiplica su `font-size` por la escala del escenario (y por la del
 
 | | |
 |---|---|
-| Textos medidos | 7254 en 147 pantallas |
+| Textos medidos | 7623 en 147 pantallas |
 | Texto más pequeño encontrado | **24,0 px** |
 | Por debajo de 24 px | **ninguno** |
 
@@ -182,44 +182,44 @@ Ninguno.
 38 pasos en tema claro, las escenas 1 y 4 también en oscuro, más la
 vista 2D de respaldo (2 temas) y la ayuda. Todas a 1280 × 720, en `capturas/`.
 
-- `c6-e1p1-claro.png`
-- `c6-e1p2-claro.png`
-- `c6-e1p3-claro.png`
-- `c6-e1p4-claro.png`
-- `c6-e1p5-claro.png`
-- `c6-e1p6-claro.png`
-- `c6-e1p7-claro.png`
-- `c6-e2p1-claro.png`
-- `c6-e2p2-claro.png`
-- `c6-e2p3-claro.png`
-- `c6-e2p4-claro.png`
-- `c6-e2p5-claro.png`
-- `c6-e2p6-claro.png`
-- `c6-e2p7-claro.png`
-- `c6-e3p1-claro.png`
-- `c6-e3p2-claro.png`
-- `c6-e3p3-claro.png`
-- `c6-e3p4-claro.png`
-- `c6-e3p5-claro.png`
-- `c6-e3p6-claro.png`
-- `c6-e4p1-claro.png`
-- `c6-e4p2-claro.png`
-- `c6-e4p3-claro.png`
-- `c6-e4p4-claro.png`
-- `c6-e4p5-claro.png`
-- `c6-e4p6-claro.png`
-- `c6-e4p7-claro.png`
-- `c6-e4p8-claro.png`
-- `c6-e4p9-claro.png`
-- `c6-e4p10-claro.png`
-- `c6-e4p11-claro.png`
-- `c6-e4p12-claro.png`
-- `c6-e4p13-claro.png`
-- `c6-e4p14-claro.png`
-- `c6-e4p15-claro.png` (paso de reserva)
-- `c6-e4p16-claro.png` (paso de reserva)
-- `c6-e5p1-claro.png`
-- `c6-e5p2-claro.png`
+- `c7-e1p1-claro.png`
+- `c7-e1p2-claro.png`
+- `c7-e1p3-claro.png`
+- `c7-e1p4-claro.png`
+- `c7-e1p5-claro.png`
+- `c7-e1p6-claro.png`
+- `c7-e1p7-claro.png`
+- `c7-e2p1-claro.png`
+- `c7-e2p2-claro.png`
+- `c7-e2p3-claro.png`
+- `c7-e2p4-claro.png`
+- `c7-e2p5-claro.png`
+- `c7-e2p6-claro.png`
+- `c7-e2p7-claro.png`
+- `c7-e3p1-claro.png`
+- `c7-e3p2-claro.png`
+- `c7-e3p3-claro.png`
+- `c7-e3p4-claro.png`
+- `c7-e3p5-claro.png`
+- `c7-e3p6-claro.png`
+- `c7-e4p1-claro.png`
+- `c7-e4p2-claro.png`
+- `c7-e4p3-claro.png`
+- `c7-e4p4-claro.png`
+- `c7-e4p5-claro.png`
+- `c7-e4p6-claro.png`
+- `c7-e4p7-claro.png`
+- `c7-e4p8-claro.png`
+- `c7-e4p9-claro.png`
+- `c7-e4p10-claro.png`
+- `c7-e4p11-claro.png`
+- `c7-e4p12-claro.png`
+- `c7-e4p13-claro.png`
+- `c7-e4p14-claro.png`
+- `c7-e4p15-claro.png` (paso de reserva)
+- `c7-e4p16-claro.png` (paso de reserva)
+- `c7-e5p1-claro.png`
+- `c7-e5p2-claro.png`
 - las escenas 1 y 4, además, en tema oscuro (`-oscuro.png`)
-- `c6-respaldo2d-e1-claro.png` y las de las escenas 2, 3 y 4 (sin WebGL)
-- `c6-ayuda-claro.png`
+- `c7-respaldo2d-e1-claro.png` y las de las escenas 2, 3 y 4 (sin WebGL)
+- `c7-ayuda-claro.png`

@@ -123,6 +123,85 @@ comprobar('hay un anillo señalando', marcas.anillos.length === 1, JSON.stringif
 comprobar('el anillo es verde porque acertó', marcas.acierta === true);
 comprobar('ningún componente se pinta de ámbar', marcas.enAmbar === 0);
 
+console.log('\n5. El bosque y las barras (C7 · E4): en cada paso de los cinco casos, y con R');
+/**
+ * Compara, en el paso que está en pantalla, el color de cada árbol con el voto
+ * del MOTOR (recalculado aquí con la API pública) y la altura de cada barra con
+ * su residuo; y los valores que enseña el panel con esos mismos residuos.
+ */
+const revisarBosque = () => p.evaluate(() => {
+  const M = window.__modelo;
+  const e = M.lista[M.estado.i];
+  const paso = e.paso;
+  const info = M.bosque();
+  const pal = M.paleta();
+  const fallos = [];
+  const conLectura = !['falla', 'rechazo'].includes(paso.fase);
+  if (!conLectura) {
+    if (info.arboles !== null) fallos.push('sin lectura pero hay votos');
+    if (info.colores.some(c => c !== pal.sinLectura.toLowerCase())) fallos.push('sin lectura pero hay árboles de color');
+    if (info.barras.some(b => b.alto > 0.001)) fallos.push('sin lectura pero hay barras');
+    return { fallos, arboles: 0, barras: 0, panel: 0 };
+  }
+  const ruido = paso.ruidoAlterna ? M.estado.ruido : true;
+  const esc = FDD_ESCENARIOS.find(x => x.id === paso.caso);
+  const sim = FDD.simular(esc.entradas);
+  const d = FDD.diagnosticar(sim, { ruido }).diagnostico;
+  const clases = FDD_DATOS.modelo.clases;
+  // El árbol i lleva la clase que le toca en el orden de las casillas.
+  const esperado = [];
+  d.votos.forEach((n, k) => { for (let j = 0; j < n; j++) esperado.push(clases[k]); });
+  let arboles = 0;
+  esperado.forEach((cl, i) => {
+    if (info.colores[i] !== pal.clases[cl].toLowerCase()) fallos.push(`árbol ${i}: ${info.colores[i]} y el motor vota ${cl}`);
+    else arboles++;
+  });
+  let barras = 0;
+  for (const b of info.barras) {
+    const r = sim.residuos.find(x => x.clave === b.clave);
+    const v = ruido ? r.con_ruido : r.sin_ruido;
+    const alto = Math.min(Math.abs(v / r.banda_p95), info.tope) * info.altoBanda;
+    if (Math.abs(b.alto - Math.max(alto, 0.002)) > 1e-6) fallos.push(`barra ${b.clave}: ${b.alto} y el residuo da ${alto}`);
+    else barras++;
+  }
+  // Los residuos que enseña el panel son los mismos que dan altura a las barras.
+  let panel = 0;
+  for (const li of document.querySelectorAll('#fdd-ve .fdd__res')) {
+    const r = sim.residuos.find(x => li.title.startsWith(x.nombre + ' ·'));
+    if (!r) { fallos.push('residuo del panel sin pareja: ' + li.title.slice(0, 30)); continue; }
+    const v = ruido ? r.con_ruido : r.sin_ruido;
+    const txt = li.querySelector('.fdd__res-v').textContent
+      .replace(/[▲▼—✓\s\u202f\u00a0]/g, '').replace('−', '-').replace(/[A-Za-z%]+$/, '').replace(',', '.');
+    const b = info.barras.find(x => x.clave === r.clave);
+    if (Math.abs(parseFloat(txt) - v) > 0.0006) fallos.push(`panel ${r.clave}: ${txt} y el motor ${v}`);
+    else if (Math.abs(b.cociente - v / r.banda_p95) > 1e-9) fallos.push(`barra ${r.clave} no usa el valor del panel`);
+    else panel++;
+  }
+  return { fallos, arboles, barras, panel };
+});
+const pasos4 = await p.evaluate(() => window.__modelo.lista
+  .map((x, i) => (x.escena.n === 4 && x.paso && x.paso.caso) ? i : -1).filter(i => i >= 0));
+let nArb = 0, nBar = 0, nPan = 0, nPasos = 0;
+const malos = [];
+for (const j of pasos4) {
+  await p.evaluate(k => window.__modelo.irAPaso(k), j);
+  await p.waitForTimeout(120);
+  for (const conR of [false, true]) {
+    const alterna = await p.evaluate(() => {
+      const M = window.__modelo; return !!M.lista[M.estado.i].paso.ruidoAlterna; });
+    if (conR && !alterna) continue;
+    if (conR) { await p.keyboard.press('r'); await p.waitForTimeout(300); }
+    const r = await revisarBosque();
+    nPasos++; nArb += r.arboles; nBar += r.barras; nPan += r.panel;
+    if (r.fallos.length) malos.push(`paso ${j}${conR ? ' con R' : ''}: ${r.fallos.slice(0, 3).join(' | ')}`);
+    if (conR) { await p.keyboard.press('r'); await p.waitForTimeout(250); }
+  }
+}
+comprobar(`árboles del color del voto del motor (${nArb} revisados en ${nPasos} pasos)`,
+          malos.length === 0 && nArb > 0, malos.slice(0, 3).join(' || '));
+comprobar(`barras a la altura de su residuo ÷ banda p95 (${nBar} revisadas)`, nBar > 0 && malos.length === 0);
+comprobar(`los residuos del panel son los de las barras (${nPan} revisados)`, nPan > 0 && malos.length === 0);
+
 console.log('\nerrores de consola: ' + (errores.length || 'ninguno'));
 if (errores.length) fallos += errores.length;
 comprobar('el navegador no pide ningún archivo además del HTML (copia aislada)',

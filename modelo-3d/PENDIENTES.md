@@ -193,3 +193,18 @@ mano.
 3. **La luz de emergencia** del pasillo es ilustrativa: el informe no dice
    dónde está ni si existe.
 
+## 13. Después de C7 · A, B, D y E
+
+1. **La presentación tiene que cargar el modelo en un iframe** y hablarle con
+   `{tipo:'kfc3d', accion:'activar'|'pausar'}`. Lo hace la auditoría, fuera
+   del repositorio. `scripts/prueba-iframe.html` es un ejemplo mínimo.
+2. **Hasta la Apertura (C, lunes 10:00)**, `activar` lleva al primer paso de
+   la escena 1.
+3. **La leyenda del bosque usa nombres muy cortos** («Válv. restring.»): con
+   los de las tarjetas, la caja tapaba el compresor. El nombre entero va en el
+   título emergente de cada muestra.
+4. **El orden de los árboles** es por clase, no por árbol: el motor no expone
+   qué árbol vota qué clase, y no se toca el motor.
+5. **Pantalla completa abierta solo**: el navegador puede pedir permiso la
+   primera vez; dentro de la presentación la pone ella.
+

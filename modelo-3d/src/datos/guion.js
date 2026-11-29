@@ -78,7 +78,10 @@ function pasosFDD() {
   const dec = (k, n = 4) => num(c(k).valor, n);
   const P = [];
   const mete = (caso, fase, titulo, frases, extra = {}) =>
-    P.push({ caso, fase, titulo, frases, camara: extra.camara || 'fdd_general', ...extra });
+    // C7 · E: el compresor se protege en todos los pasos: la leyenda del
+    // bosque es grande y la medición comprueba que no se le ponga encima.
+    P.push({ caso, fase, titulo, frases, camara: extra.camara || 'fdd_general',
+             protege: ['compresor'], ...extra });
 
   // --- Q · sano ------------------------------------------------------------
   // En la escena 4 el panel lleva ADEMÁS las dos tarjetas del FDD, así que en
@@ -87,7 +90,10 @@ function pasosFDD() {
   // GUION_OPERACION.md.
   mete('sano_nominal', 'falla', 'La máquina está sana',
     ['Punto nominal: 30 °C de aire y 70 % de carga.',
-     'No hay ninguna avería. El modelo no lo sabe: solo verá residuos.'],
+     'No hay ninguna avería. El modelo no lo sabe: solo verá residuos.',
+     // C7 · E: las barras sobre la máquina, explicadas antes de la primera
+     // lectura (aquí el panel tiene sitio: todavía no hay tarjetas llenas).
+     'Al leer, cada barra será un residuo entre su banda p95: ámbar si se sale.'],
     { camara: 'fdd_general',
       dice: ['Está en un banco de pruebas simulado, no en el local: el rótulo lo dice.',
              'Los residuos de una máquina sana son ruido puro.'] });
@@ -512,22 +518,32 @@ function pasosRespuesta() {
     },
     {
       titulo: 'Y la visita deja rastro',
+      // C7 · D: dentro del local y de DÍA. Lo que dice el informe (sección 9 y
+      // anexos F y H) va en el panel; las figuras, el puesto y la línea que
+      // lleva la orden son ilustrativos y así se rotulan.
       frases: [
-        'Orden de trabajo con lecturas, bitácora, indicador.',
-        `Meta de «${TRAZABILIDAD.indicador.nombre}»: ${TRAZABILIDAD.indicador.meta}.`,
+        'El contratista deja una orden de trabajo por equipo intervenido, con sus lecturas.',
+        'El supervisor de mantenimiento la recibe, archiva las lecturas en la hoja de vida del equipo y compara cada lectura con la anterior.',
+        'La visita sin orden completa no se recibe.',
       ],
-      dice: [TRAZABILIDAD.hoy.texto,
-             'Sin la orden completa, la visita no se recibe.'],
-      camara: 'resp_cadena', sellos: ['propuesta', 'declarado'],
-      muestra: { modo: 'cadena', cadena: 3 },
-      // Dos rótulos y no tres: a 36 px, tres tarjetas no caben en fila en la
-      // zona libre y se apilaban encima de los eslabones. El del medio lo
-      // nombra el panel, y los tres bloques van en orden.
+      dice: [TRAZABILIDAD.hoy.texto],
+      camara: hacia('visita', [0.3, 0.65, -1], 2.7), luz: 'dia',
+      sellos: ['propuesta', 'ilustrativo'],
+      ...DENTRO_DEL_LOCAL,
+      // El informe no dice dónde está la oficina: el puesto es una ubicación
+      // ilustrativa, y lo dice el rótulo fijo del paso.
+      rotuloFijo: { texto: 'Puesto y figuras: ubicación ilustrativa (el informe no dice dónde está la oficina)',
+                    origen: 'ilustrativo' },
+      muestra: { visita: true, edificio: true,
+                 local: { explosion: 1, sinAzotea: true, verDentro: true, destacar: ['EV-02'] } },
+      protege: ['EV-02'],
       rotulos: [
-        { id: 'orden', titulo: 'Orden de trabajo', lineas: ['formato del anexo F'],
-          origen: 'propuesta', fuente: 'tabla 12.5' },
-        { id: 'indicador', titulo: 'Indicador', lineas: [TRAZABILIDAD.indicador.meta],
-          origen: 'propuesta', fuente: 'tabla 12.6' },
+        { id: 'tecnico', titulo: 'Técnico del contratista', lineas: ['llena la orden en la tableta'],
+          origen: 'ilustrativo', fuente: 'figura y animación', lado: 'arriba' },
+        { id: 'pantalla', titulo: 'Puesto del supervisor', lineas: ['Orden de trabajo · anexo F', 'Hoja de vida · anexo H'],
+          origen: 'propuesta', fuente: 'anexos F y H', lado: 'arriba' },
+        { id: 'meta', titulo: 'Visitas con orden completa', lineas: ['meta 100 %'],
+          origen: 'propuesta', fuente: 'tabla 12.6', lado: 'izq' },
       ],
     },
   ];

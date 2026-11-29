@@ -8,6 +8,70 @@ nueva y la vieja se queda donde está.
 
 ---
 
+## C7 · A, B, D y E — defectos de la auditoría, pantalla completa, la visita y la escena 4
+
+Plazo: domingo 29, 20:00. C6 (`528083f`) pasó y queda de respaldo. Commits
+`ba32e99` (A y B) y este (D y E). La Apertura (C) va el lunes 30 a las 10:00.
+
+### A · Defectos que encontró la auditoría
+
+| # | qué se hizo |
+|---|---|
+| A1 | El empaquetador **quita** las tres etiquetas `<script src="../proyecto-fdd/entrega_3d/fdd-*.js">` al pegar el motor en línea, y **falla** si cualquier etiqueta del HTML pide un archivo de fuera |
+| A2 | `capturas.mjs`, `prueba-escena4.mjs` y `prueba-iframe.mjs` abren una **copia del HTML sola en una carpeta temporal** (`scripts/aislado.mjs`) y fallan si el navegador pide cualquier archivo que no sea el HTML. Comprobado: con el HTML de `528083f` la prueba falla y nombra los tres `fdd-*.js`; con el nuevo pasa |
+| A3 | Esquina acristalada: **panel liso translúcido** con tres montantes al frente y uno al costado (fusionados en una geometría). El moiré venía sobre todo del volumen rojo, que estaba en el mismo plano que el muro de la fachada: ahora sobresale 8 cm |
+| A4 | Escena 3: la cámara se acerca a EV-02 (pasos 2 y 3). En el **paso 2 sus aspas giran**; en el **3 frenan en dos segundos, se quedan quietas** y EV-02 se pone en rojo. El zoom mínimo de la cámara era fijo en 3 unidades y recortaba en silencio las cámaras más cercanas: ahora sigue a la distancia que pide el paso |
+| A5 | Corte de maqueta: la esquina roja ya no es un bloque macizo a 1,6 m. Se corta a la altura de la fachada (1,0 m) y se queda en dos muretes: el área de juegos se ve por dentro |
+
+### B · Pantalla completa y presentación en una sola ventana
+
+| # | qué se hizo |
+|---|---|
+| B1 | Botón **⛶** en la barra, junto a «?», y tecla **F**: entran y salen de pantalla completa |
+| B2 | Dentro de un iframe (`window.parent !== window`), mensajes `{tipo:'kfc3d', accion}`: recibe `activar` (portada puente, fundido al recorrido y foco del teclado) y `pausar` (detiene `requestAnimationFrame`); manda `listo` al cargar, `volver` con «Presentación» o ← en el primer paso, y `pantalla-completa` con ⛶ o F. **Arranca en pausa y sin robar el foco**. Abierto solo, todo sigue como antes |
+| B3 | `scripts/prueba-iframe.html` (no es entregable) y `scripts/prueba-iframe.mjs`: 20 comprobaciones sobre una copia aislada, todas pasan |
+
+Hasta que llegue la Apertura (C), `activar` lleva al primer paso del recorrido actual.
+
+### D · Escena 3, paso 6: «Y la visita deja rastro»
+
+Dentro del local y de día. El panel dice lo del informe (sección 9, anexos F y
+H): orden de trabajo por equipo intervenido con sus lecturas; el supervisor de
+mantenimiento la recibe, archiva las lecturas en la hoja de vida y compara
+cada una con la anterior; sin orden completa, la visita no se recibe.
+
+- Un técnico (figura genérica, sin rostro) junto a EV-02, con una tableta.
+- Un puesto con computadora en el pasillo de servicio, con el rótulo fijo «Puesto y figuras: ubicación ilustrativa (el informe no dice dónde está la oficina)».
+- Una línea animada lleva la orden de la tableta a la computadora.
+- En la pantalla, tres renglones sin cifras: «Orden de trabajo · anexo F», «Hoja de vida · anexo H», «Visitas con orden completa · meta 100 % (tabla 12.6)».
+- Sellos: figuras y animación «Ilustrativo»; formatos «Propuesta · anexos F y H»; meta «Propuesta · tabla 12.6».
+
+### E · Escena 4 con más fuerza
+
+| # | qué se hizo |
+|---|---|
+| E1 | **100 árboles** en cuadrícula de 10 × 10, en grada junto a la enfriadora. Cada uno, del color de la clase que vota (**voto duro**). El motor da cuántos árboles votan cada clase, no cuál vota cuál: los árboles van **ordenados por clase**, como las casillas del panel. Sin lectura, en gris. Con N lecturas, los votos de la lectura que enseña el panel («lectura 1 de N»); con R, los votos sin ruido. Leyenda fija con las clases que aparecen y su número de árboles. En ningún sitio se dice que la proporción sea la confianza |
+| E2 | **Once barras** (una por residuo) sobre su componente: altura = residuo ÷ banda p95 (en valor absoluto, cortada a 12), verde dentro de la banda y ámbar fuera, con ▲ o ▼. Mismos valores que el panel; con R cambian con él. Los residuos que combinan sensores van sobre el condensador o el evaporador. Se explican en el panel del primer paso |
+| E3 | Árboles, grada, barras y flechas: **4 llamadas**. Para que cupieran se fusionaron el bastidor y el bordillo del banco (5 → 1) y las piezas oscuras del compresor (12 → 1) con una fusión propia (`src/app/fusionar.js`: three.js r184 va sin sus addons). Escena 4: **145 → 138** llamadas |
+| E4 | `prueba-escena4.mjs` comprueba, en los **16 pasos** de los cinco casos y con R donde aplica, que el color de cada árbol es el del voto del motor (**1 200 árboles**), que la altura de cada barra es su residuo ÷ p95 (**132 barras**) y que los residuos del panel son los de las barras (**28**). Pasa |
+
+### Otros arreglos
+
+| qué | por qué |
+|---|---|
+| La constante de 1 MiB se escribe `1024 * 1024` | El escáner la leía como teléfono y sus excepciones se movían con cada línea nueva |
+| Los rótulos admiten muestras de color | Para la leyenda del bosque |
+
+### Medido
+
+| | |
+|---|---|
+| Coste (llamadas / triángulos) | e1 104 / 10 914 · e2 101 / 4 506 · e3 99 / 6 638 · e4 **138** / 20 838 · e5 67 / 810 |
+| Peticiones ajenas al HTML | 0 |
+| Desbordes, choques, tapados | 0, 0, 0 |
+| Texto más pequeño | 24,0 px |
+| Carga | 2 357 ms en la última pasada |
+
 ## C6 · D — mobiliario, luminarias y equipos de cocina
 
 Plazo: lunes 30, 16:00. Todo genérico y de poco detalle: sin marcas, sin letras

@@ -222,6 +222,15 @@
 
   /* ---- rótulos sobre el 3D ---- */
   .rotulo { position: absolute; top: 0; left: 0; will-change: transform; }
+  .rotulo__chip { display: inline-block; width: 22px; height: 22px; border-radius: 5px;
+    margin-right: 8px; vertical-align: -3px; }
+  .rotulo__chips { display: flex; flex-wrap: wrap; column-gap: 18px; max-width: 560px;
+    white-space: normal; }
+  .rotulo__chipt { white-space: nowrap; margin-right: 22px; }
+  /* La leyenda del bosque: más ancha, para que las clases vayan de tres en tres
+     y la caja sea baja. */
+  .rotulo--ancho .rotulo__caja { max-width: 760px; }
+  .rotulo--ancho .rotulo__chips { max-width: 720px; }
   .rotulo__punta {
     position: absolute; left: -9px; top: -9px; width: 18px; height: 18px;
     border-radius: 50%; background: var(--texto); box-shadow: 0 0 0 5px var(--fondo);
@@ -275,6 +284,22 @@
     font-size: var(--t-min); font-weight: 600; line-height: 1.2;
     padding: 14px 20px; border-radius: 12px;
   }
+
+  /* C7 · E: la leyenda del bosque, fija encima del rótulo fijo (su `bottom`
+     lo pone main.js según lo que mida ese rótulo). Flotando junto al bosque no
+     cabía sin taparle la máquina. */
+  #leyenda-bosque {
+    position: absolute; left: 32px; bottom: 200px; width: max-content; max-width: 1100px;
+    background: var(--tarjeta); color: var(--tarjetaTexto);
+    font-size: var(--t-min); font-weight: 600; line-height: 1.2;
+    padding: 12px 20px; border-radius: 12px; z-index: 5;
+  }
+  #leyenda-bosque[hidden], #leyenda-bosque.en-2d { display: none; }
+  #leyenda-bosque .rotulo__titulo .sello { margin: 0 0 0 10px; vertical-align: 2px; }
+  /* Tres columnas fijas: la caja queda baja (tres renglones como mucho) y
+     no sube hasta el compresor. */
+  #leyenda-bosque .rotulo__chips { max-width: none; display: grid;
+    grid-template-columns: repeat(3, max-content); column-gap: 26px; }
 
   /* ---- panel flotante, a la derecha y encima del 3D ----
      640 de 1920 es el 33,3 %: por debajo del 34 % que fija la auditoría. El
@@ -546,6 +571,7 @@
     <div id="lienzo2d"></div>
     <div id="capa-rotulos"></div>
     <div id="rotulo-fijo"></div>
+    <div id="leyenda-bosque" hidden></div>
   </div>
   <aside id="panel">
     <h1 id="panel-titulo">—</h1>

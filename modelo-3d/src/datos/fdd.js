@@ -181,6 +181,25 @@ export const CLASE_CORTA = {
   restriccion_linea_liquido: 'Restricción de línea',
 };
 
+/**
+ * Nombres aún más cortos, solo para la leyenda del bosque (C7 · E): con los de
+ * CLASE_CORTA, la leyenda de ocho clases llegaba hasta el propio bosque. El
+ * nombre largo va en el título emergente de cada muestra.
+ */
+export const CLASE_LEYENDA = {
+  sano: 'Sano',
+  condensador_sucio: 'Cond. sucio',
+  incrustacion_evaporador: 'Incrust. evap.',
+  caudal_agua_bajo: 'Caudal agua',
+  carga_baja: 'Carga baja',
+  sobrecarga: 'Sobrecarga',
+  txv_restringida: 'Válv. restring.',
+  txv_sobrealimenta: 'Válv. sobrealim.',
+  compresor_desgastado: 'Compr. desgast.',
+  incondensables: 'Incondens.',
+  restriccion_linea_liquido: 'Restr. línea',
+};
+
 export function metaSensores() { return motor().sensores(); }
 export function nombreClase(k) {
   const c = motor().clases()[k];

@@ -11,6 +11,8 @@
 // ese texto es el contrato, y aquí solo se le da una posición en el espacio.
 
 import * as THREE from 'three';
+import { crearBosque } from './bosque.js';
+import { fusionar, cajaEn } from '../app/fusionar.js';
 
 const R_TUBO = 0.075;
 const R_AGUA = 0.11;
@@ -89,28 +91,20 @@ export function crearEscena4() {
   // montantes y un travesaño detrás de la máquina. Un tablero por debajo no
   // servía: el suelo del escenario tapa todo lo que queda por debajo de él y
   // la mitad baja de esta máquina ya está ahí.
-  const banco = new THREE.Group();
+  // C7 · E3: el bastidor y el bordillo son ESTÁTICOS y comparten material:
+  // van fusionados en UNA geometría (una llamada de dibujo en lugar de cinco),
+  // para que el bosque y las barras quepan en el presupuesto de 150.
+  const banco = new THREE.Mesh(fusionar([
+    cajaEn(0.22, 3.1, 0.22, -3.9, 1.5, -1.6),            // montante izquierdo
+    cajaEn(0.22, 3.1, 0.22, 3.9, 1.5, -1.6),             // montante derecho
+    cajaEn(8.0, 0.22, 0.22, 0, 2.94, -1.6),              // travesaño
+    cajaEn(8.0, 0.16, 0.16, 0, 0.1, -1.6),               // riostra
+    // El BORDE: un bordillo entre la parcela del edificio y la del banco. Es
+    // lo que dice, sin una palabra, que son dos sitios distintos.
+    cajaEn(0.5, 0.34, 18.0, -4.6, 0.1, -1.0),
+  ]), mats.banco);
+  banco.castShadow = true;
   raiz.add(banco);
-  const geoMontante = new THREE.BoxGeometry(0.22, 3.1, 0.22);
-  for (const dx of [-3.9, 3.9]) {
-    const montante = new THREE.Mesh(geoMontante, mats.banco);
-    montante.position.set(dx, 1.5, -1.6);
-    montante.castShadow = true;
-    banco.add(montante);
-  }
-  const travesano = new THREE.Mesh(new THREE.BoxGeometry(8.0, 0.22, 0.22), mats.banco);
-  travesano.position.set(0, 2.94, -1.6);
-  banco.add(travesano);
-  const riostra = new THREE.Mesh(new THREE.BoxGeometry(8.0, 0.16, 0.16), mats.banco);
-  riostra.position.set(0, 0.1, -1.6);
-  banco.add(riostra);
-
-  // El BORDE: un bordillo entre la parcela del edificio y la del banco. Es lo
-  // que dice, sin una palabra, que son dos sitios distintos.
-  const bordillo = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.34, 18.0), mats.banco);
-  bordillo.position.set(-4.6, 0.1, -1.0);
-  bordillo.castShadow = true;
-  raiz.add(bordillo);
 
   const piso = new THREE.Mesh(new THREE.CircleGeometry(6.8, 48), mats.suelo);
   piso.rotation.x = -Math.PI / 2;
@@ -131,20 +125,20 @@ export function crearEscena4() {
   motorElec.position.x = -0.6;
   motorElec.castShadow = true;
   compresor.add(motorElec);
-  // nervios del estátor, para que se lea como motor y no como un tubo
+  // Nervios del estátor (para que se lea como motor y no como un tubo), patín
+  // y tablero eléctrico (donde van la pinza y el analizador). Estáticos y del
+  // mismo material: C7 · E3 los fusiona en UNA geometría (doce llamadas a una).
+  const piezasOscuras = [];
   for (let i = 0; i < 10; i++) {
-    const n = new THREE.Mesh(new THREE.TorusGeometry(0.365, 0.016, 6, 20), mats.oscuro);
-    n.rotation.y = Math.PI / 2;
-    n.position.x = -1.03 + i * 0.095;
-    compresor.add(n);
+    const g = new THREE.TorusGeometry(0.365, 0.016, 6, 20);
+    g.rotateY(Math.PI / 2);
+    g.translate(-1.03 + i * 0.095, 0, 0);
+    piezasOscuras.push(g);
   }
-  const patin = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.14, 0.75), mats.oscuro);
-  patin.position.set(-0.15, -0.5, 0);
-  compresor.add(patin);
-  // tablero eléctrico, donde van la pinza y el analizador
-  const tablero = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.62, 0.3), mats.oscuro);
-  tablero.position.set(-0.85, 0.6, 0);
-  compresor.add(tablero);
+  piezasOscuras.push(cajaEn(2.3, 0.14, 0.75, -0.15, -0.5, 0));     // patín
+  piezasOscuras.push(cajaEn(0.42, 0.62, 0.3, -0.85, 0.6, 0));      // tablero
+  const oscurasCompresor = new THREE.Mesh(fusionar(piezasOscuras), mats.oscuro);
+  compresor.add(oscurasCompresor);
   raiz.add(compresor);
 
   // --- condensador de aire: serpentín con aletas y dos ventiladores arriba --
@@ -289,6 +283,20 @@ export function crearEscena4() {
   }
 
   const GRUPO = { compresor, condensador, evaporador, valvula };
+
+  // C7 · E: el bosque de 100 árboles y las barras de los residuos. Van FUERA
+  // de los grupos de los componentes: las barras se pintan de ámbar cuando un
+  // residuo se sale, y ningún componente debe quedar en ámbar.
+  const bosque = crearBosque({
+    // Las barras, en fila encima de su componente. El evaporador queda por
+    // debajo del suelo del banco: sus barras van en el suelo, justo encima.
+    compresor:   SITIO.compresor.clone().add(new THREE.Vector3(0, 0.5, 0)),
+    condensador: SITIO.condensador.clone().add(new THREE.Vector3(0, 0.6, 0.25)),
+    evaporador:  new THREE.Vector3(SITIO.evaporador.x, 0.02, 0.9),
+    // El bosque, en el suelo delante de la válvula, en grada.
+    bosque:      new THREE.Vector3(2.35, 0.02, 3.3),
+  });
+  raiz.add(bosque.raiz);
   let suciedad = 0;          // 0 = limpio, 1 = serpentín tapado
 
   // Las anclas se proyectan en coordenadas de MUNDO, así que llevan el
@@ -301,12 +309,17 @@ export function crearEscena4() {
     valvula:     new THREE.Vector3(2.7, 0.62, 0),
     agua:        new THREE.Vector3(2.9, -2.75, 0),
     banco:       new THREE.Vector3(-3.9, 3.1, -1.6),
+    // C7 · E: la leyenda del bosque y la de las barras.
+    // La esquina de atrás del bosque (izquierda, arriba de la grada): así la
+    // leyenda cabe entre el bosque y el rótulo fijo sin subir a la máquina.
+    bosque:      new THREE.Vector3(1.0, 0.3, 3.4),
+    barras:      new THREE.Vector3(-2.7, 1.35, 0),
   }).map(([k, v]) => [k, v.add(SITIO_BANCO)]));
 
   const _v = new THREE.Vector3(), _d = new THREE.Vector3();
 
   return {
-    raiz, anclas, sensores, ventiladores,
+    raiz, anclas, sensores, ventiladores, bosque,
 
     /**
      * Dónde cae un componente en la pantalla, en píxeles del lienzo. Con el 3D
@@ -314,6 +327,20 @@ export function crearEscena4() {
      * tapa aquello de lo que se está hablando. Mismo cálculo que en la escena 1.
      */
     zona(id, camara, ancho, alto) {
+      // C7 · E: el bosque, para que su leyenda no se le ponga encima.
+      if (id === 'bosque') {
+        const caja = new THREE.Box3().setFromObject(bosque.raiz.children[0]);
+        if (caja.isEmpty()) return null;
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        for (let i = 0; i < 8; i++) {
+          _v.set(i & 1 ? caja.max.x : caja.min.x, i & 2 ? caja.max.y : caja.min.y,
+                 i & 4 ? caja.max.z : caja.min.z).project(camara);
+          const px = (_v.x * 0.5 + 0.5) * ancho, py = (-_v.y * 0.5 + 0.5) * alto;
+          x0 = Math.min(x0, px); x1 = Math.max(x1, px);
+          y0 = Math.min(y0, py); y1 = Math.max(y1, py);
+        }
+        return { x: x0, y: y0, w: x1 - x0, h: y1 - y0, id };
+      }
       const centro = SITIO[id];
       const r = RADIO_ANILLO[id];
       if (!centro || !r) return null;
@@ -338,6 +365,7 @@ export function crearEscena4() {
       mats.gris.color.set(tema.textoTenue);
       mats.banco.color.set(tema.metalOscuro);
       mats.suelo.color.set(tema.suelo);
+      bosque.aplicarTema(tema);
       for (const k of Object.keys(sensores)) {
         const m = sensores[k];
         m.material.color.set(m.userData.encendido ? tema.alarma : tema.textoTenue);

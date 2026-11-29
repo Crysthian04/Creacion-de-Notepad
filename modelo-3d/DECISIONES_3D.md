@@ -652,3 +652,24 @@ va debajo de EXT-01 (tabla 3.1), y la línea de freidoras debajo de ella.
 **En las cámaras no se dibuja lo que no existe.** Las cortinas de tiras son
 una recomendación del informe (M12); dibujarlas sería enseñarlas como hechas.
 
+## Decisiones de C7
+
+**El HTML no pide nada.** Ni scripts, ni hojas, ni imágenes de fuera: lo
+comprueba el empaquetador y lo comprueban las pruebas, abriendo una copia sola
+en una carpeta vacía. Probar desde el repositorio escondía el fallo.
+
+**Dentro de la presentación, el modelo obedece.** No dibuja hasta `activar`,
+no roba el foco y no navega: avisa con `volver` y `pantalla-completa`, y la
+presentación decide. El formato de los mensajes es fijo.
+
+**El bosque enseña votos, no confianza.** Los árboles se pintan por su voto
+duro, ordenados por clase, porque el motor no dice qué árbol votó qué. La
+confianza (predict_proba) solo la dice el panel.
+
+**Antes de subir el tope, fusionar.** El presupuesto de 150 no se toca: lo
+estático y del mismo material (bastidor, bordillo, piezas del compresor) va en
+una sola geometría.
+
+**La oficina no está en el informe.** El puesto del supervisor va donde hay
+sitio, y se dice que es una ubicación ilustrativa.
+

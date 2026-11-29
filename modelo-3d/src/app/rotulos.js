@@ -18,10 +18,20 @@ export function crearRotulos(capa) {
 
   function nodo(r) {
     const el = document.createElement('div');
-    el.className = 'rotulo' + (r.lado ? ' rotulo--' + r.lado : '');
+    el.className = 'rotulo' + (r.lado ? ' rotulo--' + r.lado : '') + (r.ancho ? ' rotulo--ancho' : '');
     const o = ORIGENES[r.origen] || ORIGENES.nd;
     const lineas = (r.lineas || [])
-      .map(t => `<span class="rotulo__dato">${duro(t)}</span>`).join('');
+      .map(t => `<span class="rotulo__dato">${duro(t)}</span>`).join('') +
+      // `chips` (C7 · E): una línea con su muestra de color, para leyendas.
+      // Seguidas y partiendo línea donde haga falta: una por renglón hacía la
+      // leyenda de siete clases más alta que la zona libre.
+      (r.chips && r.chips.length
+        ? `<span class="rotulo__dato rotulo__chips">` + r.chips
+            .map(c => `<span class="rotulo__chipt"><i class="rotulo__chip" ` +
+                      `style="background:${c.color}"></i>${duro(c.texto)}</span>`).join('') +
+          `</span>`
+        : '') +
+      (r.pie || []).map(t => `<span class="rotulo__dato">${duro(t)}</span>`).join('');
     // El sello se parte solo por « · »; dentro de cada trozo, «tabla 3.1» y
     // «anexo A» van con espacio duro.
     const fuente = r.fuente ? ' · ' + duro(r.fuente) : '';

@@ -232,7 +232,7 @@ ajustan con los que mida el ensayo.
 
 **Teclas:** **→**
 
-### 4:32 · La respuesta cabe en hora y media  ·  21 s
+### 4:33 · La respuesta cabe en hora y media  ·  21 s
 
 **En pantalla:**
 - Meta de respuesta: 60 minutos desde el aviso.
@@ -243,7 +243,7 @@ ajustan con los que mida el ensayo.
 
 **Teclas:** **→**
 
-### 4:53 · El margen de cuatro horas  ·  21 s
+### 4:54 · El margen de cuatro horas  ·  21 s
 
 **En pantalla:**
 - Las 4 horas del protocolo con cama de hielo son de las cámaras de vegetales y pollo.
@@ -254,15 +254,15 @@ ajustan con los que mida el ensayo.
 
 **Teclas:** **→**
 
-### 5:14 · Y la visita deja rastro  ·  26 s
+### 5:15 · Y la visita deja rastro  ·  25 s
 
 **En pantalla:**
-- Orden de trabajo con lecturas, bitácora, indicador.
-- Meta de «Visitas con orden de trabajo completa»: 100 %.
+- El contratista deja una orden de trabajo por equipo intervenido, con sus lecturas.
+- El supervisor de mantenimiento la recibe, archiva las lecturas en la hoja de vida del equipo y compara cada lectura con la anterior.
+- La visita sin orden completa no se recibe.
 
 **Se dice:**
 - Hoy la empresa externa no entrega informes técnicos: no deja mediciones, hallazgos ni registro de lo que hizo.
-- Sin la orden completa, la visita no se recibe.
 
 **Teclas:** **→**
 
@@ -283,11 +283,12 @@ ajustan con los que mida el ensayo.
 
 **Teclas:** **4** para entrar en la escena
 
-### 5:54 · La máquina está sana  ·  14 s
+### 5:54 · La máquina está sana  ·  16 s
 
 **En pantalla:**
 - Punto nominal: 30 °C de aire y 70 % de carga.
 - No hay ninguna avería. El modelo no lo sabe: solo verá residuos.
+- Al leer, cada barra será un residuo entre su banda p95: ámbar si se sale.
 
 **Se dice:**
 - Está en un banco de pruebas simulado, no en el local: el rótulo lo dice.
@@ -295,7 +296,7 @@ ajustan con los que mida el ensayo.
 
 **Teclas:** **→**
 
-### 6:08 · Una lectura, y una avería que no existe  ·  12 s
+### 6:10 · Una lectura, y una avería que no existe  ·  12 s
 
 **En pantalla:**
 - Cuatro residuos se salen de su banda solo por el ruido.
@@ -306,7 +307,7 @@ ajustan con los que mida el ensayo.
 
 **Teclas:** **→**
 
-### 6:20 · tres (cinco con N) lecturas no se ponen de acuerdo  ·  17 s
+### 6:22 · tres (cinco con N) lecturas no se ponen de acuerdo  ·  17 s
 
 **En pantalla:**
 - Las tres (cinco con N) lecturas discrepan, así que no se emite diagnóstico.
@@ -318,7 +319,7 @@ ajustan con los que mida el ensayo.
 
 **Teclas:** **→** · **N** para pasar de tres lecturas a cinco
 
-### 6:38 · Callar es la respuesta correcta  ·  12 s
+### 6:39 · Callar es la respuesta correcta  ·  12 s
 
 **En pantalla:**
 - Una sola lectura habría mandado a alguien a la azotea sin motivo.
@@ -329,7 +330,7 @@ ajustan con los que mida el ensayo.
 
 **Teclas:** **→**
 
-### 6:50 · Condensador sucio  ·  12 s
+### 6:51 · Condensador sucio  ·  12 s
 
 **En pantalla:**
 - El serpentín está sucio y los ventiladores mueven menos aire.
@@ -340,7 +341,7 @@ ajustan con los que mida el ensayo.
 
 **Teclas:** **→**
 
-### 7:02 · La primera lectura  ·  12 s
+### 7:03 · La primera lectura  ·  12 s
 
 **En pantalla:**
 - Los residuos del lado de alta se mueven a la vez.
@@ -351,7 +352,7 @@ ajustan con los que mida el ensayo.
 
 **Teclas:** **→**
 
-### 7:13 · Las tres (cinco con N) coinciden  ·  12 s
+### 7:15 · Las tres (cinco con N) coinciden  ·  12 s
 
 **En pantalla:**
 - Las tres (cinco con N) lecturas dicen lo mismo, así que se emite la orden.
@@ -361,7 +362,7 @@ ajustan con los que mida el ensayo.
 
 **Teclas:** **→** · **N** para pasar de tres lecturas a cinco
 
-### 7:25 · Acertó  ·  12 s
+### 7:26 · Acertó  ·  12 s
 
 **En pantalla:**
 - El anillo verde señala el condensador: ahí hay que ir.
@@ -372,7 +373,7 @@ ajustan con los que mida el ensayo.
 
 **Teclas:** **→**
 
-### 7:38 · El mismo defecto, recién empezado  ·  12 s
+### 7:39 · El mismo defecto, recién empezado  ·  12 s
 
 **En pantalla:**
 - Mismo condensador sucio, severidad 0,15.
@@ -383,7 +384,7 @@ ajustan con los que mida el ensayo.
 
 **Teclas:** **→**
 
-### 7:49 · El modelo dice que está sana  ·  32 s
+### 7:50 · El modelo dice que está sana  ·  31 s
 
 **En pantalla:**
 - De los tres, solo la relación de presiones es de la firma del condensador.
@@ -403,7 +404,7 @@ ajustan con los que mida el ensayo.
 
 **Teclas:** **→** · **R** para quitar y poner el ruido
 
-### 8:21 · Ni repitiendo  ·  12 s
+### 8:22 · Ni repitiendo  ·  12 s
 
 **En pantalla:**
 - Las lecturas discrepan: no se emite nada y el defecto pasa inadvertido.
@@ -413,7 +414,7 @@ ajustan con los que mida el ensayo.
 
 **Teclas:** **→** · **N** para pasar de tres lecturas a cinco
 
-### 8:33 · Lo que cuesta el ruido  ·  12 s
+### 8:34 · Lo que cuesta el ruido  ·  12 s
 
 **En pantalla:**
 - En la malla, con ruido se acierta 0,7156 y sin ruido 0,7920.
