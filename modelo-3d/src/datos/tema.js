@@ -21,7 +21,7 @@ const SEMANTICO = {
   // genérico, sin logotipo ni letras. El rojo es más apagado que el de «alta
   // presión» a propósito, para que no se confunda con una tubería.
   edificioRojo: '#9E2B2B',
-  edificioGris: '#B9B5AC',
+  edificioGris: '#ADA69A',
   edificioOscuro: '#6F6B64',
   vidrio: '#8FB8C9',
   asfalto: '#8A8880',

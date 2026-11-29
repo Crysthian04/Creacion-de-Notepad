@@ -21,7 +21,9 @@ const K = escalaInterior();
 const mp = v => v * U * K;
 const mv = v => v * U;
 /** Cuánto sube la azotea en la vista despiezada, en metros. */
-const SUBIDA = 5.2;
+// 7 y no 5,2: ahora el local tiene muros de 4,2 m y con 5,2 la losa levantada
+// quedaba casi pegada a su pretil; no se leía que es una tapa que se quita.
+const SUBIDA = 7.0;
 
 /** Atajo histórico: la mayoría de las medidas de este archivo son de planta. */
 const m = mp;

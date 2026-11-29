@@ -522,3 +522,35 @@ cuenta, y que no apliquen aquí también.
 **Donde el edificio está cerrado, las teclas de dentro no hacen nada.** En el
 paso del exterior, P y Tab no responden y la franja no los anuncia: anunciar una
 vista de planta sobre un edificio cerrado sería decir algo que no se ve.
+
+## Decisiones de las correcciones de C5a
+
+**Un edificio se reconoce por sus volúmenes, no por su color.** Con una caja
+gris y una franja roja no se reconocía nada. Lo que se lee son cuatro piezas:
+la esquina acristalada más alta, el cuerpo central que sobresale, la entrada
+con marco y la marquesina del portón. Todas genéricas: sin logotipo, sin letras
+de la marca y sin letreros.
+
+**El corte de maqueta conserva lo que sostiene la escena.** Se corta lo que da
+a la cámara —la fachada— y se dejan enteros el fondo y los costados. Un modelo
+al que se le quitan los muros deja de ser un local y pasa a ser una bandeja.
+
+**Lo que queda por encima del corte se va.** Un pretil o un alero flotando
+sobre un edificio cortado no es un corte: es un error de dibujo.
+
+**La cámara entra por donde entró el público.** El paso 1 mira el edificio
+desde el estacionamiento; los pasos de dentro miran desde el mismo lado, por
+encima de la fachada cortada. Así no hay que reorientarse en cada paso.
+
+**Un rótulo puede pedir cielo.** `lado: 'arriba'` centra la caja sobre su punto
+y baja el hilo desde el centro de su base. Y una caja que pidió cielo no acaba
+nunca por debajo de su punto: antes que eso, se aparta de lado.
+
+**Los espacios duros se ponen al pintar, no en los datos.** «tabla 3.1» y
+«anexo A» se parten feo al final de una línea, pero en `equipos.js` la fuente
+se escribe como está en el informe. Un carácter invisible en un archivo de
+datos es una trampa para el que lo compare a mano.
+
+**El CHANGELOG es acumulativo.** Se reescribió en C5a y se perdieron 516 líneas
+de historia. Se recuperaron de `daba1fb`. Lo que una compuerta contó se queda
+como lo contó; si deja de ser verdad, se dice en la compuerta nueva.

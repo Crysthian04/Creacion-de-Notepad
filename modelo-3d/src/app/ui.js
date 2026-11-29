@@ -17,6 +17,7 @@ const COLORES_AYUDA = [
   ['suciedad', 'suciedad: la falla se ve'],
 ];
 import { rotuloPlano } from '../datos/plano.js';
+import { duro } from '../datos/cifras.js';
 
 const TECLAS_AYUDA = [
   ['→ · Espacio · AvPág', 'paso siguiente'],
@@ -136,7 +137,7 @@ export function crearUI(refs) {
         titulo.textContent = tit;
         titulo.classList.toggle('largo', tit.length > 26);
         const fr = (sinRuido && paso.frasesSinRuido) || paso.frases;
-        frases.innerHTML = fr.map(f => `<li class="frase">${conN(f, N)}</li>`).join('');
+        frases.innerHTML = fr.map(f => `<li class="frase">${duro(conN(f, N))}</li>`).join('');
         // Los pasos de reserva no entran en la cuenta del recorrido: están ahí
         // para las preguntas y → los salta.
         posicionTexto = reserva

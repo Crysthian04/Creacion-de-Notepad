@@ -547,14 +547,14 @@ function pintarEscena2() {
     destacar: cod ? [...(base.destacar || []), cod] : (base.destacar || []) });
   if (edificio) {
     edificio.raiz.visible = true;
-    // Las cámaras de la escena 2 están del lado del fondo y de la derecha
-    // (x y z positivos), así que son esos dos muros los que se quitan: la
-    // fachada se queda enfrente, con su banda roja y la esquina de vidrio.
-    // Las torres se apagan: las cámaras de dentro están del lado del fondo
-    // (z positivo) y las torres, que están detrás del edificio, se metían
-    // ENTRE la cámara y el local, translúcidas, y lo dejaban todo en bruma.
+    // CORTE DE MAQUETA: el fondo y los costados se quedan a altura completa y
+    // lo que da a la fachada se baja a la altura de un antepecho. Las cámaras
+    // de dentro miran desde el estacionamiento, que es de donde se viene en el
+    // paso 1, así que se entra por encima de la fachada cortada y los muros
+    // del fondo hacen de pared: en cada paso se reconoce que estamos dentro.
+    // Las torres se apagan: translúcidas y detrás, dejaban el local en bruma.
     // El suelo se queda: da el asfalto que recibe la sombra del edificio.
-    const dentro = { corte: 1, quitar: ['fondo', 'derecha'], torres: false };
+    const dentro = { corte: 1, torres: false };
     edificio.mostrar({ ...dentro, ...(base.edificio || {}) });
   }
   if (visor) visor.invalidar();

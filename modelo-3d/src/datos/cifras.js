@@ -128,3 +128,25 @@ export const FDD_CIFRAS = {
 /** La frase fija que acompaña a la escena 4, palabra por palabra. */
 export const AVISO_ENFRIADORA =
   'Enfriadora de 100 TR con R-134a, simulada; no es el equipo del KFC.';
+
+/**
+ * Espacios DUROS donde una ruptura de línea cambia el sentido o deja huérfano
+ * un número: «tabla 3.1», «anexo A» y «F2 o F3» se partían al final de la
+ * línea en las tarjetas y en la ficha, y se leía «tabla» en un renglón y
+ * «3.1» en el siguiente.
+ *
+ * Se hace aquí, al pintar, y NO en `equipos.js`: en los datos la fuente se
+ * escribe con espacios normales, que es como está en el informe, y así un
+ * carácter invisible no se cuela en un archivo que alguien compara a mano.
+ */
+const DUROS = [
+  [/\btabla (\d)/g, 'tabla $1'],
+  [/\banexo ([A-Z])\b/g, 'anexo $1'],
+  [/\bF2 o F3\b/g, 'F2 o F3'],
+];
+export function duro(texto) {
+  if (typeof texto !== 'string') return texto;
+  let t = texto;
+  for (const [re, con] of DUROS) t = t.replace(re, con);
+  return t;
+}

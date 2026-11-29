@@ -8,6 +8,7 @@
 
 import { EQUIPOS, CRITICIDAD, MODOS_F1, CRITERIO_MODOS, SIN_AMEF } from '../datos/equipos.js';
 import { ORIGENES } from '../datos/tema.js';
+import { duro } from '../datos/cifras.js';
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -36,9 +37,11 @@ export function crearFicha(nodo) {
 
   function sello(k, fuente, ayudaExtra = '') {
     const o = ORIGENES[k] || ORIGENES.nd;
+    // `duro` pega «tabla 3.1» y «anexo A» con espacio duro: en la columna de
+    // la ficha se partían y quedaba «anexo» en un renglón y «A» en el otro.
     return `<span class="sello sello--panel" title="${esc(o.ayuda)}` +
-           `${ayudaExtra ? ' · ' + esc(ayudaExtra) : ''}">` +
-           `${esc(o.etiqueta)}${fuente ? ' · ' + esc(fuente) : ''}</span>`;
+           `${ayudaExtra ? ' · ' + esc(duro(ayudaExtra)) : ''}">` +
+           `${esc(o.etiqueta)}${fuente ? ' · ' + esc(duro(fuente)) : ''}</span>`;
   }
 
   function pintar(cod) {
@@ -66,7 +69,7 @@ export function crearFicha(nodo) {
                   : noAplica(valor) ? sello('declarado', 'tabla 3.1')
                   : (k ? sello(k, fuente, fuente ? '' : e.fuente) : '');
       return `<div class="ficha__fila"><dt>${esc(que)}</dt>` +
-        `<dd>${esc(valor)}` +
+        `<dd>${esc(duro(valor))}` +
         `${nota && !nd(valor) ? ` <span class="ficha__nota">${esc(nota)}</span>` : ''}` +
         `${marca}</dd></div>`;
     };

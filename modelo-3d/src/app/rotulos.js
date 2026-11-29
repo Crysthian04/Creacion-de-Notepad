@@ -8,6 +8,7 @@
 
 import * as THREE from 'three';
 import { ORIGENES } from '../datos/tema.js';
+import { duro } from '../datos/cifras.js';
 
 const MAX_ROTULOS = 5;
 
@@ -19,15 +20,19 @@ export function crearRotulos(capa) {
     const el = document.createElement('div');
     el.className = 'rotulo' + (r.lado ? ' rotulo--' + r.lado : '');
     const o = ORIGENES[r.origen] || ORIGENES.nd;
-    const lineas = (r.lineas || []).map(t => `<span class="rotulo__dato">${t}</span>`).join('');
+    const lineas = (r.lineas || [])
+      .map(t => `<span class="rotulo__dato">${duro(t)}</span>`).join('');
+    // El sello se parte solo por « · »; dentro de cada trozo, «tabla 3.1» y
+    // «anexo A» van con espacio duro.
+    const fuente = r.fuente ? ' · ' + duro(r.fuente) : '';
     el.innerHTML =
       `<span class="rotulo__hilo"></span>` +
       `<span class="rotulo__punta"></span>` +
       `<span class="rotulo__caja">` +
-        `<span class="rotulo__titulo">${r.titulo}</span>` +
+        `<span class="rotulo__titulo">${duro(r.titulo)}</span>` +
         lineas +
-        `<span class="sello" title="${o.ayuda}${r.fuente ? ' · ' + r.fuente : ''}">` +
-          `${o.etiqueta}${r.fuente ? ' · ' + r.fuente : ''}</span>` +
+        `<span class="sello" title="${o.ayuda}${fuente}">` +
+          `${o.etiqueta}${fuente}</span>` +
       `</span>`;
     return el;
   }
@@ -97,13 +102,17 @@ export function crearRotulos(capa) {
         // forzarlo con `lado: 'der'` o `'izq'`: en la línea de tiempo, el hito
         // de la derecha tiene que abrir a la derecha o se pone encima del
         // anterior y el orden deja de leerse.
+        // `lado: 'arriba'` saca la caja AL CIELO, centrada sobre su punto y
+        // unida a él por el hilo: es lo que pide un edificio ancho y bajo, en
+        // el que cualquier caja a un costado se le echa encima a la fachada.
+        const arriba = reg.r.lado === 'arriba';
         const forzado = reg.r.lado === 'der' ? false : reg.r.lado === 'izq' ? true : null;
         const izq = forzado === null ? px > ancho * 0.56 : forzado;
-        reg.el.classList.toggle('rotulo--izq', izq);
+        reg.el.classList.toggle('rotulo--izq', izq && !arriba);
 
         // posición que tendría la esquina de la caja sin corregir
-        let cx = izq ? px - 22 - w : px + 22;
-        let cy = py - 26;
+        let cx = arriba ? px - w / 2 : izq ? px - 22 - w : px + 22;
+        let cy = arriba ? py - 46 - h : py - 26;
 
         cajas.push({ reg, px, py, cx, cy, w, h, lado: reg.r.lado || null });
       }
@@ -128,7 +137,9 @@ export function crearRotulos(capa) {
             ...(c.lado === 'der' ? [] : [{ cx: z.x - c.w - 12, cy: c.cy }]),
             ...(c.lado === 'izq' ? [] : [{ cx: z.x + z.w + 12, cy: c.cy }]),
             { cx: c.cx, cy: z.y - c.h - 12 },
-            { cx: c.cx, cy: z.y + z.h + 12 },
+            // Una caja que pidió cielo NO baja por debajo de su punto: si lo
+            // hace, el hilo cruza el edificio y deja de señalar nada.
+            ...(c.lado === 'arriba' ? [] : [{ cx: c.cx, cy: z.y + z.h + 12 }]),
           ].filter(o => o.cx >= MARGEN && o.cx + c.w <= ancho - MARGEN &&
                         o.cy >= MARGEN && o.cy + c.h <= alto - MARGEN);
           if (!salidas.length) continue;
@@ -172,12 +183,17 @@ export function crearRotulos(capa) {
         for (let intento = 0; intento < 8; intento++) {
           const choque = colocadas.find(o => solapa(c, o));
           if (!choque) break;
-          const candidatos = [
+          // La caja que pidió cielo se aparta DE LADO; las demás, primero
+          // hacia abajo, que es lo que menos las mueve de su punto.
+          const aLados = [{ cx: choque.cx + choque.w + 14, cy: c.cy },
+                          { cx: choque.cx - c.w - 14, cy: c.cy }];
+          const candidatos = c.lado === 'arriba'
+            ? [...aLados, { cx: c.cx, cy: choque.cy - c.h - 14 }]
+            : [
             { cx: c.cx, cy: choque.cy + choque.h + 14 },
             { cx: c.cx, cy: choque.cy - c.h - 14 },
             // Mover en horizontal solo si el rótulo no tiene lado forzado.
-            ...(c.lado ? [] : [{ cx: choque.cx + choque.w + 14, cy: c.cy },
-                               { cx: choque.cx - c.w - 14, cy: c.cy }]),
+            ...(c.lado === 'der' || c.lado === 'izq' ? [] : aLados),
           ].filter(o => o.cx >= MARGEN && o.cx + c.w <= ancho - MARGEN &&
                         o.cy >= MARGEN && o.cy + c.h <= alto - MARGEN &&
                         libre({ ...c, cx: o.cx, cy: o.cy }) &&
@@ -185,7 +201,8 @@ export function crearRotulos(capa) {
           if (!candidatos.length) {
             // Nada libre del todo: al menos salir de encima de la que estorba.
             const abajo = choque.cy + choque.h + 14;
-            if (abajo + c.h <= alto - MARGEN) c.cy = abajo;
+            if (c.lado === 'arriba') c.cx = Math.max(MARGEN, choque.cx - c.w - 14);
+            else if (abajo + c.h <= alto - MARGEN) c.cy = abajo;
             else c.cy = Math.max(MARGEN, choque.cy - c.h - 14);
             encajar(c);
             break;
@@ -215,11 +232,14 @@ export function crearRotulos(capa) {
         // tres rótulos juntos, moverse solo respecto al propio no basta.
         const estorban = puntas.filter(p =>
           c.cx < p.x + p.w && p.x < c.cx + c.w && c.cy < p.y + p.h && p.y < c.cy + c.h);
+        const abajoVale = c.lado !== 'arriba';
         const salidas = [
           ...(c.lado === 'izq' ? [] : [{ cx: c.px + 22, cy: c.cy }]),
           ...(c.lado === 'der' ? [] : [{ cx: c.px - 22 - c.w, cy: c.cy }]),
-          { cx: c.cx, cy: c.py + 24 }, { cx: c.cx, cy: c.py - 24 - c.h },
-          { cx: c.cx, cy: c.cy + c.h + 16 }, { cx: c.cx, cy: c.cy - c.h - 16 },
+          ...(abajoVale ? [{ cx: c.cx, cy: c.py + 24 }] : []),
+          { cx: c.cx, cy: c.py - 24 - c.h },
+          ...(abajoVale ? [{ cx: c.cx, cy: c.cy + c.h + 16 }] : []),
+          { cx: c.cx, cy: c.cy - c.h - 16 },
           ...estorban.flatMap(p => [
             { cx: p.x + p.w + 14, cy: c.cy }, { cx: p.x - c.w - 14, cy: c.cy },
             { cx: c.cx, cy: p.y + p.h + 14 }, { cx: c.cx, cy: p.y - c.h - 14 },
@@ -245,8 +265,12 @@ export function crearRotulos(capa) {
         caja.style.top = (c.cy - c.py) + 'px';
         // el hilo del punto a la caja
         const hilo = c.reg.el.querySelector('.rotulo__hilo');
-        const dx = (c.cx + (c.cx > c.px ? 0 : c.w)) - c.px;
-        const dy = (c.cy + c.h / 2) - c.py;
+        // Con la caja en el cielo el hilo sale del CENTRO DE SU BASE y baja
+        // hasta el punto; de lado, de la cara que mira al punto.
+        const porArriba = c.lado === 'arriba' && c.cy + c.h <= c.py;
+        const dx = porArriba ? (c.cx + c.w / 2) - c.px
+                             : (c.cx + (c.cx > c.px ? 0 : c.w)) - c.px;
+        const dy = porArriba ? (c.cy + c.h) - c.py : (c.cy + c.h / 2) - c.py;
         const largo = Math.hypot(dx, dy);
         hilo.style.width = largo + 'px';
         hilo.style.transform = `rotate(${Math.atan2(dy, dx)}rad)`;

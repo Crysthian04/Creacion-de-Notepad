@@ -205,13 +205,14 @@ function pasosLocal() {
       muestra: { cerrado: true, edificio: { corte: 0, quitar: [], torres: true } },
       protege: ['edificio'],
       rotulos: [
-        rotuloExt('edificio', 'KFC San Francisco', ['Una planta, con pretil']),
+        rotuloExt('edificio', 'KFC San Francisco', ['Una planta, con pretil'],
+                  { lado: 'arriba' }),
         // DOS rótulos y no cuatro: cada tarjeta mide tres líneas y el edificio,
         // de una sola planta, ocupa una franja estrecha de la pantalla. Con
         // cuatro, las tarjetas tapaban justo lo que señalaban. La entrada y el
         // portón se cuentan en las frases.
         rotuloExt('esquina', 'Área de juegos', ['Esquina acristalada'],
-                  { lado: 'izq', fuente: 'Street View, mar. 2023' }),
+                  { lado: 'arriba', fuente: 'Street View, mar. 2023' }),
       ],
     },
     {
@@ -614,10 +615,10 @@ export const CAMARAS = {
   fdd_condensador: { pos: [0.3, 1.3, 10.2], mira: [-0.2, 0.40, 0] },
   fdd_evaporador:  { pos: [0.3, -0.4, 10.2], mira: [-0.2, -1.00, 0] },
   fdd_compresor:   { pos: [-0.7, 0.5, 10.0], mira: [-1.5, 0.05, 0] },
-  // Escena 2. El local mide 24 x 16 m y se dibuja a 0,28 unidades por metro:
-  // 6,72 x 4,48 unidades. Las cámaras están al fondo a la derecha (x positivo,
-  // z positivo en metros), que en el modelo centrado cae arriba a la derecha.
-  // Las tres cámaras caen en x 1,3 a 3,2 y z -0,4 a 1,3 del modelo centrado.
+  // Escena 2. Las tres cámaras del local caen en x 1,7 a 2,8 y z 0 a 0,95 del
+  // modelo centrado. Ninguna cámara se pone en x mayor que 3,5: ahí está la
+  // esquina del área de juegos y, aunque esté cortada, se mete en primer
+  // plano y tapa el local.
   // El exterior. El edificio mide 35,86 x 23,89 m a 0,195 unidades por metro:
   // 6,99 x 4,66 unidades, con el pretil a 0,94 de alto. La fachada da a z
   // negativo, así que la cámara se pone del lado del estacionamiento y mira
@@ -626,19 +627,22 @@ export const CAMARAS = {
   // meter la escena en la zona libre, así que a 10,2 unidades el edificio
   // salía del tamaño de una ficha. A 6,8 el encuadre cubre 8,4 de ancho, que
   // es el edificio entero con aire a los lados.
-  local_edificio: { pos: [5.2, 2.6, -8.8], mira: [0.0, 0.72, -0.2] },
+  local_edificio: { pos: [5.5, 2.75, -10.8], mira: [0.0, 0.50, 0.0] },
   // Las ALTURAS de la escena 2 cambiaron de escala al meterla en el edificio:
   // antes 0,28 unidades por metro, ahora 0,195 (las del edificio medido). El
   // reparto en planta se quedó casi igual (0,285), así que de estas cámaras
   // solo se corrigió la coordenada y, multiplicada por 0,696 = 0,195 / 0,28.
   // Sin eso, local_azotea miraba a 7,7 m de altura: por encima del pretil.
-  local_general:  { pos: [0.6, 4.7, 8.6],  mira: [0.0, 0.35, 0.0] },
-  local_camaras:  { pos: [5.4, 2.5, 5.6],  mira: [2.2, 0.35, 0.45] },
+  // TODAS miran desde el lado de la FACHADA (z negativo), que es el que está
+  // cortado a la altura de un antepecho: desde el fondo, el muro del fondo
+  // —que ahora se queda entero— tapaba el local.
+  local_general:  { pos: [0.6, 3.4, -9.6], mira: [0.0, 0.50, 0.4] },
+  local_camaras:  { pos: [1.2, 2.9, -7.6], mira: [2.2, 0.30, 0.60] },
   // Y más lejos: la azotea mide 6,84 de ancho y lo que de verdad se puede usar
   // es la zona libre, que son 1 200 de los 1 920 del diseño. A 6,5 de distancia
   // caben 7,2 ahí dentro y los equipos de los bordes se salían; a 8,1 caben 9.
-  local_azotea:   { pos: [1.8, 4.0, 7.2],  mira: [0.3, 1.00, -0.2] },
-  local_lineas:   { pos: [5.0, 3.2, 6.2],  mira: [2.0, 0.70, 0.4] },
+  local_azotea:   { pos: [1.8, 3.6, -7.6], mira: [0.3, 0.95, 0.2] },
+  local_lineas:   { pos: [1.4, 3.0, -8.2], mira: [1.9, 0.50, 0.40] },
   // Escena 3. La regla mide 6,4 unidades de largo y las cámaras están detrás.
   // La regla manda: va centrada en el encuadre, con las cámaras detrás.
   resp_antes:  { pos: [0.2, 3.2, 7.0], mira: [0.2, 1.9, -0.3] },

@@ -7,7 +7,7 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| `Modelo3D_KFC_GrupoA.html` | 9.842.697 bytes (9,39 MB) |
+| `Modelo3D_KFC_GrupoA.html` | 9.844.344 bytes (9,39 MB) |
 | three.js incrustado | r184, del proyecto de referencia |
 | Fuentes incrustadas | 5 archivos woff2, subconjunto latin (84 kB) |
 
@@ -15,7 +15,7 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| Tiempo hasta que la escena responde | **2659 ms** |
+| Tiempo hasta que la escena responde | **2534 ms** |
 | Presupuesto del prompt | menos de 3 000 ms |
 | Veredicto | **cumple** |
 
@@ -44,11 +44,11 @@ Se mide el paso MÁS CARO de cada escena, con las animaciones encendidas.
 
 | escena | pasos | llamadas de dibujo | triángulos | geometrías | dentro del presupuesto |
 |---|---|---|---|---|---|
-| 1 | 6 | 102 | 20.666 | 235 | sí |
-| 2 | 7 | 66 | 902 | 235 | sí |
-| 3 | 5 | 27 | 2378 | 235 | sí |
-| 4 | 15 | 93 | 15.830 | 235 | sí |
-| 5 | 2 | 14 | 154 | 235 | sí |
+| 1 | 6 | 102 | 20.666 | 246 | sí |
+| 2 | 7 | 73 | 986 | 246 | sí |
+| 3 | 5 | 27 | 2378 | 246 | sí |
+| 4 | 15 | 93 | 15.830 | 246 | sí |
+| 5 | 2 | 14 | 154 | 246 | sí |
 
 ## Fotogramas por segundo
 

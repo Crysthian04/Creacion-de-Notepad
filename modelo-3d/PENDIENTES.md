@@ -114,3 +114,18 @@ mano.
 6. **La vista 2D del exterior está a 21 unidades por metro** y la del local, a
    46. Si la barra de navegación cambia de alto, hay que volver a medir: los dos
    dibujos están al borde del piso de 24 px.
+
+## 7. Después de las correcciones de C5a
+
+1. **Las escenas 1, 3, 4 y 5 van dentro del MISMO edificio** (C5b). El corte de
+   maqueta ya está hecho: `edificio.mostrar({ corte: 1 })` deja el fondo y los
+   costados enteros y baja lo que da a la fachada. Lo único que hay que decidir
+   en cada escena es desde dónde mira la cámara, y la regla es la de la 2:
+   **desde el lado de la fachada**, que es el cortado, y nunca en x mayor que
+   3,5, donde está la esquina del área de juegos.
+2. **Las medidas de los volúmenes del edificio son del grupo**, no del informe:
+   11 × 6 m la esquina del área de juegos (los de la zona del plano interior),
+   14 m el cuerpo central, 4 m el portón. Si alguien mide el sitio, se cambian
+   en `edificio.js`, que es donde están, y no hace falta tocar nada más.
+3. **Las torres de contexto** tienen medidas inventadas y ahora van a dos
+   tercios de su altura y 18 m más lejos. No son un dato y no se citan.
