@@ -546,6 +546,13 @@ for (const cod of codigos) {
       if (r.bottom > rc.bottom + 2 || r.right > rc.right + 2) {
         fuera.push(`${h.className || h.tagName}: ${(h.textContent || '').trim().slice(0, 28)}`);
       }
+      // Un texto más ancho que su casilla NO se sale de la caja de la ficha: se
+      // mete encima de lo que tiene al lado, y el rectángulo no lo delata. Lo
+      // delata `scrollWidth`, que es lo que el texto necesitaría.
+      if (h.scrollWidth > h.clientWidth + 1 && h.clientWidth > 0) {
+        fuera.push(`${h.className || h.tagName} necesita ${h.scrollWidth} px y tiene ` +
+                   `${h.clientWidth}: ${(h.textContent || '').trim().slice(0, 24)}`);
+      }
     }
     return { cod: f.querySelector('.ficha__t').innerText.split(' · ')[0], fuera };
   });

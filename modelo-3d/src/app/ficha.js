@@ -58,9 +58,13 @@ export function crearFicha(nodo) {
      * tabla ocupaba dos líneas y las once no cabían en la caja.
      */
     const nd = v => /^no disponible$|^no obtenida$|^—$/i.test(String(v).trim());
+    // «no aplica» NO es un dato que falte: el Word pone «—» porque un extractor
+    // no lleva refrigerante. Lo declara la tabla 3.1, así que ese es su sello.
+    const noAplica = v => /^no aplica$/i.test(String(v).trim());
     const fila = (que, valor, k = e.origen, fuente = null, nota = null) => {
       const marca = nd(valor) ? sello('nd', fuente, e.fuente)
-                              : (k ? sello(k, fuente, fuente ? '' : e.fuente) : '');
+                  : noAplica(valor) ? sello('declarado', 'tabla 3.1')
+                  : (k ? sello(k, fuente, fuente ? '' : e.fuente) : '');
       return `<div class="ficha__fila"><dt>${esc(que)}</dt>` +
         `<dd>${esc(valor)}` +
         `${nota && !nd(valor) ? ` <span class="ficha__nota">${esc(nota)}</span>` : ''}` +
@@ -98,8 +102,8 @@ export function crearFicha(nodo) {
             'La tabla 8.5 es de la función F1 (RF-01 + EV-02).')}
             El AMEF completo es de F1: RF-01 + EV-02.</p>`
       : `<h3 class="ficha__h">Modos del AMEF ${sello('calculado', 'tabla 8.5')}` +
-        `<span class="ficha__sub">suyos y de la función F1 · entran los que ` +
-        `cumplen ${esc(CRITERIO_MODOS.texto)}</span></h3>` +
+        `<span class="ficha__sub">suyos y de la función F1 · ` +
+        `${esc(CRITERIO_MODOS.texto)}</span></h3>` +
         `<ul class="ficha__modos">${[...m.propios, ...m.compartidos].map(modoFila).join('')}</ul>`;
 
     nodo.innerHTML =
@@ -115,7 +119,9 @@ export function crearFicha(nodo) {
               ? fila('Año', e.anio.replace(/\s*\(por la serie\)/, ''), 'calculado',
                      'tabla 3.1', 'a partir de la serie')
               : fila('Año', e.anio, e.origen)}
-          ${fila('Refrigerante', e.refrigerante, e.origen)}
+          ${fila('Refrigerante', e.refrigerante,
+                 e.refrigeranteOrigen || e.origen, e.refrigeranteFuente || null,
+                 e.refrigeranteNota || null)}
           ${fila('Carga', e.carga, e.origen)}
           ${fila('Eléctricos', e.electricos, e.origen)}
           ${e.rango ? fila('Rango', e.rango, e.origen) : ''}

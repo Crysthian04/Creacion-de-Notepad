@@ -45,9 +45,9 @@ debe subirse.
 | RF-02 · Heatcraft MOH010X63CFMT · R-404A | — | — | Placa | tabla 3.1 y anexo A | escena 2 · pasos 3 y 4 |
 | RF-03 · Heatcraft MOH010X63CFMT · R-404A | — | — | Placa | tabla 3.1 y anexo A | escena 2 · pasos 3 y 4 |
 | EV-01 · Climate Control LSC090AEWMC6K · R-404A (circuito) | — | — | Placa | tabla 3.1 y anexo A | escena 2 · pasos 3 y 4 |
-| EV-02 · Climate Control (por descarte) · R-404A (circuito) | — | — | No disponible | tabla 3.1 y anexo A | escena 2 · pasos 3 y 4 |
+| EV-02 · Climate Control (por descarte) · R-404A | — | — | No disponible | tabla 3.1 y anexo A | escena 2 · pasos 3 y 4 |
 | EV-03 · Friga-Bohn FBADT120·C · R-404A (placa: R-22 / R-404A) | — | — | Placa | tabla 3.1 y anexo A | escena 2 · pasos 3 y 4 |
-| EXT-01 · No identificado (extractor tipo hongo) · — | — | — | No disponible | tabla 3.1 y anexo A | escena 2 · pasos 3 y 4 |
+| EXT-01 · No identificado (extractor tipo hongo) · no aplica | — | — | No disponible | tabla 3.1 y anexo A | escena 2 · pasos 3 y 4 |
 | F1 Congelador (RF-01 + EV-02): Crítico | 57 | — | Calculado | tabla 7.3 | escena 2 · paso 5 |
 | F7 Extracción (EXT-01): Crítico (veto) | 44 | — | Calculado | tabla 7.3 | escena 2 · paso 5 |
 | F2 Cámara de media temperatura (RF-02 o RF-03 + EV-01): Semicrítico | 26 | — | Calculado | tabla 7.3 | escena 2 · paso 5 |

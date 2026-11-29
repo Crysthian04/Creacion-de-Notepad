@@ -23,6 +23,28 @@ const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 const aSeg = t => { const [m, s] = String(t).split(':').map(Number); return m * 60 + s; };
 const aMin = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 
+/** El N que se enseña por defecto, y lo que pasa al pulsar N. */
+const conN = t => String(t).replace(/\{N\}/g, 'tres (cinco con N)');
+
+/**
+ * Cuánto pesa un paso. El tiempo NO se reparte en partes iguales: un paso con
+ * cuatro frases y la tecla R lleva mucho más que uno de dos líneas. El peso
+ * cuenta lo que hay que decir y lo que hay que hacer.
+ */
+function peso(p) {
+  let w = 1;
+  w += 0.45 * (p.frases || []).length;
+  w += 0.55 * (p.dice || []).length;
+  if (p.ruidoAlterna) {
+    // Hay que pulsar R, esperar, contar lo que cambia y volver.
+    w += 1.6;
+    w += 0.45 * (p.frasesSinRuido || []).length;
+    w += 0.55 * (p.diceSinRuido || []).length;
+  }
+  if (p.N) w += 0.5;
+  return w;
+}
+
 const total = ESCENAS.reduce((a, e) => a + aSeg(e.duracion), 0);
 
 let reloj = 0;
@@ -31,7 +53,9 @@ const bloques = [];
 for (const e of ESCENAS) {
   const delRecorrido = e.pasos.filter(p => !p.reserva);
   const reserva = e.pasos.filter(p => p.reserva);
-  const porPaso = delRecorrido.length ? aSeg(e.duracion) / delRecorrido.length : 0;
+  const pesos = delRecorrido.map(peso);
+  const suma = pesos.reduce((a, b) => a + b, 0) || 1;
+  const segundos = pesos.map(w => aSeg(e.duracion) * w / suma);
   bloques.push(`\n## Escena ${e.n} · ${e.titulo}\n\n` +
     `**Desde ${aMin(reloj)}**, ${e.duracion} en total, ${delRecorrido.length} ` +
     `paso${delRecorrido.length === 1 ? '' : 's'}` +
@@ -39,22 +63,25 @@ for (const e of ESCENAS) {
     `${e.usaPlano ? ' La franja avisa de que la disposición es provisional.' : ''}\n`);
 
   delRecorrido.forEach((p, i) => {
-    const t0 = reloj + i * porPaso;
+    const t0 = reloj + segundos.slice(0, i).reduce((a, b) => a + b, 0);
     const teclas = [];
     if (i === 0 && e.n !== 1) teclas.push(`**${e.n}** para entrar en la escena`);
     else if (i > 0) teclas.push('**→**');
     if (p.ruidoAlterna) teclas.push('**R** para quitar y poner el ruido');
     if (p.N) teclas.push('**N** para pasar de tres lecturas a cinco');
     if (e.n === 2 && i === 0) teclas.push('**Tab** elige equipo y **Enter** abre su ficha; **P** cambia de vista');
-    const lineas = [`### ${aMin(t0)} · ${p.titulo}`, '', '**En pantalla:**'];
-    lineas.push(...(p.frases || []).map(f => `- ${f}`));
+    const lineas = [`### ${aMin(t0)} · ${conN(p.titulo)}  ·  ${Math.round(segundos[i])} s`,
+                    '', '**En pantalla:**'];
+    lineas.push(...(p.frases || []).map(f => `- ${conN(f)}`));
     if (p.dice && p.dice.length) {
-      lineas.push('', '**Se dice:**', ...p.dice.map(f => `- ${f}`));
+      lineas.push('', '**Se dice:**', ...p.dice.map(f => `- ${conN(f)}`));
     }
     if (p.frasesSinRuido) {
       lineas.push('', '**Con R (sin ruido), en pantalla:**',
-                  ...p.frasesSinRuido.map(f => `- ${f}`));
-      if (p.diceSinRuido) lineas.push('', '**y se dice:**', ...p.diceSinRuido.map(f => `- ${f}`));
+                  ...p.frasesSinRuido.map(f => `- ${conN(f)}`));
+      if (p.diceSinRuido) {
+        lineas.push('', '**y se dice:**', ...p.diceSinRuido.map(f => `- ${conN(f)}`));
+      }
     }
     lineas.push('', `**Teclas:** ${teclas.length ? teclas.join(' · ') : '**→**'}`);
     bloques.push(lineas.join('\n') + '\n');
@@ -63,17 +90,23 @@ for (const e of ESCENAS) {
   if (reserva.length) {
     bloques.push('**De reserva** (no van en el recorrido; se llega con su tecla, ' +
       'para preguntas):\n' +
-      reserva.map(p => `- ${p.titulo}${p.caso && TECLA_DE[p.caso] ? ` — tecla **${TECLA_DE[p.caso]}**` : ''}`).join('\n') + '\n');
+      reserva.map(p => `- ${conN(p.titulo)}${p.caso && TECLA_DE[p.caso] ? ` — tecla **${TECLA_DE[p.caso]}**` : ''}`).join('\n') + '\n');
   }
   reloj += aSeg(e.duracion);
 }
 
 const md = `# GUION DE OPERACIÓN
 
-Cómo se opera el modelo en la sustentación. **Total: ${aMin(total)}.**
+Cómo se opera el modelo en la sustentación. **Total: ${aMin(total)}**, que deja
+**${aMin(600 - total)} de margen** sobre los diez minutos.
 
 Se genera con \`node scripts/guion-operacion.mjs\` desde \`src/datos/guion.js\`:
 lo que aquí dice que hay en pantalla es lo que el archivo pone en pantalla.
+
+El tiempo de cada paso **no es a partes iguales**: se reparte según lo que hay
+que decir y lo que hay que hacer en él, así que un paso con cuatro frases y la
+tecla R lleva el doble que uno de dos líneas. Son tiempos **propuestos**: se
+ajustan con los que mida el ensayo.
 
 ## Antes de empezar
 
@@ -90,7 +123,7 @@ lo que aquí dice que hay en pantalla es lo que el archivo pone en pantalla.
 ${ESCENAS.map(e => `| ${e.n} | ${e.titulo} | ${e.duracion} | ${e.pasos.filter(p => !p.reserva).length} |`).join('\n')}
 | | **total** | **${aMin(total)}** | **${ESCENAS.reduce((a, e) => a + e.pasos.filter(p => !p.reserva).length, 0)}** |
 ${bloques.join('\n')}
-## Lo que no se dice
+## Errores que no se deben cometer
 
 - La enfriadora de la escena 4 **no es el equipo del KFC**: es una máquina
   simulada de 100 TR con R-134a. El rótulo lo dice en cada paso; conviene

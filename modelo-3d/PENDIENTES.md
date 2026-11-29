@@ -54,6 +54,7 @@ informe y no del código:
 |---|---|---|
 | **C4** | hecho: escena 5, `GUION_OPERACION.md` y versión final | — |
 | pendiente | el **plano real** | el plano del supervisor de mantenimiento (declarado), medidas aprox. |
+| pendiente | los **tiempos del guion** | los que mida el ensayo: los de ahora están repartidos por peso, no cronometrados |
 
 Mientras no llegue ese plano, `PLANO.meta.estado` sigue en `'provisional'` y la
 franja lo dice en las escenas que dibujan el local. Cuando llegue, se cambia

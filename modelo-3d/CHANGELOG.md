@@ -1,4 +1,48 @@
-# CHANGELOG — compuerta C4
+# CHANGELOG — compuerta C4, retoques
+
+Los ocho retoques de la auditoría de C4. Un commit.
+
+| # | qué se hizo |
+|---|---|
+| 1 | La columna de etiquetas de la ficha pasa de 175 a **235 px**: «Refrigerante» mide 221 y «Capacidad» 186, y se montaban sobre el valor en las diez fichas. `capturas.mjs` comprueba ahora `scrollWidth > clientWidth` en todo lo que hay dentro de la ficha; verificado volviendo a 175, que canta los 221 y los 186 |
+| 2 | Las cuatro placas del cierre llevan su número y su palabra **dibujados en la cara** —«1 Ciclo», «2 Local», «3 Respuesta», «4 FDD»—, con un lienzo de 1024 × 683 estirado sobre la placa, sin iluminar y sin rótulos flotantes. Se repinta al cambiar de tema y cuando las fuentes terminan de cargar |
+| 3 | El texto del uso, en el panel y en el rótulo: «Uso del modelo: ver antes de intervenir, para planificar la visita del contratista y capacitar al personal nuevo.» |
+| 4 | La segunda frase del paso 1 del cierre: «Cada cifra en pantalla llevaba su sello de origen; lo que el informe no da decía «no disponible».» |
+| 5 | EXT-01: refrigerante y carga dicen **«no aplica»** con sello «Declarado · tabla 3.1». El Word pone «—»: no es un dato que falte, es que un extractor no lleva refrigerante |
+| 6 | EV-02: el refrigerante lleva **«Placa · de RF-01»** con la nota «mismo circuito». El dato no se perdió con la placa: es el del circuito de RF-01 |
+| 7 | El subtítulo de los modos es el criterio a secas, con el signo prima: **S′ = S − 1; entra si S′ × O × D ≥ 150 o S′ ≥ 9** |
+| 8 | `GUION_OPERACION.md`: «{N}» se resuelve como «tres (cinco con N)»; el tiempo de cada paso se reparte **por peso** y no en partes iguales; el total baja a **9:30**, con 30 s de margen; y «Lo que no se dice» pasa a «Errores que no se deben cometer» |
+
+## El reparto del tiempo
+
+El peso de un paso cuenta lo que hay que decir y lo que hay que hacer: 0,45 por
+frase en pantalla, 0,55 por frase hablada, 1,6 si lleva la tecla R —hay que
+pulsarla, esperar, contar lo que cambia y volver— y 0,5 si lleva N.
+
+Con eso, el paso del defecto incipiente con R se lleva **35 s**, que salen de
+los pasos cortos de su misma escena (13 s cada uno). Las duraciones de las cinco
+escenas bajan a 1:25, 1:55, 2:20, 3:20 y 0:30.
+
+Son tiempos **propuestos**. El guion lo dice, y se ajustan con los que mida el
+ensayo.
+
+## Medición
+
+| | |
+|---|---|
+| Texto más pequeño a 1280 × 720 | **24,0 px** |
+| Textos por debajo de 24 px · desbordes · choques | **0 · 0 · 0** |
+| Fichas revisadas · con contenido fuera | **10 · 0** |
+| Componentes tapados por el panel | **0** |
+| Errores de consola | **0** |
+
+Dos corridas seguidas de `capturas.mjs` sin desbordes: la línea «media de 50
+repeticiones» aparece según lo que mida el reloj, y con ella la tarjeta del
+modelo iba justa de 5 px.
+
+---
+
+# CHANGELOG — compuerta C4 (anterior)
 
 Dos partes. La primera, las correcciones de la auditoría de C3 (commit
 `027f12b`). La segunda, lo que va abajo: las correcciones de esa auditoría, la

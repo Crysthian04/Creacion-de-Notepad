@@ -1,9 +1,15 @@
 # GUION DE OPERACIÓN
 
-Cómo se opera el modelo en la sustentación. **Total: 10:00.**
+Cómo se opera el modelo en la sustentación. **Total: 9:30**, que deja
+**0:30 de margen** sobre los diez minutos.
 
 Se genera con `node scripts/guion-operacion.mjs` desde `src/datos/guion.js`:
 lo que aquí dice que hay en pantalla es lo que el archivo pone en pantalla.
+
+El tiempo de cada paso **no es a partes iguales**: se reparte según lo que hay
+que decir y lo que hay que hacer en él, así que un paso con cuatro frases y la
+tecla R lleva el doble que uno de dos líneas. Son tiempos **propuestos**: se
+ajustan con los que mida el ensayo.
 
 ## Antes de empezar
 
@@ -17,18 +23,18 @@ lo que aquí dice que hay en pantalla es lo que el archivo pone en pantalla.
 
 | escena | título | duración | pasos |
 |---|---|---|---|
-| 1 | El ciclo de compresión de vapor | 1:30 | 6 |
-| 2 | El sistema del KFC | 2:00 | 6 |
-| 3 | Antes y después | 2:30 | 5 |
-| 4 | FDD en vivo | 3:30 | 13 |
+| 1 | El ciclo de compresión de vapor | 1:25 | 6 |
+| 2 | El sistema del KFC | 1:55 | 6 |
+| 3 | Antes y después | 2:20 | 5 |
+| 4 | FDD en vivo | 3:20 | 13 |
 | 5 | Cierre | 0:30 | 2 |
-| | **total** | **10:00** | **32** |
+| | **total** | **9:30** | **32** |
 
 ## Escena 1 · El ciclo de compresión de vapor
 
-**Desde 0:00**, 1:30 en total, 6 pasos.
+**Desde 0:00**, 1:25 en total, 6 pasos.
 
-### 0:00 · Cuatro componentes, un circuito cerrado
+### 0:00 · Cuatro componentes, un circuito cerrado  ·  14 s
 
 **En pantalla:**
 - El refrigerante recorre siempre el mismo lazo: compresor, condensador, válvula de expansión y evaporador.
@@ -37,7 +43,7 @@ lo que aquí dice que hay en pantalla es lo que el archivo pone en pantalla.
 
 **Teclas:** **→**
 
-### 0:15 · Punto 1 · succión
+### 0:14 · Punto 1 · succión  ·  14 s
 
 **En pantalla:**
 - Vapor que sale del evaporador y entra al compresor.
@@ -46,7 +52,7 @@ lo que aquí dice que hay en pantalla es lo que el archivo pone en pantalla.
 
 **Teclas:** **→**
 
-### 0:30 · Punto 2 · descarga
+### 0:27 · Punto 2 · descarga  ·  14 s
 
 **En pantalla:**
 - El compresor sube la presión de 211,7 a 1 965,8 kPa: una relación de 9,29.
@@ -55,7 +61,7 @@ lo que aquí dice que hay en pantalla es lo que el archivo pone en pantalla.
 
 **Teclas:** **→**
 
-### 0:45 · Punto 3 · líquido
+### 0:41 · Punto 3 · líquido  ·  14 s
 
 **En pantalla:**
 - El condensador de la azotea entrega el calor al aire exterior.
@@ -64,7 +70,7 @@ lo que aquí dice que hay en pantalla es lo que el archivo pone en pantalla.
 
 **Teclas:** **→**
 
-### 1:00 · Punto 4 · tras la válvula
+### 0:55 · Punto 4 · tras la válvula  ·  14 s
 
 **En pantalla:**
 - La válvula estrangula el líquido hasta la presión baja.
@@ -73,7 +79,7 @@ lo que aquí dice que hay en pantalla es lo que el archivo pone en pantalla.
 
 **Teclas:** **→**
 
-### 1:15 · El balance y el COP
+### 1:09 · El balance y el COP  ·  16 s
 
 **En pantalla:**
 - El evaporador absorbe 93,809 kJ/kg; el compresor gasta 45,950 kJ/kg.
@@ -86,9 +92,9 @@ lo que aquí dice que hay en pantalla es lo que el archivo pone en pantalla.
 
 ## Escena 2 · El sistema del KFC
 
-**Desde 1:30**, 2:00 en total, 6 pasos. La franja avisa de que la disposición es provisional.
+**Desde 1:25**, 1:55 en total, 6 pasos. La franja avisa de que la disposición es provisional.
 
-### 1:30 · El local
+### 1:25 · El local  ·  19 s
 
 **En pantalla:**
 - Comedor, área de juegos, mostrador, cocina y pasillo de servicio.
@@ -97,7 +103,7 @@ lo que aquí dice que hay en pantalla es lo que el archivo pone en pantalla.
 
 **Teclas:** **2** para entrar en la escena · **Tab** elige equipo y **Enter** abre su ficha; **P** cambia de vista
 
-### 1:50 · Las tres cámaras
+### 1:44 · Las tres cámaras  ·  19 s
 
 **En pantalla:**
 - Congelados, vegetales y pollo: las tres operan las 24 horas.
@@ -108,7 +114,7 @@ lo que aquí dice que hay en pantalla es lo que el archivo pone en pantalla.
 
 **Teclas:** **→**
 
-### 2:10 · La azotea
+### 2:03 · La azotea  ·  15 s
 
 **En pantalla:**
 - Arriba están las tres condensadoras, los tres aires y el extractor.
@@ -116,7 +122,7 @@ lo que aquí dice que hay en pantalla es lo que el archivo pone en pantalla.
 
 **Teclas:** **→**
 
-### 2:30 · Cada condensadora con su cámara
+### 2:18 · Cada condensadora con su cámara  ·  19 s
 
 **En pantalla:**
 - RF-01 alimenta a EV-02, en el congelador.
@@ -127,7 +133,7 @@ lo que aquí dice que hay en pantalla es lo que el archivo pone en pantalla.
 
 **Teclas:** **→**
 
-### 2:50 · Criticidad por función
+### 2:37 · Criticidad por función  ·  24 s
 
 **En pantalla:**
 - F1, el congelador, da 57: crítico, y va a RCM completo.
@@ -139,7 +145,7 @@ lo que aquí dice que hay en pantalla es lo que el archivo pone en pantalla.
 
 **Teclas:** **→**
 
-### 3:10 · Los modos que vigila el plan
+### 3:01 · Los modos que vigila el plan  ·  19 s
 
 **En pantalla:**
 - De los 35 modos del congelador, M12 y M26 son los de mayor NPR: 486.
@@ -153,9 +159,9 @@ lo que aquí dice que hay en pantalla es lo que el archivo pone en pantalla.
 
 ## Escena 3 · Antes y después
 
-**Desde 3:30**, 2:30 en total, 5 pasos.
+**Desde 3:20**, 2:20 en total, 5 pasos.
 
-### 3:30 · Hoy, de noche
+### 3:20 · Hoy, de noche  ·  30 s
 
 **En pantalla:**
 - La temperatura solo se lee en un indicador exterior, sin registro ni alarma.
@@ -167,7 +173,7 @@ lo que aquí dice que hay en pantalla es lo que el archivo pone en pantalla.
 
 **Teclas:** **3** para entrar en la escena
 
-### 4:00 · Con monitoreo: salta el aviso
+### 3:50 · Con monitoreo: salta el aviso  ·  30 s
 
 **En pantalla:**
 - Los ventiladores de EV-02 se detienen: corriente cero con el compresor en marcha y fuera de deshielo.
@@ -179,7 +185,7 @@ lo que aquí dice que hay en pantalla es lo que el archivo pone en pantalla.
 
 **Teclas:** **→**
 
-### 4:30 · La respuesta cabe en hora y media
+### 4:20 · La respuesta cabe en hora y media  ·  25 s
 
 **En pantalla:**
 - Meta de respuesta: 60 minutos desde el aviso.
@@ -190,7 +196,7 @@ lo que aquí dice que hay en pantalla es lo que el archivo pone en pantalla.
 
 **Teclas:** **→**
 
-### 5:00 · El margen de cuatro horas
+### 4:45 · El margen de cuatro horas  ·  25 s
 
 **En pantalla:**
 - Las 4 horas del protocolo con cama de hielo son de las cámaras de vegetales y pollo.
@@ -201,7 +207,7 @@ lo que aquí dice que hay en pantalla es lo que el archivo pone en pantalla.
 
 **Teclas:** **→**
 
-### 5:30 · Y la visita deja rastro
+### 5:10 · Y la visita deja rastro  ·  30 s
 
 **En pantalla:**
 - Orden de trabajo con lecturas, bitácora, indicador.
@@ -216,9 +222,9 @@ lo que aquí dice que hay en pantalla es lo que el archivo pone en pantalla.
 
 ## Escena 4 · FDD en vivo
 
-**Desde 6:00**, 3:30 en total, 13 pasos (y 2 de reserva).
+**Desde 5:40**, 3:20 en total, 13 pasos (y 2 de reserva).
 
-### 6:00 · La máquina está sana
+### 5:40 · La máquina está sana  ·  13 s
 
 **En pantalla:**
 - Punto nominal: 30 °C de aire y 70 % de carga.
@@ -229,7 +235,7 @@ lo que aquí dice que hay en pantalla es lo que el archivo pone en pantalla.
 
 **Teclas:** **4** para entrar en la escena
 
-### 6:16 · Una lectura, y una avería que no existe
+### 5:53 · Una lectura, y una avería que no existe  ·  13 s
 
 **En pantalla:**
 - Cuatro residuos se salen de su banda solo por el ruido.
@@ -240,10 +246,10 @@ lo que aquí dice que hay en pantalla es lo que el archivo pone en pantalla.
 
 **Teclas:** **→**
 
-### 6:32 · {N} lecturas no se ponen de acuerdo
+### 6:06 · tres (cinco con N) lecturas no se ponen de acuerdo  ·  19 s
 
 **En pantalla:**
-- Las {N} lecturas discrepan, así que no se emite diagnóstico.
+- Las tres (cinco con N) lecturas discrepan, así que no se emite diagnóstico.
 
 **Se dice:**
 - Se repite la lectura en el mismo punto: solo cambia el ruido.
@@ -252,7 +258,7 @@ lo que aquí dice que hay en pantalla es lo que el archivo pone en pantalla.
 
 **Teclas:** **→** · **N** para pasar de tres lecturas a cinco
 
-### 6:48 · Callar es la respuesta correcta
+### 6:25 · Callar es la respuesta correcta  ·  13 s
 
 **En pantalla:**
 - Una sola lectura habría mandado a alguien a la azotea sin motivo.
@@ -263,7 +269,7 @@ lo que aquí dice que hay en pantalla es lo que el archivo pone en pantalla.
 
 **Teclas:** **→**
 
-### 7:05 · Condensador sucio
+### 6:38 · Condensador sucio  ·  13 s
 
 **En pantalla:**
 - El serpentín está sucio y los ventiladores mueven menos aire.
@@ -274,7 +280,7 @@ lo que aquí dice que hay en pantalla es lo que el archivo pone en pantalla.
 
 **Teclas:** **→**
 
-### 7:21 · La primera lectura
+### 6:51 · La primera lectura  ·  13 s
 
 **En pantalla:**
 - Los residuos del lado de alta se mueven a la vez.
@@ -285,17 +291,17 @@ lo que aquí dice que hay en pantalla es lo que el archivo pone en pantalla.
 
 **Teclas:** **→**
 
-### 7:37 · Las {N} coinciden
+### 7:04 · Las tres (cinco con N) coinciden  ·  13 s
 
 **En pantalla:**
-- Las {N} lecturas dicen lo mismo, así que se emite la orden.
+- Las tres (cinco con N) lecturas dicen lo mismo, así que se emite la orden.
 
 **Se dice:**
-- {N} lecturas del mismo punto, cada una con su ruido.
+- tres (cinco con N) lecturas del mismo punto, cada una con su ruido.
 
 **Teclas:** **→** · **N** para pasar de tres lecturas a cinco
 
-### 7:53 · Acertó
+### 7:17 · Acertó  ·  13 s
 
 **En pantalla:**
 - El anillo verde señala el condensador: ahí hay que ir.
@@ -306,7 +312,7 @@ lo que aquí dice que hay en pantalla es lo que el archivo pone en pantalla.
 
 **Teclas:** **→**
 
-### 8:09 · El mismo defecto, recién empezado
+### 7:30 · El mismo defecto, recién empezado  ·  13 s
 
 **En pantalla:**
 - Mismo condensador sucio, severidad 0,15.
@@ -317,7 +323,7 @@ lo que aquí dice que hay en pantalla es lo que el archivo pone en pantalla.
 
 **Teclas:** **→**
 
-### 8:25 · El modelo dice que está sana
+### 7:43 · El modelo dice que está sana  ·  35 s
 
 **En pantalla:**
 - De los tres, solo la relación de presiones es de la firma del condensador.
@@ -337,7 +343,7 @@ lo que aquí dice que hay en pantalla es lo que el archivo pone en pantalla.
 
 **Teclas:** **→** · **R** para quitar y poner el ruido
 
-### 8:42 · Ni repitiendo
+### 8:18 · Ni repitiendo  ·  13 s
 
 **En pantalla:**
 - Las lecturas discrepan: no se emite nada y el defecto pasa inadvertido.
@@ -347,7 +353,7 @@ lo que aquí dice que hay en pantalla es lo que el archivo pone en pantalla.
 
 **Teclas:** **→** · **N** para pasar de tres lecturas a cinco
 
-### 8:58 · Lo que cuesta el ruido
+### 8:31 · Lo que cuesta el ruido  ·  13 s
 
 **En pantalla:**
 - En la malla, con ruido se acierta 0,7156 y sin ruido 0,7920.
@@ -358,7 +364,7 @@ lo que aquí dice que hay en pantalla es lo que el archivo pone en pantalla.
 
 **Teclas:** **→**
 
-### 9:14 · Carga 0,30: no diagnostica
+### 8:44 · Carga 0,30: no diagnostica  ·  16 s
 
 **En pantalla:**
 - El clasificador nunca vio cargas por debajo de 0,40.
@@ -377,23 +383,23 @@ lo que aquí dice que hay en pantalla es lo que el archivo pone en pantalla.
 
 ## Escena 5 · Cierre
 
-**Desde 9:30**, 0:30 en total, 2 pasos.
+**Desde 9:00**, 0:30 en total, 2 pasos.
 
-### 9:30 · Lo que acaba de ver
+### 9:00 · Lo que acaba de ver  ·  15 s
 
 **En pantalla:**
 - Cuatro escenas: el ciclo del congelador, el local con sus equipos, la respuesta a una desviación y el diagnóstico automático.
-- Cada cifra en pantalla llevaba su origen: placa, declarado, calculado, simulado o propuesta.
+- Cada cifra en pantalla llevaba su sello de origen; lo que el informe no da decía «no disponible».
 
 **Se dice:**
-- Lo que el informe no da se queda en «no disponible»: el modelo no lo rellena.
+- Los sellos son placa, declarado, calculado, simulado, estimado, propuesta, ilustrativo y no disponible.
 
 **Teclas:** **5** para entrar en la escena
 
-### 9:45 · Para qué sirve
+### 9:15 · Para qué sirve  ·  15 s
 
 **En pantalla:**
-- Uso del modelo: ver antes de intervenir: planificar la visita del contratista y capacitar al personal nuevo.
+- Uso del modelo: ver antes de intervenir, para planificar la visita del contratista y capacitar al personal nuevo.
 
 **Se dice:**
 - Es una propuesta del grupo, no un dato del sitio.
@@ -401,7 +407,7 @@ lo que aquí dice que hay en pantalla es lo que el archivo pone en pantalla.
 
 **Teclas:** **→**
 
-## Lo que no se dice
+## Errores que no se deben cometer
 
 - La enfriadora de la escena 4 **no es el equipo del KFC**: es una máquina
   simulada de 100 TR con R-134a. El rótulo lo dice en cada paso; conviene

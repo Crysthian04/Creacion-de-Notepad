@@ -7,7 +7,7 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| `Modelo3D_KFC_GrupoA.html` | 9.822.816 bytes (9,37 MB) |
+| `Modelo3D_KFC_GrupoA.html` | 9.824.233 bytes (9,37 MB) |
 | three.js incrustado | r184, del proyecto de referencia |
 | Fuentes incrustadas | 5 archivos woff2, subconjunto latin (84 kB) |
 
@@ -15,9 +15,9 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| Tiempo hasta que la escena responde | **2255 ms** |
+| Tiempo hasta que la escena responde | **3007 ms** |
 | Presupuesto del prompt | menos de 3 000 ms |
-| Veredicto | **cumple** |
+| Veredicto | **NO cumple** |
 
 ## Coste de dibujo por escena
 
@@ -27,18 +27,18 @@ llamadas de dibujo y sus triángulos, que es lo que se puede medir sin GPU.
 
 | escena | llamadas de dibujo | triángulos | geometrías |
 |---|---|---|---|
-| 1 | 98 | 18.586 | 206 |
-| 2 | 40 | 506 | 206 |
-| 3 | 13 | 182 | 206 |
-| 4 | 92 | 14.550 | 206 |
-| 5 | 10 | 146 | 206 |
+| 1 | 98 | 18.586 | 210 |
+| 2 | 40 | 506 | 210 |
+| 3 | 13 | 182 | 210 |
+| 4 | 92 | 14.550 | 210 |
+| 5 | 14 | 154 | 210 |
 
 ## Fotogramas por segundo
 
 | resolución | fps |
 |---|---|
 | 1280 × 720 | **4** |
-| 1920 × 1080 | **4** |
+| 1920 × 1080 | **5** |
 
 Medidos durante 2 s con las animaciones encendidas, en el paso 1 de la escena 1.
 Chromium sin aceleración por hardware en este contenedor, así que en la laptop
@@ -59,7 +59,7 @@ visible y se multiplica su `font-size` por la escala del escenario (y por la del
 
 | | |
 |---|---|
-| Textos medidos | 3326 en 128 pantallas |
+| Textos medidos | 3322 en 128 pantallas |
 | Texto más pequeño encontrado | **24,0 px** |
 | Por debajo de 24 px | **ninguno** |
 

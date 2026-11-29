@@ -399,9 +399,9 @@ function pasosCierre() {
       titulo: 'Lo que acaba de ver',
       frases: [
         'Cuatro escenas: el ciclo del congelador, el local con sus equipos, la respuesta a una desviación y el diagnóstico automático.',
-        'Cada cifra en pantalla llevaba su origen: placa, declarado, calculado, simulado o propuesta.',
+        'Cada cifra en pantalla llevaba su sello de origen; lo que el informe no da decía «no disponible».',
       ],
-      dice: ['Lo que el informe no da se queda en «no disponible»: el modelo no lo rellena.'],
+      dice: ['Los sellos son placa, declarado, calculado, simulado, estimado, propuesta, ilustrativo y no disponible.'],
       camara: 'cierre_general', sellos: ['placa', 'declarado', 'calculado', 'simulado'],
       muestra: { hasta: 4 },
       // Sin rótulos: cuatro tarjetas en fila no caben en la zona libre y se
@@ -412,7 +412,7 @@ function pasosCierre() {
     {
       titulo: 'Para qué sirve',
       frases: [
-        'Uso del modelo: ver antes de intervenir: planificar la visita del contratista y capacitar al personal nuevo.',
+        'Uso del modelo: ver antes de intervenir, para planificar la visita del contratista y capacitar al personal nuevo.',
       ],
       dice: ['Es una propuesta del grupo, no un dato del sitio.',
              'El modelo no sustituye al plan: lo enseña.'],
@@ -420,8 +420,7 @@ function pasosCierre() {
       muestra: { hasta: 4, foco: ['p1', 'p2', 'p3', 'p4'] },
       rotulos: [
         { id: 'uso', titulo: 'Uso del modelo',
-          lineas: ['ver antes de intervenir', 'planificar la visita del contratista',
-                   'capacitar al personal nuevo'],
+          lineas: ['ver antes de intervenir, para planificar la visita del contratista y capacitar al personal nuevo'],
           origen: 'propuesta', fuente: 'del grupo' },
       ],
     },
@@ -432,7 +431,7 @@ export const ESCENAS = [
   {
     n: 1,
     titulo: 'El ciclo de compresión de vapor',
-    duracion: '1:30',
+    duracion: '1:25',
     luz: 'dia',
     // `usaPlano` decide si la franja dice «Disposición provisional». Solo las
     // escenas que DIBUJAN el local lo necesitan: la 1 es un esquema del ciclo y
@@ -533,15 +532,15 @@ export const ESCENAS = [
   // una dice en qué compuerta llega, para que nadie se quede mirando una pantalla
   // en blanco durante un ensayo.
   {
-    n: 2, usaPlano: true, titulo: 'El sistema del KFC', duracion: '2:00', luz: 'dia',
+    n: 2, usaPlano: true, titulo: 'El sistema del KFC', duracion: '1:55', luz: 'dia',
     pasos: pasosLocal(),
   },
   {
-    n: 3, usaPlano: false, titulo: 'Antes y después', duracion: '2:30', luz: 'dia',
+    n: 3, usaPlano: false, titulo: 'Antes y después', duracion: '2:20', luz: 'dia',
     pasos: pasosRespuesta(),
   },
   {
-    n: 4, usaPlano: false, titulo: 'FDD en vivo', duracion: '3:30', luz: 'dia',
+    n: 4, usaPlano: false, titulo: 'FDD en vivo', duracion: '3:20', luz: 'dia',
     // OTRA MÁQUINA. El rótulo fijo lo dice en cada paso, sin excepción.
     rotuloFijo: { texto: AVISO_ENFRIADORA, origen: 'simulado' },
     pasos: pasosFDD(),
@@ -588,8 +587,8 @@ export const CAMARAS = {
   resp_margen: { pos: [0.0, 2.2, 6.4], mira: [0.0, 1.2, 0.0] },
   resp_cadena: { pos: [0.0, 2.3, 7.8], mira: [0.0, 1.4, 1.0] },
   // Escena 5. Las cuatro placas ocupan de x -2,85 a 2,85, a 1,5 de alto.
-  cierre_general: { pos: [0.0, 2.2, 7.4], mira: [0.0, 1.5, 0.0] },
-  cierre_uso:     { pos: [0.0, 1.9, 6.8], mira: [0.0, 1.3, 0.0] },
+  cierre_general: { pos: [0.0, 2.3, 8.2], mira: [0.0, 1.6, 0.0] },
+  cierre_uso:     { pos: [0.0, 2.1, 7.6], mira: [0.0, 1.5, 0.0] },
 };
 
 /** Lista plana de pasos: [{escena, paso, iEscena, iPaso}] para → y ←. */

@@ -105,7 +105,13 @@ export const EQUIPOS = {
     serie: 'no obtenida',
     servicio: 'Cámara de congelados',
     anio: 'no disponible',
-    refrigerante: 'R-404A (circuito)',
+    refrigerante: 'R-404A',
+    // El refrigerante NO es un dato perdido: es el del circuito de RF-01, que
+    // sí se leyó de su placa. Por eso lleva su propio origen y no el del
+    // equipo, que es «no disponible» porque su placa está cubierta de escarcha.
+    refrigeranteOrigen: 'placa',
+    refrigeranteFuente: 'de RF-01',
+    refrigeranteNota: 'mismo circuito',
     carga: 'no disponible',
     electricos: 'no disponible',
     capacidad: 'no disponible',
@@ -130,8 +136,10 @@ export const EQUIPOS = {
     serie: '—',
     servicio: 'Cocina',
     anio: 'no disponible',
-    refrigerante: '—',
-    carga: '—',
+    // El Word pone «—» en las dos columnas: no es que falte el dato, es que un
+    // extractor no lleva refrigerante.
+    refrigerante: 'no aplica',
+    carga: 'no aplica',
     electricos: 'no disponible',
     capacidad: 'no disponible',
     nota: 'Sin placa accesible',
@@ -172,7 +180,7 @@ export const CRITICIDAD = [
  * tabla: la 8.5 no reparte los modos por equipo. Sirve para la ficha.
  */
 export const CRITERIO_MODOS = {
-  texto: "S' = S − 1; entra si S' × O × D ≥ 150 o S' ≥ 9",
+  texto: 'S′ = S − 1; entra si S′ × O × D ≥ 150 o S′ ≥ 9',
   umbral: 150,
   origen: 'calculado', fuente: 'tabla 8.5',
 };
