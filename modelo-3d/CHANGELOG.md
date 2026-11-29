@@ -1,586 +1,70 @@
-# CHANGELOG — compuerta C4, retoques
+# CHANGELOG — compuerta C5a
 
-Los ocho retoques de la auditoría de C4. Un commit.
-
-| # | qué se hizo |
-|---|---|
-| 1 | La columna de etiquetas de la ficha pasa de 175 a **235 px**: «Refrigerante» mide 221 y «Capacidad» 186, y se montaban sobre el valor en las diez fichas. `capturas.mjs` comprueba ahora `scrollWidth > clientWidth` en todo lo que hay dentro de la ficha; verificado volviendo a 175, que canta los 221 y los 186 |
-| 2 | Las cuatro placas del cierre llevan su número y su palabra **dibujados en la cara** —«1 Ciclo», «2 Local», «3 Respuesta», «4 FDD»—, con un lienzo de 1024 × 683 estirado sobre la placa, sin iluminar y sin rótulos flotantes. Se repinta al cambiar de tema y cuando las fuentes terminan de cargar |
-| 3 | El texto del uso, en el panel y en el rótulo: «Uso del modelo: ver antes de intervenir, para planificar la visita del contratista y capacitar al personal nuevo.» |
-| 4 | La segunda frase del paso 1 del cierre: «Cada cifra en pantalla llevaba su sello de origen; lo que el informe no da decía «no disponible».» |
-| 5 | EXT-01: refrigerante y carga dicen **«no aplica»** con sello «Declarado · tabla 3.1». El Word pone «—»: no es un dato que falte, es que un extractor no lleva refrigerante |
-| 6 | EV-02: el refrigerante lleva **«Placa · de RF-01»** con la nota «mismo circuito». El dato no se perdió con la placa: es el del circuito de RF-01 |
-| 7 | El subtítulo de los modos es el criterio a secas, con el signo prima: **S′ = S − 1; entra si S′ × O × D ≥ 150 o S′ ≥ 9** |
-| 8 | `GUION_OPERACION.md`: «{N}» se resuelve como «tres (cinco con N)»; el tiempo de cada paso se reparte **por peso** y no en partes iguales; el total baja a **9:30**, con 30 s de margen; y «Lo que no se dice» pasa a «Errores que no se deben cometer» |
-
-## El reparto del tiempo
-
-El peso de un paso cuenta lo que hay que decir y lo que hay que hacer: 0,45 por
-frase en pantalla, 0,55 por frase hablada, 1,6 si lleva la tecla R —hay que
-pulsarla, esperar, contar lo que cambia y volver— y 0,5 si lleva N.
-
-Con eso, el paso del defecto incipiente con R se lleva **35 s**, que salen de
-los pasos cortos de su misma escena (13 s cada uno). Las duraciones de las cinco
-escenas bajan a 1:25, 1:55, 2:20, 3:20 y 0:30.
-
-Son tiempos **propuestos**. El guion lo dice, y se ajustan con los que mida el
-ensayo.
-
-## Medición
-
-| | |
-|---|---|
-| Texto más pequeño a 1280 × 720 | **24,0 px** |
-| Textos por debajo de 24 px · desbordes · choques | **0 · 0 · 0** |
-| Fichas revisadas · con contenido fuera | **10 · 0** |
-| Componentes tapados por el panel | **0** |
-| Errores de consola | **0** |
-
-Dos corridas seguidas de `capturas.mjs` sin desbordes: la línea «media de 50
-repeticiones» aparece según lo que mida el reloj, y con ella la tarjeta del
-modelo iba justa de 5 px.
-
----
-
-# CHANGELOG — compuerta C4 (anterior)
-
-Dos partes. La primera, las correcciones de la auditoría de C3 (commit
-`027f12b`). La segunda, lo que va abajo: las correcciones de esa auditoría, la
-escena 5, el guion de operación y la versión final.
-
-## Segunda parte
-
-### Las nueve correcciones
+La sección A (navegación con ratón), el exterior del edificio y la escena 2
+dentro de él. Un commit.
 
 | # | qué se hizo |
 |---|---|
-| 1 | Los rótulos de equipo toman origen y fuente de `EQUIPOS` con el ayudante `rotuloEquipo()`. EV-02 ya dice **«No disponible»** también en el paso 4; no queda ningún origen escrito a mano |
-| 2 | En la ficha, el sello es **de la línea**: un valor que no existe lleva «No disponible»; el servicio, «Declarado · tabla 3.1»; y un año sacado de la serie, «Calculado · tabla 3.1» con la nota «a partir de la serie» |
-| 3 | «25 a 30 °F» y «−40 a 0 °F» pasan a la fila **«Rango»**: no son capacidad. La capacidad de las tres condensadoras queda en «no disponible», que es lo que da el anexo A |
-| 4 | `capturas.mjs` abre y revisa **las diez fichas**, no una. Con eso salió que seis se salían de su caja; la ficha se remaquetó (datos a la izquierda, modos a la derecha, una línea por modo) y ahora **ninguna** se sale |
-| 5 | Las dos cámaras de media temperatura dicen **«Media temperatura · F2 o F3»** con sello «Declarado · tabla 7.3»: la tabla pone «RF-02 o RF-03» y el informe no dice cuál es cuál |
-| 6 | El texto de «Sin AMEF propio» sale de la **sección 8.6**, distinto para F2 y F3, para F4 a F6 y para F7 |
-| 7 | Comprobación nueva: la **franja** con un equipo elegido y con cada vista de P. Cantó los dos desbordes; las fichas de modo pasan a «Planta» y «Azotea» y la franja aprieta márgenes |
-| 8 | En la vista «solo azotea» no se enseñan los rótulos del comedor, la cocina ni el área de juegos |
-| 9 | El rótulo del minuto 150 abre a la **derecha** de su punto: los rótulos admiten `lado` forzado, y las zonas vedadas lo respetan |
-
-### Escena 5 · el cierre
-
-Dos pasos, 0:30. Cuatro placas, una por escena del recorrido, y la línea que
-pidió la auditoría de C2, con su sello:
-
-> Uso del modelo: ver antes de intervenir: planificar la visita del contratista
-> y capacitar al personal nuevo. **Propuesta · del grupo**
-
-El primer paso no lleva rótulos: cuatro tarjetas en fila no caben en la zona
-libre y se apilaban encima de las placas. Las cuatro escenas las nombra el
-panel, en el mismo orden que las placas.
-
-### `GUION_OPERACION.md`
-
-Se genera desde `src/datos/guion.js` con `scripts/guion-operacion.mjs`, así que
-no puede desviarse de lo que el modelo enseña. Lleva el reloj de cada paso
-(**10:00 en total**), qué se ve, qué se dice de viva voz, qué teclas hacen
-falta, qué NO se dice y qué hacer si algo falla. Sustituye a `GUION_HABLADO.md`,
-que era de C3.
-
-### Medición
-
-| | |
-|---|---|
-| Texto más pequeño a 1280 × 720 | **24,0 px** |
-| Textos por debajo de 24 px · desbordes · choques | **0 · 0 · 0** |
-| Componentes tapados por el panel | **0** |
-| Fichas revisadas · con contenido fuera | **10 · 0** |
-| Errores de consola | **0** |
-| Pasos sin dibujo 2D al bloquear WebGL | **0** |
-
-| escena | llamadas de dibujo | triángulos |
-|---|---|---|
-| 1 | 98 | 18 586 |
-| 2 | 40 | 506 |
-| 3 | 13 | 182 |
-| 4 | 92 | 14 550 |
-| 5 | 10 | 146 |
-
-72 capturas `c4-…`: una por paso de las cinco escenas, las escenas 1 y 4 también
-en oscuro, las cinco vistas 2D, la ayuda y la ficha.
-
----
-
-## Primera parte: las correcciones que pidió la auditoría de C3
-
-## A · Obligatorio
-
-| # | qué pedía | qué se hizo |
-|---|---|---|
-| 1 | La ficha de equipo y la tecla P, que `DECISIONES_3D.md` exigía y no estaban | **Tab** y **Mayús+Tab** recorren los diez equipos en la escena 2, **Enter** abre su ficha y **Esc** la cierra. **P** alterna planta, azotea y las dos. Las tres están en la ayuda (H), y la franja dice qué equipo está elegido y qué vista está puesta |
-| 2 | EV-02 con origen «placa» siendo que la placa no se pudo leer | `origen: 'nd'`. El sello dice **«No disponible»** y la nota, «placa cubierta de escarcha, no legible; identificado por descarte» |
-| 3 | «al fondo» no está en el Word | Fuera. Queda «Las tres cámaras están en el pasillo de servicio» |
-| 4 | El minuto 0 no es una cifra calculada | Sello **«Propuesta · tabla 12.5»**: la tabla da el criterio de alarma, no la hora. La franja del paso enseña además **«Ilustrativo»** |
-| 5 | El minuto 150 no es una hora de llegada | «El contratista, en sitio **a más tardar** (máximo 2 h tras el reporte, anexo C)» |
-| 6 | `MODOS_F1` decía «los seis de mayor NPR» y no lo era | Se usa el **núcleo** de la tabla 8.5 con su criterio escrito: **S′ = S − 1; entra si S′ × O × D ≥ 150 o S′ ≥ 9**. Da M02, M12, M16, M17, M25, M26, M30 y M31 |
-
-### La ficha
-
-Enseña, cada línea con su sello: modelo, serie, servicio, año, refrigerante,
-**carga** (separada del refrigerante), datos eléctricos y capacidad (tabla 3.1 y
-anexo A); la función y su criticidad (tabla 7.3); y los modos del AMEF con su
-NPR, S, O, D y prioridad (tabla 8.5), separados en «sus modos» y «de la función
-F1», con el criterio al pie.
-
-La tabla 8.5 es de la **función** F1, no de cada equipo: el reparto por equipo
-es nuestra lectura del nombre del componente y así se dice en el código. Los
-equipos que no son de F1 muestran «Sin AMEF».
-
-`capturas.mjs` **falla** si la ficha no se abre, si le falta cualquiera de esas
-partes o si no se cierra con Esc. En C3 la captura de la ficha era idéntica a la
-del paso 1 porque la ficha no existía; ahora eso no puede pasar sin que la
-corrida se caiga.
-
-### El criterio del núcleo de la 8.5
-
-`scripts/prueba-modos.mjs` trae los 23 modos «en Acción» de la tabla con su S, O
-y D, aplica el criterio y comprueba que da **exactamente** la lista de la escena.
-Deja ver por qué M28 (NPR 162) y M21 (NPR 180) quedan fuera —S′ × O × D = 144—
-y por qué M25, M30 y M31 entran aunque su NPR sea menor: por severidad.
-
-## B · Visual
-
-| # | qué se hizo |
-|---|---|
-| 7 | Comprobación nueva **punto de anclaje contra texto**. Encontró los dos casos de la auditoría y uno más. Los rótulos ahora se apartan de TODOS los puntos, no solo del suyo |
-| 8 | Los hitos alternan ancla alta y baja: a 30 minutos de distancia las dos tarjetas ya no se tocan |
-| 9 | Escena 3 recompuesta: la línea de tiempo manda el encuadre, con marcas de hora y punta de flecha; las cámaras llevan **puerta y manilla**, el congelador va en otro tono y el hito del contratista tiene el poste más alto. Sin añadir más texto |
-| 10 | La tarjeta de residuos dice **«Los 3 más alejados de los 5 · con ruido»** cuando se salen más de los que caben; cuando caben todos, sigue diciendo «Residuos con ruido» |
-
-También: los rótulos del 3D, el panel y la franja se esconden mientras hay una
-capa encima (ayuda o ficha), que antes se leían a través.
-
-## C · Entrega
-
-- El HTML listo para descargar queda en
-  **`/home/user/Creacion-de-Notepad/modelo-3d/Modelo3D_KFC_GrupoA.html`**.
-- `MEDICIONES.md` registra las llamadas de dibujo y los triángulos por escena.
-
-## Medición
-
-| | |
-|---|---|
-| Texto más pequeño a 1280 × 720 | **24,0 px** |
-| Textos por debajo de 24 px | **0** |
-| Desbordes · choques · componentes tapados | **0 · 0 · 0** |
-| Ficha de equipo | **bien** |
-| Errores de consola | **0** |
-| Pasos sin dibujo 2D al bloquear WebGL | **0** |
-
-| escena | llamadas de dibujo | triángulos |
-|---|---|---|
-| 1 | 98 | 18 586 |
-| 2 | 40 | 506 |
-| 3 | 13 | 182 |
-| 4 | 92 | 14 550 |
-
-Datos personales: 0 nombres, 0 cédulas, 0 teléfonos, 0 correos, con el Word
-leído desde fuera del repositorio.
-
-Las capturas pasan a `c4-…` (64, con la de la ficha).
-
----
-
-# CHANGELOG — compuerta C3 (anterior)
-
-Escenas 2 y 3, la distribución «escenario completo» en las cuatro escenas, y
-los tres detalles que pidió la auditoría de las correcciones de C2. Un commit.
-
-## 1. Distribución «escenario completo»
-
-Lo que pidió la auditoría, punto por punto:
-
-| qué pedía | qué se hizo |
-|---|---|
-| El 3D a toda la pantalla, sin caja, sin bordes redondeados y sin margen | `#zona3d` y los dos lienzos ocupan `inset: 0` de los 1920 × 1080. El escenario ya no es una rejilla |
-| Entorno en la paleta clara, no un rectángulo beige plano | Fondo en **degradado vertical** (#F6F5F0 arriba, #E4E1D6 abajo) pintado en un lienzo, más un **suelo grande** del tono de abajo que la niebla funde con el horizonte. De noche el degradado y la niebla son los de la luz nocturna |
-| Panel flotante a la derecha, semitransparente, como mucho el 34 % del ancho | 640 px de 1920 = **33,3 %**, fondo al 90 % sobre el 3D |
-| Franja delgada flotando encima | 72 px de alto, fondo al 86 % |
-| Que el panel no tape el componente del que se habla | La cámara corre su centro con `setViewOffset` y además **abre** la ventana, y hay una comprobación nueva que falla si una zona protegida se solapa con el panel o la franja |
-| Zonas protegidas que cubran también el panel y la franja | Los rótulos reciben una lista de **zonas vedadas** leída del DOM (panel, franja y rótulo fijo) y salen de ellas por el lado que menos los mueva |
-| Escena 4: las dos tarjetas y el texto del paso, en el panel | Las tarjetas viven dentro de `#panel`. La enfriadora ocupa el centro de la pantalla y sus cámaras se acercaron de 13-14 a 10 unidades |
-| Si no cabe a 24 px, una o dos frases y el resto al guion | Los pasos de la escena 4 muestran **dos frases**, y **una** en los de persistencia y veredicto, donde la tarjeta lleva además la lista de las N lecturas. Lo que no cabe está en `GUION_HABLADO.md`, generado desde los datos |
-| La vista 2D con la misma estructura | El SVG pasa a `viewBox` 0 0 1920 1080 —sus unidades son las del diseño— y cada escena se encaja con un `translate` + `scale` en la **zona libre** que dejan el panel y la franja |
-
-### Lo que costó que cupiera la escena 4
-
-El panel da 966 px de alto y el contenido pedía 1 398. Medido pieza por pieza y
-recortado donde no se pierde nada: nombre corto de la clase (el largo ocupaba
-dos líneas), «una lectura, no un diagnóstico» en vez de la frase larga,
-«confianza 0,34» con la explicación en el título emergente, el pie de la tarjeta
-en una línea, las casillas de voto a 13 px de alto y una frase menos en los
-pasos con lista de lecturas. Ningún texto baja de 36 px del diseño.
-
-### Un color nuevo
-
-`foco` (#1D6E8B): **de lo que habla el paso**. Hacía falta uno: el ámbar es
-alarma, el morado es lo que señala el modelo, el verde es acierto y el rojo es
-alta presión. Está en la ayuda con los demás.
-
-## 2. Escena 2 · el local
-
-Seis pasos: el local y sus zonas, las tres cámaras, la azotea despiezada, las
-líneas de refrigerante, la criticidad y los modos del AMEF.
-
-- Toda la geometría sale de `src/datos/plano.js`, que sigue en `provisional`:
-  **ninguna coordenada escrita a mano** en la escena. La franja lo dice en cada
-  paso.
-- El local mide 24 × 16 m y se dibuja a **0,28 unidades por metro**, para que
-  las cámaras del recorrido trabajen a las mismas distancias que en el resto.
-- La azotea sube 5,2 m en el despiece y **las líneas de refrigerante se
-  rehacen** para seguir uniendo los dos extremos de verdad; las anclas de los
-  rótulos también.
-- EV-01 y EV-03 llevan el rótulo «cámara no confirmada», que es lo que dice la
-  tabla 3.1. EV-02 dice «placa no legible».
-- Datos: tabla 3.1 y anexo A (los diez equipos), tabla 7.3 (criticidad) y tabla
-  8.5 (los seis modos de mayor NPR de F1). Todo en `src/datos/equipos.js`.
-
-## 3. Escena 3 · antes y después
-
-Cinco pasos: hoy de noche, el aviso, la respuesta, el margen y la trazabilidad.
-
-- **El «antes» es cualitativo**: no hay curva ni temperaturas, porque el local
-  no registra temperatura. El sello del dibujo es «ilustrativo» y el paso lo
-  dice.
-- **El margen de 4 horas NO se atribuye al congelador.** El informe lo da para
-  las cámaras de media temperatura con cama de hielo; el producto congelado se
-  traslada a otra sucursal. El rótulo y la frase lo dicen así.
-- Los tiempos: 0 min (corriente cero en los ventiladores de EV-02, M16, tabla
-  12.5), 30 min de retardo (tabla 12.5), 90 min de confirmación y contención
-  (meta de 60 min de respuesta, sección 12.6) y 2 h para el contratista
-  (anexo C). El margen son 240 min.
-- P1: orden de trabajo → bitácora → indicador «Visitas con orden de trabajo
-  completa», meta 100 % (tablas 12.5 y 12.6).
-- Las personas se nombran por su rol en todo el archivo.
-
-## 4. Los tres detalles de 85bab63
-
-| # | qué se hizo |
-|---|---|
-| 1 | Paso 10 con **R**: «Sin ruido se sale uno solo: el split del condensador, que sí es de su firma». Comprobado con el motor: 1,0973 contra una banda de 0,8458, y es el único que se sale |
-| 2 | Cuando el tiempo sale de repetir, la tarjeta añade **«media de 50 repeticiones»** |
-| 3 | El **morado** del anillo está en la ayuda (H), en una tira de colores con los demás |
-
-## 5. Cuatro huecos más tapados en las comprobaciones
-
-Cada uno se verificó rompiendo el archivo a propósito:
-
-- **una tarjeta de rótulo encima de otra**: sus líneas se intercalaban y ninguna
-  caja de tinta se solapaba, así que no saltaba nada;
-- **el panel tapando un componente protegido**: comprobación nueva, con las
-  zonas que da `window.__modelo.zonas()`;
-- **la ayuda (H)**: no se miraba si su contenido se salía, y la columna de
-  colores quedaba cortada por abajo;
-- **lo que un contenedor recorta**: ahora las cajas se cortan contra sus
-  antepasados con `overflow`, que es lo que de verdad se ve.
-
-Y dos reglas que afinaron para no cantar falsos: un texto **dentro** de un
-cuerpo y una forma **dentro** de otra ya no son choque (el nombre de una zona en
-su rectángulo; las cámaras dentro del pasillo de servicio).
-
-## 6. Medición
-
-| | |
-|---|---|
-| Texto más pequeño en la captura a 1280 × 720 | **24,0 px** |
-| Textos por debajo de 24 px | **0** |
-| Desbordes | **0** |
-| Choques | **0** |
-| Componentes tapados por el panel | **0** |
-| Errores de consola | **0** |
-| Pasos sin dibujo 2D al bloquear WebGL | **0** |
-
-| escena | llamadas de dibujo | triángulos |
-|---|---|---|
-| 1 (referencia de la auditoría de C1) | 98 | 18 586 |
-| 2 | 40 | 506 |
-| 3 | 7 | 110 |
-| 4 | 92 | 14 550 |
-
-Las escenas 2 y 3 cuestan **mucho menos** que la 1, que en la laptop de la
-sustentación dio 60 fps. Los fps de este contenedor no sirven de referencia:
-rasteriza por CPU y varían entre corridas del mismo archivo.
-
-Las capturas pasan a llamarse `c3-…`: son 63, una por paso de las cuatro
-escenas, las escenas 1 y 4 también en oscuro, las cuatro vistas 2D y la ayuda.
-Las de C1 y C2 se quitan porque enseñaban la distribución anterior; están en el
-historial de git.
-
-## 7. Datos personales
-
-Comprobado antes del commit con `scripts/buscar_datos_personales.py`, con el
-Word leído desde fuera del repositorio:
-
-| | |
-|---|---|
-| Nombres de persona del Word | **0** |
-| Cédulas | **0** |
-| Teléfonos | **0** |
-| Correos | **0** |
-
-## 8. Fuera de alcance en C3
-
-- Escena 5 (cierre) y el `GUION_OPERACION.md`: son de C4.
-- El plano real: `PLANO.meta.estado` sigue en `'provisional'`.
-
----
-
-# CHANGELOG — compuerta C2 (anterior)
-
-Escena 4 (FDD en vivo) con el motor 1.0.1, más las seis correcciones que pidió
-la auditoría de C1. Luego, en un segundo commit, las seis correcciones que pidió
-la auditoría de C2; están al final, en «Las correcciones de C2».
-
-## Las correcciones de C1
-
-| # | qué pedía | qué se hizo |
-|---|---|---|
-| 1 | Vista 2D: sellos sobre «Punto N», rótulo inferior encima de las fichas, tuberías cruzando los nombres, «1965,8» sin separador, compresor con cara de botón de reproducir, rótulo fijo duplicado sin WebGL, y una comprobación de choques | **Reparto nuevo entero.** Ver abajo |
-| 2 | «Disposición provisional» solo donde se dibuja PLANO; sin separador vacío | Cada escena declara `usaPlano`. La franja se arma en JS con las partes que tienen contenido, así que no quedan separadores sueltos |
-| 3 | Quitar el bulbo y el capilar de la válvula | Quitados. El Word no dice que la válvula sea termostática, y el bulbo estaba en la entrada del evaporador en vez de en la salida |
-| 4 | fps solo con la tecla D | Oculto por defecto; **D** lo enciende y está en la ayuda |
-| 5 | La ayuda se cortaba a 1280 × 720 | A **dos columnas**: caben las 12 teclas y los 9 sellos enteros |
-| 6 | Paso 6 cita la tabla 5.4; los rótulos del paso 3 no tapan el compresor; `PCFShadowMap` | Hechos los tres. Los rótulos ahora respetan una **zona protegida** por paso: el componente del que se habla no se tapa |
-
-### Detalle de la vista 2D
-
-- **Reparto nuevo**: las cuatro fichas en las esquinas y el circuito **entero**
-  en la columna central (x 348…832), así que ninguna ficha puede taparlo. Los
-  cuatro tramos de tubería son verticales; los horizontales son los propios
-  serpentines.
-- Los **sellos pasan debajo** de los tres valores, no encima del título.
-- El **rótulo fijo** sube a la banda superior. Dentro del lazo no cabía: su
-  primera línea mide 420 unidades y el hueco entre montantes da 400. Se parte
-  por la coma en dos líneas.
-- Los nombres del compresor y la válvula van **dentro del lazo**, donde no pasa
-  ninguna tubería.
-- **Separador de millares**: el problema no era que faltara, sino que U+202F
-  mide **4 px** en Manrope a cuerpo 40 y no se lee. Medido en el navegador. Se
-  cambió por U+2009, que mide 8 px. Afecta también a los rótulos del 3D.
-- El **compresor** es ahora un círculo con un trapecio que se estrecha hacia la
-  descarga, que es el símbolo del compresor, y no un triángulo.
-- **Sin WebGL ya no se duplica el rótulo**: `ui.pintarPaso` ponía `display` y
-  deshacía lo que `aplicarModo` acababa de decidir. Ahora solo marca si hay
-  rótulo y quien decide es `aplicarModo`. Probado bloqueando WebGL.
-
-### La comprobación de choques
-
-`scripts/capturas.mjs` compara ahora, en cada pantalla:
-
-- todas las cajas de texto visibles **entre sí**;
-- las del SVG **contra el trazo de las tuberías**, muestreado cada 6 unidades;
-- las **fichas y los rótulos contra las formas** de los componentes;
-- el **texto que se sale de su bloque** (contención, no solape).
-
-Dos decisiones de medida que importan, las dos comprobadas contra el navegador:
-
-1. En el SVG se mide la **tinta** (`measureText`), no la caja em de `getBBox()`:
-   con la caja em, dos líneas seguidas de una ficha «chocaban» siempre.
-2. Los elementos **en línea** se saltan: su rectángulo es la caja de línea, más
-   alta que la tinta, y no pintan fondo.
-
-La comprobación se probó rompiendo el archivo a propósito: con el sello largo
-restaurado salta con «texto que se sale de su bloque», y con el arreglo pasa.
-
-## La escena 4
-
-| | |
-|---|---|
-| Motor | **1.0.1**, pegado en línea y **sin modificar**, desde `proyecto-fdd/entrega_3d/` |
-| `fdd-modelo.js` | sha256 `4b8acc05394f402eb0cae1c96b01f71ad5798d1f6140b459860290fd223c6254` |
-| `fdd-motor.js` | sha256 `9ca358b3595d2f8033f43a522ca6b49673672c2c4def3412c3383ad731eaa163` |
-| `fdd-escenarios.js` | sha256 `4fcfa33c868e09b8887f4d8a599a54e1a9b31713bca9e2977ed40242dfcc1c68` |
-| Archivo final | 9,31 MB (0,58 del paquete, 8,58 del modelo FDD) |
-
-No se copió el motor dentro de `modelo-3d/`: se lee de su sitio al construir y
-se anota el SHA-256 de cada archivo, que es lo que permite comprobar que es el
-mismo que aprobó la auditoría. Así no se duplican 9 MB en el repositorio.
-
-### Lo que la escena cumple, punto por punto
-
-- **Otra máquina**, con la franja fija «Enfriadora de 100 TR con R-134a,
-  simulada; no es el equipo del KFC» en **todos** sus pasos: compresor de
-  tornillo, condensador de aire con ventiladores, evaporador de carcasa y tubos
-  con su circuito de agua y válvula de expansión. Sin marca.
-- **Los 13 sensores** van montados en su sitio. Su posición sale de
-  `FDD.sensores()[k].ubicacion`: ese texto es el contrato y no se copia al
-  código del dibujo.
-- Se **encienden en ámbar** los sensores que forman un residuo con
-  `fuera_de_banda = true`, leídos de `residuos[].sensores`.
-- El panel muestra **solo los residuos fuera de banda**, con su nombre, unidad,
-  valor `con_ruido`, ▲/▼ y **✓** cuando el signo coincide con el que predice la
-  física de la clase verdadera.
-- **No se presenta `sensores[].medido`** en ningún sitio.
-- **100 casillas** con `diagnostico.votos` (votos duros, suman 100), rotuladas
-  «100 votos». La confianza se rotula «confianza (media de los árboles)» y
-  nunca como probabilidad. El **tiempo de cálculo se mide en vivo**.
-- **Nunca una clase como diagnóstico con una sola lectura**: el paso de lectura
-  la rotula «una sola lectura: todavía no es un diagnóstico», y la orden solo
-  sale del paso de persistencia cuando las N coinciden.
-- **El 0,5835 no aparece** en esta escena. Solo se citan cifras del bosque que
-  está votando en pantalla, y la tabla I.4 se cita diciendo que es de la
-  variante con pesos por clase.
-- **Funciona sin WebGL**, comprobado bloqueando WebGL antes de cargar: las dos
-  tarjetas son HTML y salen completas (100 casillas, la clase, los residuos), y
-  la vista 2D dibuja la enfriadora con su propio lienzo **vertical**, con el
-  componente señalado en ámbar y los sensores encendidos.
-
-### Teclas nuevas
-
-**Q** sano · **W** condensador sucio · **E** incipiente · **R** ruido sí/no (en
-el incipiente) · **T** carga 0,30 · **Y** reserva · **N** alterna N = 3 / N = 5.
-El avance con → **salta los pasos de reserva**: a ellos se llega con su tecla.
-
-## Decisiones que conviene mirar en la auditoría
-
-1. **Las tarjetas del FDD no van encima del 3D**, sino a su lado: en la escena 4
-   la zona se parte en 714 px de 3D y 560 px de tarjetas. La regla del prompt es
-   que sobre el 3D no va nada salvo rótulos.
-2. **Los 13 sensores no llevan etiqueta de texto.** El prompt pedía «etiquetas
-   pequeñas en gris», pero trece textos a 36 px (24 px en el proyector) no caben
-   sobre una máquina de 714 px de ancho, y la regla del tamaño es absoluta. Se
-   resolvió así: punto gris para los trece, **ámbar y más grande** para los
-   encendidos, y el nombre de los sensores de cada residuo en su título
-   emergente. Si se prefiere, se pueden rotular los encendidos (máximo 4) en C4.
-3. **La tarjeta de residuos muestra tres**, los que más se salen de su banda; el
-   encabezado dice cuántos hay en total («4 de 11»). A 36 px no caben más.
-4. **La confianza se rotula solo en el paso de una lectura.** En los de
-   persistencia lo que decide es si las lecturas coinciden, y repetir la
-   confianza de la primera despistaba y desbordaba la tarjeta.
-5. Los **distintivos de modo** («Vista 2D de respaldo», «Animaciones en pausa»)
-   se movieron del 3D a la franja: encima del 3D chocaban con las fichas de la
-   vista 2D.
-
-## Comprobaciones
-
-| | |
-|---|---|
-| Texto por debajo de 24 px en la captura a 1280 × 720 | **0** (el más pequeño mide 24,0 px) |
-| Contenido que se sale de su caja | **0** |
-| Choques entre textos, tuberías y formas | **0** |
-| Errores de consola | **0** |
-| Validador del plano | consistente |
-| Carga | **1 216 ms** (presupuesto: menos de 3 000 ms) |
-| Pasos capturados | 24, los de escena 1 y 4 también en tema oscuro |
-
-Durante esta compuerta las comprobaciones encontraron, y se corrigieron:
-
-- unidades (`<small>`) a 30 px del diseño, por debajo del mínimo legible;
-- el distintivo de la vista 2D encima de una ficha de la vista 2D;
-- un `width: auto` que no funcionaba sobre el `<canvas>` porque es un elemento
-  reemplazado y usa su ancho intrínseco, así que las tarjetas quedaban ENCIMA
-  del 3D en vez de a su lado;
-- y el más grave, que no encontró ningún script sino la prueba sin WebGL:
-  **`pintarFDD` salía antes si no había 3D**, así que sin WebGL las dos
-  tarjetas quedaban en blanco. Justo en el caso para el que se hicieron en
-  HTML. Ahora las tarjetas se pintan siempre y solo el resaltado 3D va
-  protegido.
-
-La comprobación de choques creció en esta compuerta con dos reglas más: **texto
-fuera del lienzo** del SVG y **texto fuera de su bloque**. Las dos saltaron con
-defectos reales antes de corregirlos.
-
-## Rendimiento
-
-| escena | llamadas de dibujo | triángulos |
-|---|---|---|
-| 1 (referencia de la auditoría) | 96 | 18 536 |
-| **4** | **90** | **14 500** |
-
-La escena 4 cuesta **menos** que la 1, que en la laptop de la sustentación dio
-60 fps. Los fps de este contenedor no sirven de referencia: rasteriza por CPU.
-
-La escena 1 bajó de 98/19 186 a 96/18 536 al quitar el bulbo y el capilar de la
-válvula (corrección 3).
+| A1 | **Barra de navegación.** Arriba, con fondo propio: ‹ ›, las cinco escenas con su número y su palabra, y «?». Debajo, flotando sobre el 3D, el paso y los botones de la escena. Los nombres de las escenas (`corto`) salen del guion: son los mismos que llevan las placas del cierre |
+| A2 | **Números de paso clicables.** Uno por paso del recorrido; el del paso en curso va marcado. Los pasos de reserva no llevan número, igual que no cuentan en «paso 3 de 7» |
+| A3 | **Escena 4:** los cinco casos (Q W E T Y), «Con ruido / Sin ruido» y «N = 3 / N = 5», con el estado a la vista. Donde el paso no admite ruido o N, el botón queda apagado pero visible |
+| A4 | **Escena 2:** Ambas / Planta / Azotea, y **clic en un equipo** del 3D para abrir su ficha (rayo contra los diez equipos; si el puntero se movió más de 5 px es que estaba girando la cámara, no eligiendo) |
+| A5 | Ningún botón entra en el tabulador (`tabindex="-1"`) y suelta el foco tras el clic: **Tab sigue siendo de la escena 2** y el anillo del foco no sale en las capturas |
+| A6 | La **zona libre** descuenta el alto de la barra, medido del DOM, y la barra es zona vedada para los rótulos, como el panel y la franja. Se probó con la segunda fila FLOTANDO sobre el 3D, para no quitarle alto al panel, y tapaba la banda del rótulo fijo en la vista 2D de la escena 4; se descartó |
+| A7 | `capturas.mjs` **pulsa** las cinco escenas, los 44 números de paso, los cinco casos, ruido, N y las tres vistas, y comprueba que el estado cambió, que la marca quedó en el botón correcto y que el foco no se quedó puesto. Y pulsa en el 3D encima de RF-01 para ver que abre su ficha |
+| B1 | **El edificio** (`src/escenas/edificio.js`): volumen genérico levantado de las medidas del exterior. Muros, banda roja de la fachada, losa y pretil, esquina acristalada en el área de juegos, entrada al centro con alero, portón con marquesina en el extremo opuesto, estacionamiento con sus plazas, aceras, calzadas y hasta tres torres vecinas translúcidas |
+| B2 | **Sin logotipo, sin letras de la marca, sin la figura del Coronel, sin letreros, sin texturas fotográficas, sin personas y sin vehículos.** Las imágenes de referencia no se incrustan, no se usan como textura y **no están en el repositorio** |
+| B3 | **La escena 2 pasa dentro.** El interior se reescala con un solo factor (`escalaInterior()` = 1,4619) hasta llenar el edificio medido; los equipos **no** se deforman. Las cámaras de la escena miran desde el fondo y la derecha, así que son esos dos muros los que se quitan: la fachada se queda enfrente |
+| B4 | **Paso nuevo «El edificio»**, cerrado y desde el estacionamiento, con el rótulo neutro «KFC San Francisco · volumen estimado» en la franja y el sello «Estimado · imágenes satelitales y Street View, mar. 2023». La escena 2 pasa de seis pasos a siete. En ese paso **P y Tab no hacen nada** y la franja no los anuncia: con el edificio cerrado no se ve ni el interior ni los equipos |
+| B5 | Las **alturas** de la escena 2 cambian de escala (0,195 unidades por metro, las del edificio medido) mientras el reparto en planta se queda en 0,285. Las cuatro cámaras de la escena llevan su `y` corregida por 0,696 = 0,195 / 0,28 |
+| D1 | **Las medidas del exterior en `plano.js`**, cada una con su fuente, y anotadas en `REGISTRO_CIFRAS.md`. **Ninguna sale como número en pantalla**: el sello es «Estimado» y lo que dan es la proporción |
+| D2 | El validador del plano comprueba que la distribución interior **cabe** dentro de 35,86 × 23,89 m |
+| P1 | **Presupuesto de dibujo**: `capturas.mjs` falla si una escena pasa de 150 llamadas o 60 000 triángulos, y mide el paso **más caro** de cada escena, no el primero |
+
+## Lo que la medición encontró, y que no estaba en la lista
+
+1. **La vista 2D del exterior tenía siete «forma contra forma».** El asfalto, el
+   edificio y el retiro se tocaban por el trazo, y la entrada y el portón
+   cruzaban la banda de la fachada. Se separaron 8 unidades y las puertas
+   bajaron por debajo de la banda.
+2. **«Área de juegos» no cabía en la esquina acristalada** (253 unidades de
+   ancho) y se salía del edificio, encima del retiro. Va en dos líneas.
+3. **El texto del exterior en 2D bajaba a 20,1 px** en la captura a 1280 × 720.
+   El dibujo medía 1 321 × 1 346 y `encajar` lo encogía a 0,72. La escala del
+   exterior queda en 21 unidades por metro.
+4. **Las torres vecinas se metían entre la cámara y el local** en los pasos de
+   dentro, translúcidas, y lo dejaban todo en bruma. Dentro se apagan; el suelo
+   se queda, que es el que recibe la sombra.
+5. **La cámara de la azotea se quedó corta.** La azotea mide 6,84 de ancho y lo
+   que de verdad se puede usar es la zona libre, que son 1 200 de los 1 920 del
+   diseño: a 6,5 de distancia caben 7,2 ahí dentro y los equipos de los bordes
+   se salían.
+6. **La barra le quita 124 px de alto a la zona libre**, y eso se notó en seis
+   sitios que la medición fue cantando uno a uno: el panel del FDD se desbordaba
+   67 px; el panel del paso del exterior, 18; la banda de fichas de la vista 2D
+   del local dejaba «EXT-01» fuera de su ficha (146 de ancho para un código que
+   mide 161); el esquema 2D de la escena 4 bajaba a 23,4 px porque arrastraba
+   130 unidades de aire por arriba; las dos fichas de la azotea se montaban por
+   una esquina; y las cámaras de vegetales y de pollo de la escena 3 quedaban
+   **debajo de la barra**. Ninguno se vio mirando: los seis los marcó
+   `capturas.mjs`.
+7. **La ayuda se salía 114 px** al sumarle las filas del ratón. Van en una sola
+   fila y la ayuda aprieta sus márgenes.
 
 ## Datos personales
 
-Comprobado antes del commit con `scripts/buscar_datos_personales.py`:
+Antes del commit se pasó `scripts/buscar_datos_personales.py` sobre todo
+`modelo-3d/`, incluido el HTML construido y los nombres de los archivos.
 
-| | |
-|---|---|
-| Nombres de persona del Word | **0** |
-| Cédulas | **0** |
-| Teléfonos | **0** |
-| Correos | **0** |
+**Resultado: limpio.** Ni cédulas, ni teléfonos, ni correos. Los **nombres** no
+se pudieron comprobar porque el Word del informe no está en este entorno (se lee
+solo desde el adjunto, fuera del repositorio); en el texto que se escribió en
+esta compuerta no aparece ninguna persona, y a las que se mencionan se las
+nombra solo por su rol («supervisor de mantenimiento»).
 
-El Word se leyó desde fuera del repositorio y no se ha copiado dentro.
+## Fuera de alcance en C5a
 
-## Las correcciones de C2
-
-| # | qué pedía | qué se hizo |
-|---|---|---|
-| 1 | En los pasos «falla» la tarjeta «El modelo» mostraba el rechazo de la carga 0,30 | Esos pasos tienen su propia rama: solo dicen que **todavía no hay lectura**. El texto del rechazo sale **únicamente** en el caso de carga 0,30. Comprobado en los cuatro pasos |
-| 2 | Con **R** cambiaban los votos pero no la tarjeta de residuos, ni el panel, ni la franja | Todo lo visible cambia a la vez. `modosActuales()` se calcula **antes** de pintar: cuando lo ponía `aplicarModo`, que corre al final, la franja iba un paso por detrás |
-| 3 | «no los que delatan al condensador» es falso: la relación de presiones está en la firma de `condensador_sucio` | Reescrito: de los tres, **solo la relación de presiones** es de la firma del condensador; los otros dos son del lado del evaporador |
-| 4 | El condensador sucio se pintaba de ámbar, el color de la alarma | La falla **se ve**: aletas más oscuras y ventiladores más lentos, en proporción a la severidad. El ámbar queda para sensores y residuos fuera de banda, y **lo que señala el modelo lleva anillo**, verde si acierta y morado si no |
-| 5 | Con N = 5 el panel seguía diciendo «las tres» | `conN()` sustituye `{N}` por la palabra del N activo, en el panel y en la tarjeta |
-| 6 | Menores: «0,00 ms»; «paso 13 de 15» contando los de reserva; «—» como unidad de la relación de presiones; los puntos de sensor pisando «Condensador» y «Evaporador» en 2D; el texto del paso 13 | Los cinco. El detalle de cada uno, abajo |
-
-### El tiempo de diagnóstico
-
-El reloj del navegador en un archivo local no baja de ~0,1 ms, así que una sola
-llamada daba 0 y la tarjeta escribía «0,00 ms». Primero se puso «menos de 0,01
-ms», pero ese texto **desbordaba la tarjeta por 99 px** (medido). Ahora, cuando
-la medida cae por debajo de lo que el reloj resuelve, se repite el diagnóstico
-**50 veces y se divide**: lo que se muestra sigue siendo una medida. Los once
-pasos con votos dan entre 0,01 y 0,90 ms. `diagnosticar` no cambia nada, así que
-repetirlo es seguro.
-
-### El plano 2D, otra vez
-
-La corrección 6 pedía añadir los puntos de sensor a la comprobación de choques.
-Al añadirlos salió que **la vista 2D de la escena 4 no se estaba midiendo**: el
-recorrido entraba en 2D una sola vez, en el paso 5 de la escena 1. Ahora se
-recorren **todos los pasos en 2D, en los dos temas**. Eso destapó cuatro
-defectos más, ninguno visible razonando:
-
-1. **Todo el texto 2D estaba por debajo del piso de 24 px.** El lienzo vertical
-   se dibuja a k = 0,587, así que 36 unidades son 21,1 px. Subido a 42-44
-   unidades; el mínimo de toda la pantalla es ahora **24,0 px**.
-2. Con las letras más grandes, el rótulo fijo **ya no cabía** entre las dos
-   fichas de arriba (545 unidades contra 504). El lienzo tenía holgura vertical
-   de sobra — 1180 × 760 se dibuja limitado por el ancho y a esa escala caben
-   1040 unidades de alto —, así que pasa a **1180 × 900**, el rótulo fijo ocupa
-   una banda a todo lo ancho y el título cabe entero en una línea.
-3. Al bajar el circuito 78 unidades, **dos tramos de tubería se quedaron con los
-   extremos viejos** y desaparecían detrás del condensador. No lo ve ninguna
-   medición: se vio mirando la captura.
-4. La entalpía más larga, «353,825 kJ/kg», **no cabía en la ficha**; la ficha
-   pasa de 316 a 360 unidades de ancho.
-
-### Tres huecos tapados en la comprobación de choques
-
-Cada uno se verificó rompiendo el archivo a propósito y comprobando que el
-detector lo canta:
-
-- **texto contra punto de sensor** — lo que pedía la corrección 6;
-- **texto contra el cuerpo de un componente** — el rótulo «Compresor» se metía
-  dentro del círculo del compresor y las formas solo se comparaban entre ellas;
-- **texto tapado por una ficha** — «Compresor» y «Válvula» quedaron detrás de
-  dos fichas opacas; el texto que pertenece a la ficha sigue sin contar.
-
-### Un texto que se contradecía
-
-En el paso de la máquina **sana**, la tarjeta decía «la máquina ya falla, pero
-nadie ha mirado todavía» mientras el panel de al lado decía que está sana. El
-texto sale ahora del estado real del paso. No estaba en la lista de la
-auditoría; se vio al revisar la captura.
-
-### Pruebas
-
-`scripts/prueba-escena4.mjs` cubre las seis correcciones y el texto del paso
-sano. Última corrida: **todas las comprobaciones pasan**, sin errores de
-consola.
-
-## Fuera de alcance en C2
-
-- Escenas 2, 3 y 5.
+- Las escenas 1, 3, 4 y 5 dentro del edificio: van en **C5b**.
+- `GUION_OPERACION.md` regenerado con el paso nuevo: va en **C5b**.
 - El plano real: `PLANO.meta.estado` sigue en `'provisional'`.
+- Las medidas de altura del edificio: **no están medidas** y se dice.

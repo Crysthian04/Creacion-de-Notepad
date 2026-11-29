@@ -6,14 +6,12 @@
 // una propuesta nuestra y no un dato del sitio.
 
 import * as THREE from 'three';
+import { ESCENAS } from '../datos/guion.js';
 
-/** Las cuatro escenas del recorrido, en orden. */
-const PLACAS = [
-  { id: 'p1', n: 1, palabra: 'Ciclo' },
-  { id: 'p2', n: 2, palabra: 'Local' },
-  { id: 'p3', n: 3, palabra: 'Respuesta' },
-  { id: 'p4', n: 4, palabra: 'FDD' },
-];
+/** Las cuatro escenas del recorrido, en orden. La palabra de cada placa sale
+ *  del guion (`corto`), que es también la del botón de la barra: una sola. */
+const PLACAS = ESCENAS.filter(e => e.n <= 4)
+  .map(e => ({ id: 'p' + e.n, n: e.n, palabra: e.corto }));
 const PASO = 2.05;
 const ANCHO = 1.8, ALTO = 1.2;   // de cada placa, en unidades
 

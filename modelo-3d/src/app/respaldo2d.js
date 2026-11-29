@@ -242,10 +242,92 @@ export function crear2D(contenedor) {
   // Mismo plano que el 3D, visto desde arriba. Las unidades son metros por
   // ESCALA_2D; el encaje en la zona libre lo hace `encajar`.
   const ESCALA_2D = 46;                       // unidades por metro
-  const W2 = PLANO.local.ancho * ESCALA_2D, H2 = PLANO.local.fondo * ESCALA_2D + 268;
+  // +240 y no +268: el pie (leyenda de cámaras, «En la azotea» y la banda de
+// fichas) se apretó 28 unidades para que el dibujo no se encogiera por debajo
+// del piso de 24 px una vez puesta la barra de navegación.
+const W2 = PLANO.local.ancho * ESCALA_2D, H2 = PLANO.local.fondo * ESCALA_2D + 240;
   const u = v => +(v * ESCALA_2D).toFixed(1);
 
+  // El exterior en planta. Escala propia: el conjunto mide 44,05 x 40,94 m
+  // (edificio + estacionamiento + retiro), bastante más que el local, y con
+  // los 46 por metro del interior se saldría de la zona libre.
+  // 21 y no 30: con 30 el conjunto medía 1 321 x 1 346 y `encajar` lo
+  // encogía a 0,72, con lo que sus textos bajaban a 20,1 px en la captura;
+  // con 23, y la barra de navegación ya puesta, se quedaban en 22,4. A 21
+  // suben a 24,5. Medido, no estimado.
+  const ESCALA_EXT = 21;
+  const ue = v => +(v * ESCALA_EXT).toFixed(1);
+
+  /**
+   * El volumen de fuera, visto desde arriba. Volúmenes genéricos: sin
+   * logotipo, sin letras de la marca, sin letreros y sin vehículos. Ninguna
+   * medida sale escrita: el sello dice que son estimadas.
+   */
+  function pintarExterior(tema) {
+    const E = PLANO.exterior;
+    const LARGO = E.largo.m, FONDO = E.fondo.m;
+    const EST = E.estacionamiento.m, RET = E.retiroCalle.m;
+    // y crece hacia el fondo; el estacionamiento va arriba, delante de la
+    // fachada, igual que en el 3D.
+    const yF = ue(EST);                       // línea de fachada
+    const W = ue(LARGO + RET), H = ue(EST + FONDO) + 120;
+    const ANCHO_J = 11.0, FONDO_J = 6.0;      // los de la zona del plano
+    // HUECO de 8 unidades entre las piezas de asfalto y el edificio. Sin él,
+    // los trazos de 3 y 5 se montaban y la comprobación de choques marcaba
+    // siete «forma contra forma» que no se veían en la pantalla pero que
+    // tampoco eran mentira: las cajas se tocaban.
+    const HUECO = 8;
+    const ALTO_BANDA = 18;                    // banda roja de la fachada
+    const yPuerta = yF + ALTO_BANDA + 6;      // puertas DEBAJO de la banda
+    const yVidrio = yF + ALTO_BANDA + 6;
+    const dentro =
+      // Asfalto del estacionamiento y del costado. Volúmenes genéricos: sin
+      // vehículos, sin letreros y sin medidas escritas.
+      `<rect class="svg2d__forma" data-que="estacionamiento" x="0" y="0"
+        width="${ue(LARGO + RET)}" height="${yF - HUECO}" rx="10"
+        fill="${tema.asfalto}" stroke="${tema.linea}" stroke-width="3"/>` +
+      `<rect class="svg2d__forma" data-que="retiro a la calle"
+        x="${ue(LARGO) + HUECO}" y="${yF}" width="${ue(RET) - HUECO}" height="${ue(FONDO)}"
+        rx="10" fill="${tema.asfalto}" stroke="${tema.linea}" stroke-width="3"/>` +
+      // El edificio.
+      `<rect class="svg2d__forma" data-que="el edificio" x="0" y="${yF}"
+        width="${ue(LARGO)}" height="${ue(FONDO)}" rx="12"
+        fill="${tema.edificioGris}" stroke="${tema.edificioOscuro}" stroke-width="5"/>` +
+      // Banda roja de la fachada: color de la marca, sin letras ni logotipo.
+      `<rect class="svg2d__bloque" data-que="banda de la fachada" x="0" y="${yF}"
+        width="${ue(LARGO)}" height="${ALTO_BANDA}" fill="${tema.edificioRojo}"/>` +
+      // Esquina acristalada, en x máximo: es donde está el área de juegos.
+      `<rect class="svg2d__forma" data-que="esquina acristalada"
+        x="${ue(LARGO - ANCHO_J)}" y="${yVidrio}"
+        width="${ue(ANCHO_J)}" height="${ue(FONDO_J) - ALTO_BANDA - 6}"
+        fill="${tema.vidrio}" stroke="${tema.edificioOscuro}" stroke-width="3"/>` +
+      // Entrada al centro de la fachada y portón en el extremo opuesto.
+      `<rect class="svg2d__bloque" data-que="entrada"
+        x="${ue(LARGO / 2 - 1.6)}" y="${yPuerta}" width="${ue(3.2)}" height="26"
+        fill="${tema.edificioOscuro}"/>` +
+      `<rect class="svg2d__bloque" data-que="portón"
+        x="${ue(1.2)}" y="${yPuerta}" width="${ue(4.0)}" height="26"
+        fill="${tema.edificioOscuro}"/>` +
+      `<text class="svg2d__nombre" x="${ue(LARGO / 2)}" y="${(yF - HUECO) / 2 + 14}"
+        text-anchor="middle" fill="${tema.texto}">Estacionamiento</text>` +
+      `<text class="svg2d__sello" x="${ue(LARGO / 2)}" y="${yPuerta + 110}"
+        text-anchor="middle" fill="${tema.texto}">Entrada</text>` +
+      `<text class="svg2d__sello" x="${ue(1.2)}" y="${yPuerta + 110}"
+        fill="${tema.texto}">Portón</text>` +
+      // En DOS líneas: «Área de juegos» de una sola mide más que los 253
+      // de ancho de la esquina y se salía del edificio, encima del retiro.
+      ['Área de', 'juegos'].map((tx, i) =>
+        `<text class="svg2d__sello" x="${ue(LARGO - ANCHO_J / 2)}"
+          y="${yVidrio + (ue(FONDO_J) - ALTO_BANDA - 6) / 2 - 8 + i * 38}"
+          text-anchor="middle" fill="${tema.texto}">${tx}</text>`).join('') +
+      `<text class="svg2d__fijo-s" x="0" y="${ue(EST + FONDO) + 72}"
+        fill="${tema.textoTenue}">Estimado · imágenes satelitales y Street View, mar. 2023</text>`;
+    svg.innerHTML = `<rect width="1920" height="1080" fill="${tema.fondo3d}"/>` +
+      encajar(W, H, dentro);
+  }
+
   function pintar2(tema, muestra = {}) {
+    if (muestra.cerrado) return pintarExterior(tema);
     const destacar = new Set(muestra.destacar || []);
     const pie = u(PLANO.local.fondo);          // borde de abajo del local
     // El nombre de la zona va en una esquina de su rectángulo, no centrado: en
@@ -272,23 +354,30 @@ export function crear2D(contenedor) {
     // Los equipos de azotea se dibujan como fichas en una banda del pie: en
     // planta se montarían encima del local, que es justo lo que no puede pasar.
     const deAzotea = PLANO.equipos.filter(e => e.donde === 'azotea');
-    const ancho = W2 / deAzotea.length;
+    // La banda de fichas es MÁS ANCHA que el plano: con los 1 104 del local,
+    // cada una de las siete medía 146 y «EXT-01» mide 161, así que el código
+    // se salía de su ficha. A 190 por ficha caben todas y el encaje sigue
+    // mandado por el alto, que es el que ajusta `encajar`.
+    const anchoFicha = 190;
+    const WB = Math.max(W2, anchoFicha * deAzotea.length);
+    const centrar = (WB - W2) / 2;          // el plano, centrado en la caja
     const banda = deAzotea.map((e, i) =>
       `<rect class="svg2d__bloque" data-que="ficha ${esc(e.cod)}"
-        x="${(i * ancho + 6).toFixed(1)}" y="${pie + 150}"
-        width="${(ancho - 12).toFixed(1)}" height="90" rx="10"
+        x="${(i * anchoFicha + 6).toFixed(1)}" y="${pie + 132}"
+        width="${(anchoFicha - 12).toFixed(1)}" height="90" rx="10"
         fill="${destacar.has(e.cod) ? tema.foco : tema.tarjeta}"/>` +
-      `<text class="svg2d__fijo" x="${(i * ancho + ancho / 2).toFixed(1)}"
-        y="${pie + 208}" text-anchor="middle"
+      `<text class="svg2d__fijo" x="${(i * anchoFicha + anchoFicha / 2).toFixed(1)}"
+        y="${pie + 190}" text-anchor="middle"
         fill="${tema.tarjetaTexto}">${esc(e.cod)}</text>`).join('');
     svg.innerHTML = `<rect width="1920" height="1080" fill="${tema.fondo3d}"/>` +
-      encajar(W2, H2,
+      encajar(WB, H2,
+        `<g transform="translate(${centrar.toFixed(1)} 0)">` +
         `<rect x="0" y="0" width="${u(PLANO.local.ancho)}" height="${pie}"
           rx="12" fill="${tema.suelo}" stroke="${tema.metalOscuro}" stroke-width="5"/>` +
-        zonas + camaras +
-        `<text class="svg2d__fijo-s" x="0" y="${pie + 58}"
+        zonas + camaras + '</g>' +
+        `<text class="svg2d__fijo-s" x="0" y="${pie + 52}"
           fill="${tema.textoTenue}">Cámaras: ${esc(leyendaCamaras)}</text>` +
-        `<text class="svg2d__fijo-s" x="0" y="${pie + 126}"
+        `<text class="svg2d__fijo-s" x="0" y="${pie + 112}"
           fill="${tema.textoTenue}">En la azotea</text>` + banda);
   }
 
@@ -396,7 +485,12 @@ export function crear2D(contenedor) {
        <text class="svg2d__fijo-s" x="${FIJO4.x + FIJO4.w / 2}" y="${FIJO4.y + 88}"
         text-anchor="middle" fill="${tema.tarjetaTenue}">simulada; no es el equipo del KFC</text>`;
     svg.innerHTML = `<rect width="1920" height="1080" fill="${tema.fondo3d}"/>` +
-      encajar(W4, H4, tubos + cuerpos + nombres + fijo + puntos);
+      // El dibujo SUBE 130: entre 0 y 230 no había nada y esas 130 unidades de
+      // aire hacían que `encajar` lo encogiera a 0,84, con lo que el rótulo
+      // fijo bajaba a 23,4 px en la captura. Arriba quedan 100 para el aviso
+      // de «no hay WebGL».
+      encajar(W4, H4 - 130,
+              `<g transform="translate(0 -130)">${tubos + cuerpos + nombres + fijo + puntos}</g>`);
   }
 
   return {

@@ -14,7 +14,7 @@ import { ESCENAS, pasosPlanos } from '../src/datos/guion.js';
 import { CICLO_RF01, BALANCE_RF01, COMPONENTES_RF01, SUPUESTOS_RF01, METODO_RF01,
          FDD_CIFRAS, AVISO_ENFRIADORA, num, numMil } from '../src/datos/cifras.js';
 import { ORIGENES } from '../src/datos/tema.js';
-import { PLANO, validarPlano } from '../src/datos/plano.js';
+import { PLANO, validarPlano, escalaInterior } from '../src/datos/plano.js';
 import { EQUIPOS, CRITICIDAD, MODOS_F1 } from '../src/datos/equipos.js';
 import { ANTES, DESPUES, TRAZABILIDAD } from '../src/datos/respuesta.js';
 
@@ -173,6 +173,32 @@ fijo lo dice en todos los pasos de esa escena.
 **El F1 de 0,5835 en prevalencia realista no aparece en la escena 4**: es de la
 variante del bosque con pesos por clase, que no corre en el navegador. En esa
 escena solo se citan cifras del bosque que está votando en pantalla.
+
+## Medidas del exterior del edificio
+
+Estas medidas **no salen como número en pantalla**: su sello es «Estimado» y lo
+que hacen es dar la proporción y el encaje del volumen. Se tomaron con la
+herramienta «Medir distancia» de Google Maps sobre la vista satelital, así que
+son aproximadas. Las imágenes de referencia (satelital y Street View) **no se
+incrustan, no se usan como textura y no están en este repositorio**.
+
+| medida | valor | unidad | origen | fuente | para qué se usa |
+|---|---|---|---|---|---|
+${['largo', 'fondo', 'estacionamiento', 'retiroCalle'].map(k => {
+  const e = PLANO.exterior[k];
+  return `| ${e.que} | ${num(e.m, 2)} | m | ${sello(PLANO.exterior.origen)} | ` +
+         `${PLANO.exterior.fuenteMedidas} | volumen del edificio en 3D y 2D |`;
+}).join('\n')}
+${['altura', 'pretil'].map(k => {
+  const e = PLANO.exterior[k];
+  return `| ${e.que} (NO medida) | ${num(e.m, 2)} | m | ${sello('estimado')} | ` +
+         `supuesto del grupo: una planta con pretil | alto del volumen |`;
+}).join('\n')}
+
+La distribución interior sigue siendo **provisional**. Para que quepa dentro del
+edificio medido se reescala entera, con un solo factor
+(\`escalaInterior()\` = ${num(escalaInterior(), 4)}); los equipos **no** se
+deforman: conservan su tamaño en metros.
 
 ## Cifras que NO aparecen en C2
 

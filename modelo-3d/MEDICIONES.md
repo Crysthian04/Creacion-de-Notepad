@@ -1,4 +1,4 @@
-# Mediciones — compuerta C4
+# Mediciones — compuerta C5A
 
 Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 `file://`, sin servidor y sin red. Lo genera `scripts/capturas.mjs`.
@@ -7,7 +7,7 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| `Modelo3D_KFC_GrupoA.html` | 9.824.233 bytes (9,37 MB) |
+| `Modelo3D_KFC_GrupoA.html` | 9.842.697 bytes (9,39 MB) |
 | three.js incrustado | r184, del proyecto de referencia |
 | Fuentes incrustadas | 5 archivos woff2, subconjunto latin (84 kB) |
 
@@ -15,9 +15,20 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| Tiempo hasta que la escena responde | **3007 ms** |
+| Tiempo hasta que la escena responde | **2659 ms** |
 | Presupuesto del prompt | menos de 3 000 ms |
-| Veredicto | **NO cumple** |
+| Veredicto | **cumple** |
+
+## La barra de navegación
+
+87 comprobaciones: se pulsan las cinco escenas, cada
+número de paso de cada escena, los cinco casos de la escena 4, ruido, N y las
+tres vistas de la escena 2, y se mira que el estado haya cambiado, que la marca
+quede en el botón que toca y que ningún botón se quede con el foco. Además se
+pulsa **en el 3D**, encima de RF-01, para ver que abre su ficha.
+
+**Resultado: todas pasan.**
+
 
 ## Coste de dibujo por escena
 
@@ -25,20 +36,26 @@ La escena 1 es la referencia que midió la auditoría de C1. Las escenas 2 a 4 n
 deben bajar de 30 fps en la laptop de la sustentación; aquí se comparan sus
 llamadas de dibujo y sus triángulos, que es lo que se puede medir sin GPU.
 
-| escena | llamadas de dibujo | triángulos | geometrías |
-|---|---|---|---|
-| 1 | 98 | 18.586 | 210 |
-| 2 | 40 | 506 | 210 |
-| 3 | 13 | 182 | 210 |
-| 4 | 92 | 14.550 | 210 |
-| 5 | 14 | 154 | 210 |
+Presupuesto de C5: **150 llamadas de dibujo** y
+**60.000 triángulos**
+por escena. El medidor falla si una escena se pasa.
+
+Se mide el paso MÁS CARO de cada escena, con las animaciones encendidas.
+
+| escena | pasos | llamadas de dibujo | triángulos | geometrías | dentro del presupuesto |
+|---|---|---|---|---|---|
+| 1 | 6 | 102 | 20.666 | 235 | sí |
+| 2 | 7 | 66 | 902 | 235 | sí |
+| 3 | 5 | 27 | 2378 | 235 | sí |
+| 4 | 15 | 93 | 15.830 | 235 | sí |
+| 5 | 2 | 14 | 154 | 235 | sí |
 
 ## Fotogramas por segundo
 
 | resolución | fps |
 |---|---|
 | 1280 × 720 | **4** |
-| 1920 × 1080 | **5** |
+| 1920 × 1080 | **4** |
 
 Medidos durante 2 s con las animaciones encendidas, en el paso 1 de la escena 1.
 Chromium sin aceleración por hardware en este contenedor, así que en la laptop
@@ -59,7 +76,7 @@ visible y se multiplica su `font-size` por la escala del escenario (y por la del
 
 | | |
 |---|---|
-| Textos medidos | 3322 en 128 pantallas |
+| Textos medidos | 6344 en 136 pantallas |
 | Texto más pequeño encontrado | **24,0 px** |
 | Por debajo de 24 px | **ninguno** |
 
@@ -147,43 +164,44 @@ Ninguno.
 
 ## Capturas
 
-34 pasos en tema claro, las escenas 1 y 4 también en oscuro, más la
+35 pasos en tema claro, las escenas 1 y 4 también en oscuro, más la
 vista 2D de respaldo (2 temas) y la ayuda. Todas a 1280 × 720, en `capturas/`.
 
-- `c4-e1p1-claro.png`
-- `c4-e1p2-claro.png`
-- `c4-e1p3-claro.png`
-- `c4-e1p4-claro.png`
-- `c4-e1p5-claro.png`
-- `c4-e1p6-claro.png`
-- `c4-e2p1-claro.png`
-- `c4-e2p2-claro.png`
-- `c4-e2p3-claro.png`
-- `c4-e2p4-claro.png`
-- `c4-e2p5-claro.png`
-- `c4-e2p6-claro.png`
-- `c4-e3p1-claro.png`
-- `c4-e3p2-claro.png`
-- `c4-e3p3-claro.png`
-- `c4-e3p4-claro.png`
-- `c4-e3p5-claro.png`
-- `c4-e4p1-claro.png`
-- `c4-e4p2-claro.png`
-- `c4-e4p3-claro.png`
-- `c4-e4p4-claro.png`
-- `c4-e4p5-claro.png`
-- `c4-e4p6-claro.png`
-- `c4-e4p7-claro.png`
-- `c4-e4p8-claro.png`
-- `c4-e4p9-claro.png`
-- `c4-e4p10-claro.png`
-- `c4-e4p11-claro.png`
-- `c4-e4p12-claro.png`
-- `c4-e4p13-claro.png`
-- `c4-e4p14-claro.png` (paso de reserva)
-- `c4-e4p15-claro.png` (paso de reserva)
-- `c4-e5p1-claro.png`
-- `c4-e5p2-claro.png`
+- `c5a-e1p1-claro.png`
+- `c5a-e1p2-claro.png`
+- `c5a-e1p3-claro.png`
+- `c5a-e1p4-claro.png`
+- `c5a-e1p5-claro.png`
+- `c5a-e1p6-claro.png`
+- `c5a-e2p1-claro.png`
+- `c5a-e2p2-claro.png`
+- `c5a-e2p3-claro.png`
+- `c5a-e2p4-claro.png`
+- `c5a-e2p5-claro.png`
+- `c5a-e2p6-claro.png`
+- `c5a-e2p7-claro.png`
+- `c5a-e3p1-claro.png`
+- `c5a-e3p2-claro.png`
+- `c5a-e3p3-claro.png`
+- `c5a-e3p4-claro.png`
+- `c5a-e3p5-claro.png`
+- `c5a-e4p1-claro.png`
+- `c5a-e4p2-claro.png`
+- `c5a-e4p3-claro.png`
+- `c5a-e4p4-claro.png`
+- `c5a-e4p5-claro.png`
+- `c5a-e4p6-claro.png`
+- `c5a-e4p7-claro.png`
+- `c5a-e4p8-claro.png`
+- `c5a-e4p9-claro.png`
+- `c5a-e4p10-claro.png`
+- `c5a-e4p11-claro.png`
+- `c5a-e4p12-claro.png`
+- `c5a-e4p13-claro.png`
+- `c5a-e4p14-claro.png` (paso de reserva)
+- `c5a-e4p15-claro.png` (paso de reserva)
+- `c5a-e5p1-claro.png`
+- `c5a-e5p2-claro.png`
 - las escenas 1 y 4, además, en tema oscuro (`-oscuro.png`)
-- `c4-respaldo2d-e1-claro.png` y las de las escenas 2, 3 y 4 (sin WebGL)
-- `c4-ayuda-claro.png`
+- `c5a-respaldo2d-e1-claro.png` y las de las escenas 2, 3 y 4 (sin WebGL)
+- `c5a-ayuda-claro.png`

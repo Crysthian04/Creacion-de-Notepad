@@ -413,7 +413,7 @@ const medirFps = async (pagina, ms = 2000) => pagina.evaluate(async d => {
 const navegador = await chromium.launch();
 await mkdir(r('capturas'), { recursive: true });
 /** Prefijo de las capturas: la compuerta que las genera. */
-const COMPUERTA = 'c4';
+const COMPUERTA = 'c5a';
 
 const informe = { pasos: [], fps: {}, carga: null, tamanos: [], errores: [] };
 
@@ -463,19 +463,31 @@ for (const tema of ['claro', 'oscuro']) {
 }
 
 // --- coste de dibujo por escena -------------------------------------------
+// El presupuesto de C5: ninguna escena pasa de 150 llamadas de dibujo ni de
+// 60 000 triángulos. Si se pasa, esto falla: el edificio no puede comerse los
+// fotogramas de la sustentación.
+const PRESUPUESTO = { llamadas: 150, triangulos: 60000 };
 // La auditoría pide comparar cada escena con la 1. Se mide en el primer paso
 // de cada escena que dibuje algo en 3D.
 informe.coste = [];
 for (const esc of [1, 2, 3, 4, 5]) {
-  const j = await pagina.evaluate(e =>
-    window.__modelo.lista.findIndex(x => x.escena.n === e && x.paso), esc);
-  if (j < 0) continue;
-  await pagina.evaluate(k => window.__modelo.irAPaso(k), j);
-  await pagina.evaluate(() => window.__modelo.animar(true));
-  await pagina.waitForTimeout(500);
-  const info = await pagina.evaluate(() => window.__modelo.perf.info());
-  informe.coste.push({ escena: esc, ...info });
-  await pagina.evaluate(() => window.__modelo.animar(false));
+  // TODOS los pasos de la escena, no solo el primero: el del exterior de la
+  // escena 2 esconde el interior y daba 39 llamadas, que no es lo que cuesta
+  // la escena. Se guarda el paso más caro, que es el que tiene que caber en
+  // el presupuesto.
+  const pasos = await pagina.evaluate(e => window.__modelo.lista
+    .map((x, i) => (x.escena.n === e && x.paso) ? i : -1).filter(i => i >= 0), esc);
+  if (!pasos.length) continue;
+  let peor = null;
+  for (const j of pasos) {
+    await pagina.evaluate(k => window.__modelo.irAPaso(k), j);
+    await pagina.evaluate(() => window.__modelo.animar(true));
+    await pagina.waitForTimeout(260);
+    const info = await pagina.evaluate(() => window.__modelo.perf.info());
+    await pagina.evaluate(() => window.__modelo.animar(false));
+    if (!peor || info.llamadas > peor.llamadas) peor = { ...info, paso: j };
+  }
+  informe.coste.push({ escena: esc, pasos: pasos.length, ...peor });
 }
 await pagina.evaluate(() => window.__modelo.tema('claro'));
 
@@ -593,6 +605,106 @@ await pagina.waitForTimeout(100);
 
 // La franja con un equipo elegido y con cada vista de P: ahí se cortaba el
 // sello en el paso 1 («Placa Declar…»).
+// --- la barra de navegación: cada botón hace lo que dice -------------------
+// Se pulsan TODOS: las cinco escenas, cada número de paso de cada escena y los
+// cinco casos de la escena 4. Después de cada clic se comprueba que la escena
+// o el paso cambiaron de verdad, que ningún botón se quedó con el foco y que
+// la pantalla no quedó con textos encima de otros.
+informe.barra = { pulsados: 0, fallos: [] };
+const donde = () => pagina.evaluate(() => window.__modelo.donde());
+const pulsar = async sel => {
+  await pagina.click(sel);
+  await pagina.waitForTimeout(170);
+};
+const anotar = (que, cond, detalle) => {
+  informe.barra.pulsados++;
+  if (!cond) informe.barra.fallos.push(`${que}: ${detalle}`);
+};
+// 1. Las cinco escenas.
+for (const n of [1, 2, 3, 4, 5]) {
+  await pulsar(`#barra-escenas button[data-valor="${n}"]`);
+  const d = await donde();
+  anotar(`botón de la escena ${n}`, d.escena === n, `quedó en la escena ${d.escena}`);
+  // El foco no se queda en el botón: si no, el anillo del foco sale en la
+  // captura y la siguiente tecla iría al botón y no al recorrido.
+  const foco = await pagina.evaluate(() => document.activeElement.tagName);
+  anotar(`foco tras pulsar la escena ${n}`, foco !== 'BUTTON', `foco en ${foco}`);
+}
+// 2. Cada número de paso de cada escena.
+for (const n of [1, 2, 3, 4, 5]) {
+  await pulsar(`#barra-escenas button[data-valor="${n}"]`);
+  const cuantos = await pagina.$$eval('#barra-pasos button', bs => bs.length);
+  for (let i = 0; i < cuantos; i++) {
+    await pulsar(`#barra-pasos button[data-valor="${i}"]`);
+    const d = await donde();
+    anotar(`escena ${n}, botón del paso ${i + 1}`,
+           d.escena === n && d.paso === i, `quedó en ${d.escena}/${d.paso + 1}`);
+    const marcados = await pagina.$$eval('#barra-pasos button.btn--puesto',
+                                         bs => bs.map(b => b.dataset.valor));
+    anotar(`escena ${n}, marca del paso ${i + 1}`,
+           marcados.length === 1 && marcados[0] === String(i),
+           `marcados: ${marcados.join(',') || 'ninguno'}`);
+  }
+  const ch = await pagina.evaluate(medirChoques);
+  const de = await pagina.evaluate(medirDesbordes);
+  informe.tamanos.push({ paso: `barra-e${n}`, tema: 'claro',
+                         ...(await pagina.evaluate(medirTextos)),
+                         desbordes: de, choques: ch });
+}
+// 3. Los cinco casos de la escena 4, con sus modificadores.
+await pulsar('#barra-escenas button[data-valor="4"]');
+const casos = await pagina.$$eval('#barra-extra button[data-accion="caso"]',
+                                  bs => bs.map(b => b.dataset.valor));
+for (const c of casos) {
+  await pulsar(`#barra-extra button[data-valor="${c}"]`);
+  const d = await donde();
+  anotar(`botón del caso ${c}`, d.caso === c, `quedó en el caso ${d.caso}`);
+}
+// R y N: solo donde el paso los tiene. Se busca un paso que los traiga.
+for (const [accion, campo] of [['ruido', 'ruido'], ['N', 'N']]) {
+  const j = await pagina.evaluate(a => window.__modelo.lista
+    .findIndex(x => x.paso && (a === 'ruido' ? x.paso.ruidoAlterna : x.paso.N)), accion);
+  if (j < 0) continue;
+  await pagina.evaluate(k => window.__modelo.irAPaso(k), j);
+  await pagina.waitForTimeout(150);
+  const antes = (await donde())[campo];
+  await pulsar(`#barra-extra button[data-accion="${accion}"]`);
+  const ahora = (await donde())[campo];
+  anotar(`botón de ${accion}`, antes !== ahora, `siguió en ${String(ahora)}`);
+}
+// 4. Las tres vistas de la escena 2, con sus botones.
+await pulsar('#barra-escenas button[data-valor="2"]');
+await pulsar('#barra-pasos button[data-valor="1"]');      // un paso de dentro
+for (const v of ['planta', 'azotea', 'ambas']) {
+  await pulsar(`#barra-extra button[data-valor="${v}"]`);
+  const d = await donde();
+  anotar(`botón de la vista ${v}`, d.vista2 === v, `quedó en ${d.vista2}`);
+}
+// 5. El clic en un equipo abre su ficha. Se busca en la pantalla el punto
+//    donde está un equipo y se pulsa ahí, como haría una persona.
+{
+  const p = await pagina.evaluate(() => {
+    const m = window.__modelo;
+    const z = m.zonaDe ? m.zonaDe('RF-01') : null;
+    return z ? { x: z.x + z.w / 2, y: z.y + z.h / 2 } : null;
+  });
+  if (p) {
+    const c = await pagina.$('#lienzo3d');
+    const caja = await c.boundingBox();
+    await pagina.mouse.click(caja.x + p.x * caja.width / 1920,
+                             caja.y + p.y * caja.height / 1080);
+    await pagina.waitForTimeout(220);
+    const d = await donde();
+    anotar('clic en el equipo RF-01', d.ficha, 'la ficha no se abrió');
+    await pagina.keyboard.press('Escape');
+    await pagina.waitForTimeout(120);
+  } else {
+    informe.barra.fallos.push('clic en el equipo RF-01: no se pudo situar en pantalla');
+  }
+}
+await pagina.evaluate(k => window.__modelo.irAPaso(k), 0);
+await pagina.waitForTimeout(150);
+
 informe.franja = [];
 for (const vista of ['ambas', 'planta', 'azotea']) {
   await pagina.evaluate(() => window.__modelo.irAEscena(2));
@@ -636,7 +748,7 @@ const fichaMal = !F.abierta || !F.cierraConEsc || !F.tieneModelo || !F.tieneRefr
                  !F.tieneCarga || !F.tieneElectricos || !F.tieneFuncion || !F.tieneModos ||
                  !F.tieneCriterio || !(F.sellos > 3) || fichasMal.length > 0;
 
-const md = `# Mediciones — compuerta C4
+const md = `# Mediciones — compuerta ${COMPUERTA.toUpperCase()}
 
 Medido con Chromium y Playwright sobre \`Modelo3D_KFC_GrupoA.html\` abierto por
 \`file://\`, sin servidor y sin red. Lo genera \`scripts/capturas.mjs\`.
@@ -657,15 +769,32 @@ Medido con Chromium y Playwright sobre \`Modelo3D_KFC_GrupoA.html\` abierto por
 | Presupuesto del prompt | menos de 3 000 ms |
 | Veredicto | ${informe.carga < 3000 ? '**cumple**' : '**NO cumple**'} |
 
+## La barra de navegación
+
+${informe.barra.pulsados} comprobaciones: se pulsan las cinco escenas, cada
+número de paso de cada escena, los cinco casos de la escena 4, ruido, N y las
+tres vistas de la escena 2, y se mira que el estado haya cambiado, que la marca
+quede en el botón que toca y que ningún botón se quede con el foco. Además se
+pulsa **en el 3D**, encima de RF-01, para ver que abre su ficha.
+
+**Resultado: ${informe.barra.fallos.length === 0 ? 'todas pasan' : informe.barra.fallos.length + ' FALLAN'}.**
+${informe.barra.fallos.map(f => '- ' + f).join('\n')}
+
 ## Coste de dibujo por escena
 
 La escena 1 es la referencia que midió la auditoría de C1. Las escenas 2 a 4 no
 deben bajar de 30 fps en la laptop de la sustentación; aquí se comparan sus
 llamadas de dibujo y sus triángulos, que es lo que se puede medir sin GPU.
 
-| escena | llamadas de dibujo | triángulos | geometrías |
-|---|---|---|---|
-${informe.coste.map(c => `| ${c.escena} | ${c.llamadas} | ${c.triangulos.toLocaleString('es').replace(/\u202f|\u00a0/g, ' ')} | ${c.geometrias} |`).join('\n')}
+Presupuesto de C5: **${PRESUPUESTO.llamadas} llamadas de dibujo** y
+**${PRESUPUESTO.triangulos.toLocaleString('es').replace(/\u202f|\u00a0/g, ' ')} triángulos**
+por escena. El medidor falla si una escena se pasa.
+
+Se mide el paso MÁS CARO de cada escena, con las animaciones encendidas.
+
+| escena | pasos | llamadas de dibujo | triángulos | geometrías | dentro del presupuesto |
+|---|---|---|---|---|---|
+${informe.coste.map(c => `| ${c.escena} | ${c.pasos} | ${c.llamadas} | ${c.triangulos.toLocaleString('es').replace(/\u202f|\u00a0/g, ' ')} | ${c.geometrias} | ${c.llamadas <= PRESUPUESTO.llamadas && c.triangulos <= PRESUPUESTO.triangulos ? 'sí' : '**NO**'} |`).join('\n')}
 
 ## Fotogramas por segundo
 
@@ -825,9 +954,22 @@ for (const f of fichasMal) console.log(`  ${f.cod}: ${f.fuera.join(' | ')}`);
 if (fichaMal) {
   for (const [k, v] of Object.entries(F)) if (v === false) console.log(`  falta: ${k}`);
 }
+const caros = informe.coste.filter(c =>
+  c.llamadas > PRESUPUESTO.llamadas || c.triangulos > PRESUPUESTO.triangulos);
+console.log('coste por escena: ' + informe.coste
+  .map(c => `e${c.escena} ${c.llamadas}/${c.triangulos}`).join(' · ') +
+  ` · presupuesto ${PRESUPUESTO.llamadas}/${PRESUPUESTO.triangulos}` +
+  (caros.length ? ' · SE PASA' : ''));
+for (const c of caros) {
+  console.log(`  escena ${c.escena}: ${c.llamadas} llamadas, ${c.triangulos} triángulos`);
+}
+console.log(`barra: ${informe.barra.pulsados} comprobaciones · ` +
+            `${informe.barra.fallos.length ? 'FALLA' : 'bien'}`);
+for (const f of informe.barra.fallos.slice(0, 10)) console.log('  ' + f);
 console.log(`plano: ${informe.plano.ok ? 'consistente' : 'INCONSISTENTE'} · ` +
             `errores de consola: ${informe.errores.length}`);
 if (informe.errores.length) for (const e of informe.errores.slice(0, 6)) console.log('  ' + e);
 process.exit(malos.length === 0 && desbordes.length === 0 && choques.length === 0 &&
              tapados.length === 0 && informe.errores.length === 0 && informe.plano.ok &&
+             caros.length === 0 && informe.barra.fallos.length === 0 &&
              !fichaMal ? 0 : 1);

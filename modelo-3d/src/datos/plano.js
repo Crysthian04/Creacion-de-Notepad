@@ -10,15 +10,54 @@
 
 export const PLANO = {
   meta: {
-    estado: 'provisional',          // 'provisional' | 'real'
-    escala: 1.0,                    // metros por unidad del modelo
+    estado: 'provisional',          // 'provisional' | 'real'  (el INTERIOR)
+    escala: 1.0,                    // metros por unidad del plano
+    // Cuánto mide un metro en el modelo 3D. Lo usan todas las escenas que
+    // dibujan el local: así el edificio y lo que hay dentro van a la misma
+    // escala sin que ninguna escena escriba un número.
+    unidadesPorMetro: 0.195,
     origen: 'Disposición genérica propuesta por el grupo para poder montar el ' +
             'modelo. No se infiere de las fotografías ni del levantamiento.',
+    // El EXTERIOR sí está medido, aunque de forma aproximada.
+    exterior: 'estimado',
+    fuenteExterior: 'Google Maps, herramienta «Medir distancia», 28 nov 2026',
     // Lo que la franja inferior dice en cada estado.
     rotulo: {
       provisional: 'Disposición provisional, no a escala',
       real: 'Plano del supervisor de mantenimiento (declarado), medidas aprox.',
+      exterior: 'KFC San Francisco · volumen estimado',
     },
+  },
+
+  /**
+   * El EXTERIOR del edificio. Medido con la herramienta «Medir distancia» de
+   * Google Maps sobre la vista satelital inclinada, así que son medidas
+   * APROXIMADAS: sirven para la proporción y el encaje, y NO se enseñan como
+   * números en pantalla mientras el sello sea «estimado».
+   *
+   * Orientación (confirmada): el local hace esquina entre la Av. Nicanor de
+   * Obarrio y la Calle Benito Reyes Tejada. La fachada (z = 0) da al
+   * estacionamiento y a Obarrio; el costado derecho (x = ancho) da a la calle
+   * Benito Reyes Tejada; el área de juegos ocupa esa esquina; la entrada va al
+   * centro de la fachada y el portón con marquesina, en el extremo opuesto.
+   */
+  exterior: {
+    largo:  { m: 35.86, que: 'frente del edificio, paralelo a la Av. Nicanor de Obarrio' },
+    fondo:  { m: 23.89, que: 'fondo del edificio, paralelo a la Calle Benito Reyes Tejada' },
+    estacionamiento: { m: 17.05, que: 'de la fachada a la acera de Obarrio' },
+    retiroCalle:     { m: 8.19,  que: 'del costado del edificio a la acera de Benito Reyes Tejada' },
+    // No medidas: una planta con pretil. No salen como número en pantalla.
+    altura: { m: 4.2, que: 'altura hasta el pretil', medida: false },
+    pretil: { m: 0.6, que: 'alto del pretil', medida: false },
+    // Contexto, no medido: como mucho tres bloques detrás.
+    torres: [
+      { x: 6.0,  z: -14.0, ancho: 12.0, fondo: 10.0, alto: 26.0 },
+      { x: 21.0, z: -17.0, ancho: 10.0, fondo: 9.0,  alto: 34.0 },
+      { x: 33.0, z: -12.5, ancho: 8.0,  fondo: 8.0,  alto: 20.0 },
+    ],
+    origen: 'estimado',
+    fuente: 'imágenes satelitales y Street View, mar. 2023',
+    fuenteMedidas: 'Google Maps, 28 nov 2026',
   },
 
   local: { x: 0, z: 0, ancho: 24.0, fondo: 16.0, altoMuro: 3.2, altoLosa: 3.6 },
@@ -77,6 +116,22 @@ export const PLANO = {
   ],
 };
 
+/** Grosor del muro del edificio, en metros. Estimado. */
+export const MURO = 0.25;
+
+/**
+ * Cuánto hay que escalar la distribución interior provisional para que llene
+ * el edificio medido sin salirse. Es un número ÚNICO para las dos direcciones:
+ * los equipos no se deforman, solo cambian de tamaño con el conjunto.
+ */
+export function escalaInterior(plano = PLANO) {
+  const util = {
+    ancho: plano.exterior.largo.m - 2 * MURO,
+    fondo: plano.exterior.fondo.m - 2 * MURO,
+  };
+  return Math.min(util.ancho / plano.local.ancho, util.fondo / plano.local.fondo);
+}
+
 /** ¿Se solapan dos rectángulos en planta? Tocarse por el borde no cuenta. */
 function solapan(a, b) {
   return a.x < b.x + b.ancho && b.x < a.x + a.ancho &&
@@ -101,6 +156,33 @@ export function validarPlano(plano = PLANO) {
 
   if (!['provisional', 'real'].includes(plano.meta.estado)) {
     errores.push(`meta.estado debe ser 'provisional' o 'real', no '${plano.meta.estado}'`);
+  }
+
+  // 0. el interior tiene que caber dentro del edificio medido
+  const E = plano.exterior;
+  if (!E || !E.largo || !E.fondo) {
+    errores.push('falta el bloque `exterior` con las medidas del edificio');
+  } else {
+    const k = escalaInterior(plano);
+    const dentroDelEdificio =
+      L.ancho * k <= E.largo.m - 2 * MURO + 1e-6 &&
+      L.fondo * k <= E.fondo.m - 2 * MURO + 1e-6;
+    if (!dentroDelEdificio) {
+      errores.push(`la distribución interior no cabe en ${plano.exterior.largo.m} × ` +
+                   `${plano.exterior.fondo.m} m ni escalada`);
+    }
+    // Si el interior se queda corto de largo, es que las proporciones no se
+    // parecen: se avisa, porque el edificio quedaría medio vacío.
+    const sobra = (E.largo.m - 2 * MURO) - L.ancho * k;
+    if (sobra > 2.0) {
+      avisos.push(`la distribución interior deja ${sobra.toFixed(1)} m libres a lo ` +
+                  'largo: sus proporciones no se parecen a las del edificio');
+    }
+    for (const [k2, v] of Object.entries(E)) {
+      if (v && typeof v === 'object' && 'm' in v && !(v.m > 0)) {
+        errores.push(`exterior.${k2} tiene que ser un número de metros positivo`);
+      }
+    }
   }
 
   // 1. zonas solapadas y zonas fuera del local
@@ -175,6 +257,10 @@ export function validarPlano(plano = PLANO) {
 }
 
 /** El texto que va en la franja inferior según el estado del plano. */
-export function rotuloPlano(plano = PLANO) {
-  return plano.meta.rotulo[plano.meta.estado];
+export function rotuloPlano(plano = PLANO, clave = null) {
+  // Por defecto manda el estado del plano ('provisional' hoy, 'real' cuando
+  // llegue el levantamiento). Un paso puede pedir otra clave: el del exterior
+  // pide 'exterior', porque ahí no se está enseñando la distribución.
+  return plano.meta.rotulo[clave || plano.meta.estado]
+      || plano.meta.rotulo[plano.meta.estado];
 }

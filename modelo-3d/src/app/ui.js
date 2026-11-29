@@ -35,6 +35,14 @@ const TECLAS_AYUDA = [
   ['P', 'planta, azotea o las dos'],
 ];
 
+/**
+ * Con el ratón se hace lo mismo que con las teclas. Va en UNA fila: con tres,
+ * la columna crecía 150 px y la tira de colores se salía por abajo.
+ */
+const RATON_AYUDA = [
+  ['Ratón', 'la barra de arriba · clic en un equipo abre su ficha · arrastrar gira la cámara'],
+];
+
 /** Los números que aparecen en los textos se escriben con letra. */
 const PALABRA = { 1: 'una', 2: 'dos', 3: 'tres', 4: 'cuatro', 5: 'cinco', 6: 'seis' };
 
@@ -91,13 +99,14 @@ export function crearUI(refs) {
 
   ayuda.innerHTML =
     '<div class="ayuda__col"><h2>Teclas</h2><dl>' +
-      TECLAS_AYUDA.map(([t, q]) => `<dt>${t}</dt><dd>${q}</dd>`).join('') +
+      TECLAS_AYUDA.concat(RATON_AYUDA)
+        .map(([t, q]) => `<dt>${t}</dt><dd>${q}</dd>`).join('') +
     '</dl></div>' +
     '<div class="ayuda__col"><h2>Sellos de origen</h2><dl>' +
       ORDEN.map(k => `<dt>${ORIGENES[k].etiqueta}</dt><dd>${ORIGENES[k].ayuda}</dd>`).join('') +
     '</dl></div>' +
     '<div class="ayuda__colores"><h2>Colores<span class="ayuda__cierra">' +
-      'H cierra esta ayuda · ningún paso necesita el ratón</span></h2>' +
+      'H cierra esta ayuda · todo se puede hacer con el ratón o con las teclas</span></h2>' +
       '<div class="ayuda__tira">' +
       COLORES_AYUDA.map(([k, q]) =>
         `<span class="ayuda__color"><span class="ayuda__muestra" ` +
@@ -148,7 +157,8 @@ export function crearUI(refs) {
       pintarFranja([
         { clase: 'franja__pos', html: posicionTexto },
         { clase: 'franja__sellos', html: sellosDe(origenesUsados || new Set()) },
-        { clase: 'franja__plano', html: escena.usaPlano ? rotuloPlano() : '' },
+        { clase: 'franja__plano',
+          html: escena.usaPlano ? rotuloPlano(undefined, paso?.rotuloPlano) : '' },
         { clase: 'franja__modo', html: modos.join(' · ') },
       ]);
       // Se marca SI HAY rótulo fijo; quién lo enseña es `aplicarModo` en

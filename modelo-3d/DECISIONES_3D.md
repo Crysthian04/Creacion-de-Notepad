@@ -480,3 +480,45 @@ zonas vedadas respetan esa petición.
 
 **El guion de operación se genera, no se escribe.** Sale de `guion.js`, así que
 no puede decir que en pantalla hay algo que no está.
+
+## Decisiones de C5a
+
+**Las imágenes de referencia no entran en el repositorio.** El exterior se
+levantó mirando imágenes satelitales y de Street View (mar. 2023) y midiendo con
+la herramienta «Medir distancia» de Google Maps. Ninguna imagen se incrusta, se
+usa como textura ni se sube. Lo que queda son **volúmenes genéricos**: sin
+logotipo, sin letras de la marca, sin la figura del Coronel, sin letreros, sin
+personas y sin vehículos.
+
+**Una medida estimada no se enseña como número.** Las cuatro medidas del
+exterior están en `plano.js` con su fuente y en `REGISTRO_CIFRAS.md`, y en
+pantalla no sale ninguna: lo que se ve es el rótulo neutro «KFC San Francisco ·
+volumen estimado» y el sello «Estimado». La altura **no está medida** y se dice
+en el registro.
+
+**El interior se reescala; los equipos no.** La distribución sigue siendo
+provisional, así que para que quepa dentro del edificio medido se estira entera
+con un solo factor (`escalaInterior()`). Los equipos conservan su tamaño en
+metros: una condensadora mide lo que mide, y deformarla para que cuadre sería
+exactamente el tipo de ajuste que no se hace.
+
+**Hay dos escalas, y se dicen.** El reparto en planta se estira con el interior;
+las alturas y los tamaños de los equipos, no. En `escena2.js` son dos funciones,
+`mp()` y `mv()`, con el porqué escrito al lado.
+
+**La barra de navegación no flota: ocupa.** Se probó con su segunda fila
+flotando sobre el 3D, para no quitarle alto al panel, y tapaba la banda del
+rótulo fijo en la vista 2D. Lo que ocupa se descuenta de la zona libre, medido
+del DOM, y la cámara y los rótulos se enteran solos.
+
+**El ratón no sustituye al teclado: hace lo mismo.** Los botones llaman a las
+mismas funciones que las teclas. Ningún botón entra en el tabulador, porque Tab
+es de la escena 2, y todos sueltan el foco tras el clic.
+
+**Un botón que no aplica se ve apagado, no desaparece.** En los pasos sin ruido
+ni N, los dos botones siguen ahí en gris: que existan es parte de lo que se
+cuenta, y que no apliquen aquí también.
+
+**Donde el edificio está cerrado, las teclas de dentro no hacen nada.** En el
+paso del exterior, P y Tab no responden y la franja no los anuncia: anunciar una
+vista de planta sobre un edificio cerrado sería decir algo que no se ve.

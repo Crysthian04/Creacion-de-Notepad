@@ -17,6 +17,16 @@ const SEMANTICO = {
   senalado: '#5A4FCF',
   // Suciedad del serpentín: la falla se ve, no se colorea.
   suciedad: '#5C5346',
+  // El edificio. NO son colores con significado: son el material de un volumen
+  // genérico, sin logotipo ni letras. El rojo es más apagado que el de «alta
+  // presión» a propósito, para que no se confunda con una tubería.
+  edificioRojo: '#9E2B2B',
+  edificioGris: '#B9B5AC',
+  edificioOscuro: '#6F6B64',
+  vidrio: '#8FB8C9',
+  asfalto: '#8A8880',
+  acera: '#C9C5BC',
+  torre: '#A8AEB4',
   // De lo que habla el paso ahora mismo. Tiene color propio porque ninguno de
   // los de arriba sirve: el ámbar es alarma, el morado es lo que señala el
   // modelo y el verde es acierto. Esto no dice que algo esté mal: dice «mira

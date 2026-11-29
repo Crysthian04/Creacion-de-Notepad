@@ -88,10 +88,29 @@ mano.
   cambia el motor sin volver a construir, el hash del CHANGELOG deja de cuadrar.
 - Las capturas de C1 y C2 se quitaron del repositorio al cambiar la
   distribución: enseñaban la anterior. Están en el historial de git.
-- La escena 2 dibuja el local a 0,28 unidades por metro. Si el plano real trae
-  otras medidas, no hay que tocar la escena: solo `src/datos/plano.js`.
+- La escena 2 ya no dibuja el local a 0,28 unidades por metro: las alturas van a
+  **0,195** (las del edificio medido) y el reparto en planta se estira con
+  `escalaInterior()`. Si el plano real trae otras medidas, no hay que tocar la
+  escena: solo `src/datos/plano.js`.
 - `scripts/buscar_datos_personales.py` excluye el contenido de los `<script>`
   del archivo construido al buscar **dígitos**: un entero de siete cifras dentro
   de three.js minificado es indistinguible de un teléfono fijo panameño. Los
   nombres y los correos se buscan en todo, sin excepción, y las fuentes de las
   que sale ese contenido se revisan enteras.
+
+## 6. Lo que queda después de C5a
+
+1. **Las escenas 1, 3, 4 y 5 dentro del edificio** (C5b), y `GUION_OPERACION.md`
+   regenerado con el paso nuevo de la escena 2 y el de la escena 4.
+2. **La altura del edificio no está medida.** Se usan 4,2 m hasta el pretil y
+   0,60 m de pretil, que es lo que se ve en las fotos de una planta con pretil.
+   Si alguien puede medirla en el sitio, se cambia **solo** en `plano.js`.
+3. **El exterior sigue en «estimado».** Si llega un levantamiento, cambia el
+   sello y entonces —y solo entonces— esas medidas podrían salir en pantalla.
+4. **Los tiempos del guion siguen siendo propuestos.** Se ajustan con los del
+   ensayo.
+5. **Las torres vecinas son contexto.** Son tres bloques translúcidos con
+   medidas inventadas para dar fondo; no son un dato y no se citan.
+6. **La vista 2D del exterior está a 21 unidades por metro** y la del local, a
+   46. Si la barra de navegación cambia de alto, hay que volver a medir: los dos
+   dibujos están al borde del piso de 24 px.

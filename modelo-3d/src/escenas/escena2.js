@@ -9,14 +9,22 @@
 // escenas y la niebla del entorno no se lo coma.
 
 import * as THREE from 'three';
-import { PLANO } from '../datos/plano.js';
+import { PLANO, escalaInterior } from '../datos/plano.js';
 
-/** Metros a unidades del modelo. */
-const ESCALA = 0.28;
+// El interior vive DENTRO del edificio medido. Hay dos conversiones:
+//   mp()  para el reparto en planta, que se estira con `escalaInterior()`
+//         hasta llenar el edificio (es provisional: no hay plano levantado);
+//   mv()  para las alturas y para el tamaño de los equipos, que NO se estira:
+//         una condensadora mide lo que mide.
+const U = PLANO.meta.unidadesPorMetro;
+const K = escalaInterior();
+const mp = v => v * U * K;
+const mv = v => v * U;
 /** Cuánto sube la azotea en la vista despiezada, en metros. */
 const SUBIDA = 5.2;
 
-const m = v => v * ESCALA;
+/** Atajo histórico: la mayoría de las medidas de este archivo son de planta. */
+const m = mp;
 
 export function crearEscena2() {
   const raiz = new THREE.Group();
@@ -24,7 +32,7 @@ export function crearEscena2() {
   // El local se centra en el origen: PLANO va de (0,0) a (ancho, fondo).
   const L = PLANO.local;
   const centrar = new THREE.Group();
-  centrar.position.set(m(-L.ancho / 2), 0, m(-L.fondo / 2));
+  centrar.position.set(mp(-L.ancho / 2), 0, mp(-L.fondo / 2));
   raiz.add(centrar);
   // Todo lo que NO es azotea va en `base`: la tecla P enseña la planta, la
   // azotea o las dos.
@@ -35,8 +43,6 @@ export function crearEscena2() {
     losa: new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 }),
     zona: new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 }),
     zonaServicio: new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 }),
-    muro: new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0,
-      transparent: true, opacity: 0.55 }),
     camara: new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0 }),
     camaraFria: new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0 }),
     puerta: new THREE.MeshStandardMaterial({ roughness: 0.8, metalness: 0.1 }),
@@ -50,33 +56,17 @@ export function crearEscena2() {
 
   // --- planta: losa y zonas ---------------------------------------------
   const losa = new THREE.Mesh(
-    new THREE.BoxGeometry(m(L.ancho), m(0.3), m(L.fondo)), mats.losa);
-  losa.position.set(m(L.ancho / 2), m(-0.15), m(L.fondo / 2));
+    new THREE.BoxGeometry(mp(L.ancho), mv(0.3), mp(L.fondo)), mats.losa);
+  losa.position.set(mp(L.ancho / 2), mv(-0.15), mp(L.fondo / 2));
   losa.receiveShadow = true;
   base.add(losa);
-
-  // Muros del perímetro: sin ellos, la losa y la azotea se leían como dos
-  // placas flotando. Son bajos y mates: el protagonista es lo que hay dentro.
-  const muros = new THREE.Group();
-  base.add(muros);
-  for (const [cx, cz, an, fo] of [[L.ancho / 2, 0, L.ancho, 0.25],
-                                  [L.ancho / 2, L.fondo, L.ancho, 0.25],
-                                  [0, L.fondo / 2, 0.25, L.fondo],
-                                  [L.ancho, L.fondo / 2, 0.25, L.fondo]]) {
-    const muro = new THREE.Mesh(
-      new THREE.BoxGeometry(m(an), m(L.altoMuro), m(fo)), mats.muro);
-    muro.position.set(m(cx), m(L.altoMuro / 2), m(cz));
-    muro.castShadow = true;
-    muro.receiveShadow = true;
-    muros.add(muro);
-  }
 
   const zonas = {};
   for (const z of PLANO.zonas) {
     const g = new THREE.Mesh(
-      new THREE.BoxGeometry(m(z.ancho - 0.2), m(0.06), m(z.fondo - 0.2)),
+      new THREE.BoxGeometry(mp(z.ancho - 0.2), mv(0.06), mp(z.fondo - 0.2)),
       z.id === 'servicio' || z.id === 'cocina' ? mats.zonaServicio : mats.zona);
-    g.position.set(m(z.x + z.ancho / 2), m(0.03), m(z.z + z.fondo / 2));
+    g.position.set(mp(z.x + z.ancho / 2), mv(0.03), mp(z.z + z.fondo / 2));
     g.receiveShadow = true;
     g.userData.id = z.id;
     base.add(g);
@@ -89,22 +79,22 @@ export function crearEscena2() {
     const g = new THREE.Group();
     g.position.set(m(c.x + c.ancho / 2), 0, m(c.z + c.fondo / 2));
     const caja = new THREE.Mesh(
-      new THREE.BoxGeometry(m(c.ancho), m(c.alto), m(c.fondo)),
+      new THREE.BoxGeometry(mp(c.ancho), mv(c.alto), mp(c.fondo)),
       c.id === 'congelados' ? mats.camaraFria : mats.camara);
-    caja.position.y = m(c.alto / 2);
+    caja.position.y = mv(c.alto / 2);
     caja.castShadow = true;
     caja.receiveShadow = true;
     g.add(caja);
     // La puerta: una placa en el lado que dice el plano.
     const p = c.puerta;
     const puerta = new THREE.Mesh(
-      new THREE.BoxGeometry(m(p.lado.startsWith('x') ? 0.08 : p.ancho), m(2.0),
-                            m(p.lado.startsWith('x') ? p.ancho : 0.08)), mats.puerta);
+      new THREE.BoxGeometry(mv(p.lado.startsWith('x') ? 0.08 : p.ancho), mv(2.0),
+                            mv(p.lado.startsWith('x') ? p.ancho : 0.08)), mats.puerta);
     const dx = p.lado === 'x-' ? -c.ancho / 2 : p.lado === 'x+' ? c.ancho / 2 : 0;
     const dz = p.lado === 'z-' ? -c.fondo / 2 : p.lado === 'z+' ? c.fondo / 2 : 0;
     const a = p.centro - (p.lado.startsWith('x') ? c.fondo / 2 : c.ancho / 2);
-    puerta.position.set(m(dx + (p.lado.startsWith('x') ? 0 : a)), m(1.0),
-                        m(dz + (p.lado.startsWith('x') ? a : 0)));
+    puerta.position.set(mp(dx + (p.lado.startsWith('x') ? 0 : a)), mv(1.0),
+                        mp(dz + (p.lado.startsWith('x') ? a : 0)));
     g.add(puerta);
     g.userData.id = c.id;
     base.add(g);
@@ -120,9 +110,9 @@ export function crearEscena2() {
     const destino = dentro || PLANO.camaras.find(c =>
       c.id === (e.cod === 'EV-01' ? 'vegetales' : 'pollo'));
     const malla = new THREE.Mesh(
-      new THREE.BoxGeometry(m(e.ancho), m(e.alto), m(e.fondo)), mats.equipoOscuro);
-    malla.position.set(m(destino.x + destino.ancho / 2), m(destino.alto - 0.45),
-                       m(destino.z + destino.fondo / 2));
+      new THREE.BoxGeometry(mv(e.ancho), mv(e.alto), mv(e.fondo)), mats.equipoOscuro);
+    malla.position.set(mp(destino.x + destino.ancho / 2), mv(destino.alto - 0.45),
+                       mp(destino.z + destino.fondo / 2));
     malla.castShadow = true;
     malla.userData.cod = e.cod;
     base.add(malla);
@@ -132,10 +122,11 @@ export function crearEscena2() {
   // --- azotea: losa y equipos, todo en un grupo que sube -----------------
   const azotea = new THREE.Group();
   centrar.add(azotea);
-  const A = PLANO.azotea;
+  // La azotea va a la altura del EDIFICIO, no a la del plano provisional.
+  const A = { ...PLANO.azotea, y: PLANO.exterior.altura.m + 0.3 };
   const losaAzotea = new THREE.Mesh(
-    new THREE.BoxGeometry(m(A.ancho), m(0.25), m(A.fondo)), mats.azotea);
-  losaAzotea.position.set(m(A.ancho / 2), m(A.y), m(A.fondo / 2));
+    new THREE.BoxGeometry(mp(A.ancho), mv(0.25), mp(A.fondo)), mats.azotea);
+  losaAzotea.position.set(mp(A.ancho / 2), mv(A.y), mp(A.fondo / 2));
   losaAzotea.castShadow = true;
   losaAzotea.receiveShadow = true;
   azotea.add(losaAzotea);
@@ -145,25 +136,25 @@ export function crearEscena2() {
                                   [0, A.fondo / 2, 0.2, A.fondo],
                                   [A.ancho, A.fondo / 2, 0.2, A.fondo]]) {
     const peto = new THREE.Mesh(
-      new THREE.BoxGeometry(m(an), m(A.peto), m(fo)), mats.azotea);
-    peto.position.set(m(dx), m(A.y + A.peto / 2 + 0.12), m(dz));
+      new THREE.BoxGeometry(mp(an), mv(A.peto), mp(fo)), mats.azotea);
+    peto.position.set(mp(dx), mv(A.y + A.peto / 2 + 0.12), mp(dz));
     azotea.add(peto);
   }
 
   const equipos = {};
   for (const e of PLANO.equipos.filter(x => x.donde === 'azotea')) {
     const g = new THREE.Group();
-    g.position.set(m(e.x + e.ancho / 2), m(A.y + 0.12), m(e.z + e.fondo / 2));
+    g.position.set(mp(e.x + e.ancho / 2), mv(A.y + 0.12), mp(e.z + e.fondo / 2));
     const cuerpo = new THREE.Mesh(
-      new THREE.BoxGeometry(m(e.ancho), m(e.alto), m(e.fondo)), mats.equipo);
-    cuerpo.position.y = m(e.alto / 2);
+      new THREE.BoxGeometry(mv(e.ancho), mv(e.alto), mv(e.fondo)), mats.equipo);
+    cuerpo.position.y = mv(e.alto / 2);
     cuerpo.castShadow = true;
     g.add(cuerpo);
     // Tapa oscura: se distingue el bulto del equipo del de la losa.
     const tapa = new THREE.Mesh(
-      new THREE.BoxGeometry(m(e.ancho * 0.92), m(0.08), m(e.fondo * 0.92)),
+      new THREE.BoxGeometry(mv(e.ancho * 0.92), mv(0.08), mv(e.fondo * 0.92)),
       mats.equipoOscuro);
-    tapa.position.y = m(e.alto + 0.04);
+    tapa.position.y = mv(e.alto + 0.04);
     g.add(tapa);
     g.userData.cod = e.cod;
     azotea.add(g);
@@ -180,7 +171,7 @@ export function crearEscena2() {
     { rf: 'RF-02', ev: 'EV-01', camara: 'vegetales' },
     { rf: 'RF-03', ev: 'EV-03', camara: 'pollo' },
   ];
-  const geoLinea = new THREE.CylinderGeometry(m(0.09), m(0.09), 1, 10);
+  const geoLinea = new THREE.CylinderGeometry(mv(0.09), mv(0.09), 1, 10);
   const tramos = [];
   for (const p of PAREJAS) {
     const malla = new THREE.Mesh(geoLinea, mats.linea);
@@ -210,11 +201,11 @@ export function crearEscena2() {
   const anclas = {};
   for (const z of PLANO.zonas) {
     anclas[z.id] = new THREE.Vector3(
-      m(z.x + z.ancho / 2) - m(L.ancho / 2), m(0.6), m(z.z + z.fondo / 2) - m(L.fondo / 2));
+      mp(z.x + z.ancho / 2) - mp(L.ancho / 2), mv(0.6), mp(z.z + z.fondo / 2) - mp(L.fondo / 2));
   }
   for (const c of PLANO.camaras) {
     anclas[c.id] = new THREE.Vector3(
-      m(c.x + c.ancho / 2) - m(L.ancho / 2), m(c.alto + 0.3), m(c.z + c.fondo / 2) - m(L.fondo / 2));
+      mp(c.x + c.ancho / 2) - mp(L.ancho / 2), mv(c.alto + 0.3), mp(c.z + c.fondo / 2) - mp(L.fondo / 2));
   }
   // Las anclas de los equipos de azotea se mueven con el despiece, así que se
   // recalculan cada vez que cambia: un rótulo clavado en la posición cerrada
@@ -224,7 +215,7 @@ export function crearEscena2() {
     for (const [cod, g] of [...Object.entries(equipos), ...Object.entries(evaporadores)]) {
       g.getWorldPosition(_p);
       raiz.worldToLocal(_p);
-      anclas[cod] = _p.clone().add(new THREE.Vector3(0, m(0.8), 0));
+      anclas[cod] = _p.clone().add(new THREE.Vector3(0, mv(0.8), 0));
     }
   }
 
@@ -240,7 +231,7 @@ export function crearEscena2() {
   }
 
   function aplicarExplosion() {
-    azotea.position.y = m(SUBIDA) * (vista === 'azotea' ? 0 : explosion);
+    azotea.position.y = mv(SUBIDA) * (vista === 'azotea' ? 0 : explosion);
     losaAzotea.material.opacity = 0.96 - 0.36 * explosion;
     azotea.updateWorldMatrix(true, true);
     rehacerLineas();
@@ -249,8 +240,32 @@ export function crearEscena2() {
   }
   aplicarExplosion();
 
+  const rayo = new THREE.Raycaster();
+  const punto = new THREE.Vector2();
+
   return {
     raiz, anclas, equipos, camaras,
+
+    /**
+     * Qué equipo hay bajo el ratón, o null. `x` e `y` van de -1 a 1, como los
+     * quiere three.js. Sirve para que un clic en la máquina abra su ficha: en
+     * la sustentación nadie va a acordarse de que Tab la recorre.
+     */
+    enPunto(x, y, camara) {
+      punto.set(x, y);
+      rayo.setFromCamera(punto, camara);
+      const tocados = rayo.intersectObjects([...Object.values(equipos),
+                                             ...Object.values(evaporadores)], true);
+      for (const t of tocados) {
+        let o = t.object;
+        while (o) {
+          for (const [cod, g] of Object.entries(equipos)) if (g === o) return cod;
+          for (const [cod, g] of Object.entries(evaporadores)) if (g === o) return cod;
+          o = o.parent;
+        }
+      }
+      return null;
+    },
 
     /** Rectángulo en pantalla de un componente, para no taparlo con el panel. */
     zona(id, camara, ancho, alto) {
@@ -278,7 +293,6 @@ export function crearEscena2() {
       mats.losa.color.set(tema.metalOscuro);
       mats.zona.color.set(tema.aislante);
       mats.zonaServicio.color.set(tema.suelo);
-      mats.muro.color.set(tema.aislante);
       mats.camara.color.set(tema.aislante);
       mats.camaraFria.color.set(tema.metal);
       mats.puerta.color.set(tema.metalOscuro);
@@ -303,6 +317,9 @@ export function crearEscena2() {
     get vistaActual() { return vista; },
 
     mostrar(muestra = {}) {
+      // Con el edificio cerrado no se ve nada de dentro: se apaga el interior
+      // entero, que además son unas 90 llamadas de dibujo menos.
+      centrar.visible = !muestra.cerrado;
       explosion = muestra.explosion ? 1 : 0;
       verLineas = !!muestra.lineas;
       destacados = new Set(muestra.destacar || []);

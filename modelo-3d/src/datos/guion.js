@@ -180,7 +180,40 @@ function pasosLocal() {
      eq(cod).refrigerante + (eq(cod).serie === 'no obtenida'
        ? ' · serie no disponible' : ' · serie ' + eq(cod).serie)],
     { lado });
+  // El exterior es ESTIMADO: las medidas salen de la herramienta «Medir
+  // distancia» de Google Maps y la forma, de mirar imágenes satelitales y de
+  // Street View (mar. 2023). Ninguna de esas medidas sale como número en
+  // pantalla, y el volumen no lleva logotipo, letras de la marca ni letreros.
+  const FUENTE_EXT = 'imágenes satelitales y Street View, mar. 2023';
+  const rotuloExt = (id, titulo, lineas, extra = {}) => ({
+    id, titulo, lineas, origen: 'estimado', fuente: FUENTE_EXT, ...extra });
   return [
+    {
+      titulo: 'El edificio',
+      frases: [
+        'El local hace esquina entre la Av. Nicanor de Obarrio y la Calle Benito Reyes Tejada.',
+        'Una planta con pretil: el estacionamiento delante y el portón de servicio al otro extremo.',
+        'El volumen es estimado: sirve para la proporción, no para medir.',
+      ],
+      camara: 'local_edificio', sellos: ['estimado'],
+      // La franja no puede decir «disposición provisional» aquí: no se está
+      // enseñando la distribución, sino el volumen de fuera.
+      rotuloPlano: 'exterior',
+      // El edificio cerrado y con su entorno: aquí SÍ van las calles y las
+      // torres vecinas. `torres: true` hay que decirlo, porque lo que pinta la
+      // escena 2 las apaga para los pasos de dentro.
+      muestra: { cerrado: true, edificio: { corte: 0, quitar: [], torres: true } },
+      protege: ['edificio'],
+      rotulos: [
+        rotuloExt('edificio', 'KFC San Francisco', ['Una planta, con pretil']),
+        // DOS rótulos y no cuatro: cada tarjeta mide tres líneas y el edificio,
+        // de una sola planta, ocupa una franja estrecha de la pantalla. Con
+        // cuatro, las tarjetas tapaban justo lo que señalaban. La entrada y el
+        // portón se cuentan en las frases.
+        rotuloExt('esquina', 'Área de juegos', ['Esquina acristalada'],
+                  { lado: 'izq', fuente: 'Street View, mar. 2023' }),
+      ],
+    },
     {
       titulo: 'El local',
       frases: [
@@ -227,10 +260,16 @@ function pasosLocal() {
       frases: [
         'Arriba están las tres condensadoras, los tres aires y el extractor.',
         'La azotea se dibuja levantada: así se ve lo que hay debajo.',
+        'Un clic en cualquier equipo abre su ficha con los datos de placa.',
       ],
       camara: 'local_azotea', sellos: ['placa'],
       muestra: { explosion: 1 },
-      rotulos: [ficha('RF-01', 'izq'), ficha('AA-01')],
+      // UNA ficha, la de RF-01, que es la de la función crítica. La de AA-01
+      // mide seis líneas y, con la barra puesta, la zona libre ya no da para
+      // las dos: a la derecha tapaba el punto de RF-01 y a la izquierda se
+      // montaba sobre su propia tarjeta. Los datos de placa de cualquier
+      // equipo siguen a un clic, que es lo que dice la frase.
+      rotulos: [ficha('RF-01', 'izq')],
     },
     {
       titulo: 'Cada condensadora con su cámara',
@@ -431,6 +470,9 @@ export const ESCENAS = [
   {
     n: 1,
     titulo: 'El ciclo de compresión de vapor',
+    // `corto` es la palabra de la placa de la escena 5 y la del botón de la
+    // barra. Se escribe UNA vez, aquí.
+    corto: 'Ciclo',
     duracion: '1:25',
     luz: 'dia',
     // `usaPlano` decide si la franja dice «Disposición provisional». Solo las
@@ -532,21 +574,21 @@ export const ESCENAS = [
   // una dice en qué compuerta llega, para que nadie se quede mirando una pantalla
   // en blanco durante un ensayo.
   {
-    n: 2, usaPlano: true, titulo: 'El sistema del KFC', duracion: '1:55', luz: 'dia',
+    n: 2, usaPlano: true, titulo: 'El sistema del KFC', corto: 'Local', duracion: '1:55', luz: 'dia',
     pasos: pasosLocal(),
   },
   {
-    n: 3, usaPlano: false, titulo: 'Antes y después', duracion: '2:20', luz: 'dia',
+    n: 3, usaPlano: false, titulo: 'Antes y después', corto: 'Respuesta', duracion: '2:20', luz: 'dia',
     pasos: pasosRespuesta(),
   },
   {
-    n: 4, usaPlano: false, titulo: 'FDD en vivo', duracion: '3:20', luz: 'dia',
+    n: 4, usaPlano: false, titulo: 'FDD en vivo', corto: 'FDD', duracion: '3:20', luz: 'dia',
     // OTRA MÁQUINA. El rótulo fijo lo dice en cada paso, sin excepción.
     rotuloFijo: { texto: AVISO_ENFRIADORA, origen: 'simulado' },
     pasos: pasosFDD(),
   },
   {
-    n: 5, usaPlano: false, titulo: 'Cierre', duracion: '0:30', luz: 'dia',
+    n: 5, usaPlano: false, titulo: 'Cierre', corto: 'Cierre', duracion: '0:30', luz: 'dia',
     pasos: pasosCierre(),
   },
 ];
@@ -576,15 +618,36 @@ export const CAMARAS = {
   // 6,72 x 4,48 unidades. Las cámaras están al fondo a la derecha (x positivo,
   // z positivo en metros), que en el modelo centrado cae arriba a la derecha.
   // Las tres cámaras caen en x 1,3 a 3,2 y z -0,4 a 1,3 del modelo centrado.
-  local_general:  { pos: [0.2, 6.8, 8.2],  mira: [0.0, 0.5, 0.2] },
-  local_camaras:  { pos: [5.4, 3.6, 5.6],  mira: [2.2, 0.5, 0.45] },
-  local_azotea:   { pos: [1.4, 4.6, 5.8],  mira: [0.3, 1.5, -0.2] },
-  local_lineas:   { pos: [5.0, 4.6, 6.2],  mira: [2.0, 1.0, 0.4] },
+  // El exterior. El edificio mide 35,86 x 23,89 m a 0,195 unidades por metro:
+  // 6,99 x 4,66 unidades, con el pretil a 0,94 de alto. La fachada da a z
+  // negativo, así que la cámara se pone del lado del estacionamiento y mira
+  // hacia el fondo. La distancia no se calcula solo con el campo de visión:
+  // el encuadre «escenario completo» ENSANCHA el tronco de visión un 30 % para
+  // meter la escena en la zona libre, así que a 10,2 unidades el edificio
+  // salía del tamaño de una ficha. A 6,8 el encuadre cubre 8,4 de ancho, que
+  // es el edificio entero con aire a los lados.
+  local_edificio: { pos: [5.2, 2.6, -8.8], mira: [0.0, 0.72, -0.2] },
+  // Las ALTURAS de la escena 2 cambiaron de escala al meterla en el edificio:
+  // antes 0,28 unidades por metro, ahora 0,195 (las del edificio medido). El
+  // reparto en planta se quedó casi igual (0,285), así que de estas cámaras
+  // solo se corrigió la coordenada y, multiplicada por 0,696 = 0,195 / 0,28.
+  // Sin eso, local_azotea miraba a 7,7 m de altura: por encima del pretil.
+  local_general:  { pos: [0.6, 4.7, 8.6],  mira: [0.0, 0.35, 0.0] },
+  local_camaras:  { pos: [5.4, 2.5, 5.6],  mira: [2.2, 0.35, 0.45] },
+  // Y más lejos: la azotea mide 6,84 de ancho y lo que de verdad se puede usar
+  // es la zona libre, que son 1 200 de los 1 920 del diseño. A 6,5 de distancia
+  // caben 7,2 ahí dentro y los equipos de los bordes se salían; a 8,1 caben 9.
+  local_azotea:   { pos: [1.8, 4.0, 7.2],  mira: [0.3, 1.00, -0.2] },
+  local_lineas:   { pos: [5.0, 3.2, 6.2],  mira: [2.0, 0.70, 0.4] },
   // Escena 3. La regla mide 6,4 unidades de largo y las cámaras están detrás.
   // La regla manda: va centrada en el encuadre, con las cámaras detrás.
   resp_antes:  { pos: [0.2, 3.2, 7.0], mira: [0.2, 1.9, -0.3] },
   resp_regla:  { pos: [0.0, 2.4, 6.4], mira: [0.0, 1.5, 0.0] },
-  resp_margen: { pos: [0.0, 2.2, 6.4], mira: [0.0, 1.2, 0.0] },
+  // Este paso protege las cámaras de vegetales y de pollo, que están arriba a
+  // la derecha. El objetivo se corre 0,50 a la derecha, para que no caigan bajo
+  // el panel, y la cámara se aleja a 7,2 y sube el objetivo a 1,35: con 6,4 y
+  // 1,2 las dos quedaban por encima de la zona libre, debajo de la barra.
+  resp_margen: { pos: [0.0, 2.3, 7.2], mira: [0.50, 1.35, 0.0] },
   resp_cadena: { pos: [0.0, 2.3, 7.8], mira: [0.0, 1.4, 1.0] },
   // Escena 5. Las cuatro placas ocupan de x -2,85 a 2,85, a 1,5 de alto.
   cierre_general: { pos: [0.0, 2.3, 8.2], mira: [0.0, 1.6, 0.0] },

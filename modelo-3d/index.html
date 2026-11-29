@@ -46,6 +46,47 @@
     background: var(--fondo); color: var(--texto);
   }
 
+  /* ---- barra de navegación, arriba y encima del 3D ----
+     Dos filas: arriba el recorrido (pasos ‹ ›, las cinco escenas y la ayuda) y
+     abajo el paso y los botones de la escena. Dos y no una porque a 36 px —el
+     mínimo legible en el proyector— los trece números de la escena 4 más sus
+     cinco casos no caben en 1 872. Su alto se descuenta de la zona libre: la
+     cámara y los rótulos miran el DOM, no un número escrito a mano. */
+  /* Dos filas, con `flex-wrap`: arriba el recorrido (‹ ›, las cinco escenas y
+     la ayuda) y abajo el paso y los botones de la escena. La barra NO flota
+     sobre el 3D: su alto se descuenta de la zona libre, medido del DOM. Se
+     probó flotando la segunda fila, para no quitarle alto al panel, y tapaba
+     la banda del rótulo fijo en la vista 2D. */
+  #barra {
+    position: absolute; left: 0; right: 0; top: 0; z-index: 7;
+    padding: 6px 24px; display: flex; align-items: center;
+    flex-wrap: wrap; gap: 6px 8px;
+    background: color-mix(in srgb, var(--fondo) 86%, transparent);
+    border-bottom: 2px solid var(--linea);
+  }
+  /* Fuerza el salto de fila: lo del paso va siempre debajo de las escenas. */
+  .barra__fila-fin { flex-basis: 100%; height: 0; }
+  .barra__grupo { display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+    min-width: 0; }
+  #barra-extra:not(:empty) { margin-left: 18px; padding-left: 18px;
+    border-left: 2px solid var(--linea); }
+  .barra__hueco { flex: 1 1 auto; }
+  .barra__etq { font-size: var(--t-min); font-weight: 600; color: var(--textoTenue);
+    flex: 0 0 auto; }
+  .btn {
+    font: inherit; font-size: var(--t-min); font-weight: 600; line-height: 1;
+    color: var(--texto); background: var(--panel);
+    border: 2px solid var(--linea); border-radius: 12px;
+    padding: 6px 14px; cursor: pointer; white-space: nowrap; flex: 0 0 auto;
+  }
+  .btn--n { min-width: 52px; text-align: center; padding: 6px 8px; }
+  .btn--icono { min-width: 52px; text-align: center; padding: 6px 8px; }
+  /* El estado se VE: el botón de lo que está puesto va en el color del foco,
+     que es el mismo que usa el 3D para «de esto habla el paso». */
+  .btn--puesto { background: var(--foco); border-color: var(--foco); color: var(--panel); }
+  .btn--apagado { opacity: .45; cursor: default; }
+  .btn:hover:not(.btn--apagado) { border-color: var(--foco); }
+
   /* ---- zona 3D: toda la pantalla ---- */
   #zona3d { position: absolute; inset: 0; }
   #lienzo3d, #lienzo2d {
@@ -199,10 +240,11 @@
        y en una sola línea la tarjeta cruzaba media pantalla. Se parte, pero con
        `width: max-content`: el contenedor del rótulo mide 0 y sin esto el texto
        se partía palabra por palabra. */
-    /* 460 y no 520: con 520, el rótulo del minuto 150 no cabía entre su punto
+    /* 480 y no 520: con 520, el rótulo del minuto 150 no cabía entre su punto
        y el panel flotante, y la zona vedada lo empujaba al otro lado de su
-       propio punto. */
-    white-space: normal; width: max-content; max-width: 460px;
+       propio punto. Con 460, el sello «Placa · tabla 3.1 y anexo A» se partía
+       en dos líneas y las dos fichas de la azotea se montaban por una esquina. */
+    white-space: normal; width: max-content; max-width: 480px;
     background: var(--tarjeta); color: var(--tarjetaTexto);
     border-radius: 12px; padding: 13px 18px 11px 18px;
     box-shadow: 0 10px 28px rgba(0, 0, 0, .28);
@@ -238,7 +280,7 @@
      640 de 1920 es el 33,3 %: por debajo del 34 % que fija la auditoría. El
      fondo es semitransparente para que se vea que el 3D sigue detrás. */
   #panel {
-    position: absolute; right: 32px; top: 26px; bottom: 88px; width: 640px;
+    position: absolute; right: 32px; top: 136px; bottom: 70px; width: 640px;
     z-index: 5;
     background: color-mix(in srgb, var(--panel) 90%, transparent);
     border: 2px solid var(--linea); border-radius: 18px;
@@ -266,18 +308,18 @@
   /* En la escena 4 el panel lleva además las dos tarjetas: el bloque de sellos
      se queda en una línea de fichas, sin título. El origen sigue a la vista
      también en la franja. */
-  .escenario--fdd #panel-sellos { padding-top: 10px; gap: 0; }
+  .escenario--fdd #panel-sellos { padding-top: 6px; gap: 0; }
   .escenario--fdd .panel__sellos-t { display: none; }
-  .escenario--fdd #panel { gap: 8px; padding: 16px 24px; }
+  .escenario--fdd #panel { gap: 5px; padding: 8px 22px; }
   /* Los últimos píxeles del paso más cargado (tres residuos, cien casillas,
      clase, confianza y la línea de «media de 50 repeticiones»). */
-  .escenario--fdd .fdd__h { margin-bottom: 6px; }
-  .escenario--fdd .fdd__lista { gap: 7px; }
-  .escenario--fdd .fdd__votos { margin-bottom: 5px; }
-  .escenario--fdd #panel-frases { gap: 12px; }
-  .escenario--fdd .frase { line-height: 1.16; }
-  .escenario--fdd .fdd__tarjeta { padding: 12px 16px; }
-  .escenario--fdd #panel-titulo { font-size: 44px; line-height: 1.04; }
+  .escenario--fdd .fdd__h { margin-bottom: 4px; }
+  .escenario--fdd .fdd__lista { gap: 5px; }
+  .escenario--fdd .fdd__votos { margin-bottom: 3px; }
+  .escenario--fdd #panel-frases { gap: 8px; }
+  .escenario--fdd .frase { line-height: 1.12; }
+  .escenario--fdd .fdd__tarjeta { padding: 5px 16px; }
+  .escenario--fdd #panel-titulo { font-size: 42px; line-height: 1.02; }
   .escenario--fdd .fdd__clase { font-size: 38px; }
   .panel__sellos-t { font-size: var(--t-min); color: var(--textoTenue); }
   .panel__sellos-f { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -287,7 +329,7 @@
 
   /* ---- franja inferior, flotando encima del 3D ---- */
   #franja {
-    position: absolute; left: 0; right: 0; bottom: 0; height: 72px; z-index: 6;
+    position: absolute; left: 0; right: 0; bottom: 0; height: 64px; z-index: 6;
     /* Márgenes y huecos justos: con el equipo elegido y la vista puesta, la
        franja llega a seis partes y con 32 px de margen se salía. */
     padding: 0 24px;
@@ -326,7 +368,7 @@
   #ayuda {
     position: absolute; inset: 0; z-index: 20; display: none;
     background: color-mix(in srgb, var(--fondo) 96%, transparent);
-    padding: 30px 60px 26px 60px;
+    padding: 20px 60px 6px 60px;
     overflow: hidden;
   }
   /* Dos columnas: con una sola, los nueve sellos no cabían a 1280 x 720; con
@@ -337,25 +379,27 @@
     column-gap: 56px; align-content: start; }
   /* Los colores van en una tira a todo lo ancho, debajo de las dos columnas:
      en una columna propia no cabían y quedaban cortados por abajo. */
-  .ayuda__colores { grid-column: 1 / -1; margin-top: 12px; }
-  .ayuda__colores h2 { font-family: var(--sans); font-size: 40px; margin-bottom: 8px;
+  .ayuda__colores { grid-column: 1 / -1; margin-top: 0; }
+  .ayuda__colores h2 { font-family: var(--sans); font-size: 40px; margin-bottom: 2px;
     display: flex; align-items: baseline; gap: 20px; flex-wrap: wrap; }
   .ayuda__cierra { font-size: var(--t-min); font-weight: 400; color: var(--textoTenue); }
-  .ayuda__tira { display: flex; flex-wrap: wrap; gap: 12px 36px;
+  .ayuda__tira { display: flex; flex-wrap: wrap; gap: 4px 28px;
     font-size: var(--t-min); color: var(--textoTenue); }
   .ayuda__color { display: flex; align-items: center; gap: 12px; }
-  #ayuda h2 { font-family: var(--serif); font-size: 46px; margin-bottom: 10px; }
+  #ayuda h2 { font-family: var(--serif); font-size: 40px; margin-bottom: 4px; }
+  /* El segundo título de una columna necesita aire por arriba. */
+  .ayuda__h2b { margin-top: 20px; }
   #ayuda dl { display: grid; grid-template-columns: max-content 1fr;
-    gap: 8px 26px; font-size: var(--t-min); align-content: start; }
+    gap: 3px 26px; font-size: var(--t-min); align-content: start; }
   #ayuda dt { font-weight: 700; white-space: nowrap; }
   #ayuda dd { color: var(--textoTenue); }
   .ayuda__col { min-width: 0; }
   /* La muestra de color va en la ayuda, que es donde hay sitio para explicar
      qué significa cada uno. El morado («lo que señala el modelo cuando no
      acierta») tiene que estar aquí junto a los demás. */
-  .ayuda__muestra { display: inline-block; width: 46px; height: 28px; flex: 0 0 auto;
+  .ayuda__muestra { display: inline-block; width: 40px; height: 24px; flex: 0 0 auto;
     border-radius: 7px; border: 2px solid rgba(0, 0, 0, .18); }
-  .ayuda__pie { grid-column: 1 / -1; margin-top: 24px; font-size: var(--t-min);
+  .ayuda__pie { grid-column: 1 / -1; margin-top: 8px; font-size: var(--t-min);
     color: var(--textoTenue); }
   #ayuda dt { font-weight: 700; }
   #ayuda dd { color: var(--textoTenue); }
@@ -369,6 +413,23 @@
 </head>
 <body>
 <div id="escenario">
+  <header id="barra">
+    <button class="btn btn--icono" type="button" tabindex="-1"
+            data-accion="ir" data-valor="-1" title="Paso anterior (←)"
+            aria-label="Paso anterior">‹</button>
+    <button class="btn btn--icono" type="button" tabindex="-1"
+            data-accion="ir" data-valor="1" title="Paso siguiente (→)"
+            aria-label="Paso siguiente">›</button>
+    <span id="barra-escenas" class="barra__grupo"></span>
+    <span class="barra__hueco"></span>
+    <button class="btn btn--icono" type="button" tabindex="-1"
+            data-accion="ayuda" data-valor="1" title="Ayuda (H)"
+            aria-label="Ayuda">?</button>
+    <span class="barra__fila-fin"></span>
+    <span class="barra__etq">Paso</span>
+    <span id="barra-pasos" class="barra__grupo"></span>
+    <span id="barra-extra" class="barra__grupo"></span>
+  </header>
   <div id="zona3d">
     <canvas id="lienzo3d" width="1255" height="940"></canvas>
     <div id="lienzo2d"></div>

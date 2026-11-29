@@ -10,11 +10,13 @@ import { crear2D } from './app/respaldo2d.js';
 import { crearUI } from './app/ui.js';
 import { crearEscena1 } from './escenas/escena1.js';
 import { crearEscena2 } from './escenas/escena2.js';
+import { crearEdificio } from './escenas/edificio.js';
 import { crearEscena3 } from './escenas/escena3.js';
 import { crearEscena5 } from './escenas/escena5.js';
 import { crearEscena4 } from './escenas/escena4.js';
 import { crearPanelFDD } from './app/panelfdd.js';
 import { crearFicha } from './app/ficha.js';
+import { crearBarra } from './app/barra.js';
 import { EQUIPOS } from './datos/equipos.js';
 // `escenario` ya es el div del escenario, así que el del motor entra con otro
 // nombre.
@@ -50,6 +52,7 @@ const ui = crearUI({
   rotuloFijo: $('#rotulo-fijo'), panelSellos: $('#panel-sellos'),
 });
 
+const barra = crearBarra($('#barra'), (a, v) => accionBarra(a, v));
 const rotulos = crearRotulos($('#capa-rotulos'));
 const panelFDD = crearPanelFDD($('#fdd'));
 const vista2d = crear2D($('#lienzo2d'));
@@ -72,6 +75,10 @@ console.info('[plano]', chequeo.ok ? 'consistente' : 'INCONSISTENTE',
 // --- 3D, si se puede -------------------------------------------------------
 let visor = null, escena1 = null, escena2 = null, escena3 = null,
     escena4 = null, escena5 = null;
+// El edificio es UNO solo, compartido: las escenas que pasan dentro lo
+// encienden y le dicen qué muros quitar. Así no hay dos edificios a dos
+// escalas, que es lo que pasaría si cada escena levantara el suyo.
+let edificio = null;
 const puedeWebGL = hayWebGL();
 if (!puedeWebGL) {
   estado.modo2d = true;
@@ -88,6 +95,8 @@ if (!puedeWebGL) {
   });
   escena1 = crearEscena1();
   visor.escena.add(escena1.raiz);
+  edificio = crearEdificio();
+  visor.escena.add(edificio.raiz);
   escena2 = crearEscena2();
   visor.escena.add(escena2.raiz);
   escena3 = crearEscena3();
@@ -108,6 +117,7 @@ function aplicarTema() {
   }
   r.dataset.tema = estado.tema;
   if (escena1) escena1.aplicarTema(t);
+  if (edificio) edificio.aplicarTema(t);
   if (escena2) escena2.aplicarTema(t);
   if (escena3) escena3.aplicarTema(t);
   if (escena5) escena5.aplicarTema(t);
@@ -127,7 +137,9 @@ function actual() { return lista[estado.i]; }
 /** La zona de pantalla que queda libre a la izquierda del panel y sobre la franja. */
 function zonaLibre() {
   const panel = $('#panel'), franja = $('#franja');
-  const x = 24, y = 24;
+  // El alto de la barra se MIDE del DOM, no se escribe: si la barra cambia de
+  // filas o de cuerpo, la cámara y los rótulos se enteran solos.
+  const x = 24, y = ($('#barra').offsetHeight || 0) + 12;
   return { x, y,
            w: (panel.offsetLeft || DISENO.ancho) - 24 - x,
            h: (franja.offsetTop || DISENO.alto) - 16 - y };
@@ -138,7 +150,7 @@ function zonasFlotantes() {
     ? { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }
     : null;
   const rf = $('#rotulo-fijo');
-  return [caja($('#panel')), caja($('#franja')),
+  return [caja($('#barra')), caja($('#panel')), caja($('#franja')),
           rf && rf.style.display !== 'none' ? caja(rf) : null].filter(Boolean);
 }
 
@@ -166,8 +178,17 @@ function desplazamientoCamara() {
  * corre al final, la franja iba un paso por detrás y la marca de «sin ruido»
  * no aparecía al pulsar R.
  */
+/**
+ * Si el paso de ahora enseña el INTERIOR del local. En el paso del exterior el
+ * edificio está cerrado: ni las vistas de P ni el equipo que elige Tab se ven,
+ * así que esas teclas no hacen nada y la franja no las anuncia.
+ */
+function enLocal(e = actual()) {
+  return e.escena.n === 2 && !e.pendiente && !e.paso?.muestra?.cerrado;
+}
+
 function modosActuales() {
-  const enEscena2 = actual().escena.n === 2 && !actual().pendiente;
+  const enEscena2 = enLocal();
   const cod = equipoActivo();
   return [
     estado.modo2d ? 'Vista 2D de respaldo' : '',
@@ -193,6 +214,9 @@ function aplicarVelos() {
   // fondo semitransparente, su texto se leía a través del de la capa.
   $('#panel').style.display = tapado ? 'none' : '';
   $('#franja').style.display = tapado ? 'none' : '';
+  // La barra también: la ayuda y la ficha ocupan la pantalla entera y sus
+  // botones se leían a través.
+  $('#barra').style.display = tapado ? 'none' : '';
 }
 
 function aplicarModo() {
@@ -300,7 +324,10 @@ function pintarFDD(paso) {
 }
 
 /** Deja visible solo la escena del paso: antes cada rama lo hacía a mano. */
+const ESCENAS_DENTRO = new Set([2]);     // las que pasan dentro del edificio
+
 function soloVisible(n) {
+  if (edificio) edificio.raiz.visible = ESCENAS_DENTRO.has(n);
   if (escena1) escena1.raiz.visible = n === 1;
   if (escena2) escena2.raiz.visible = n === 2;
   if (escena3) escena3.raiz.visible = n === 3;
@@ -344,6 +371,7 @@ function irAPaso(i, { saltarCamara = false } = {}) {
   ui.modos = modosActuales();
   ui.pintarPaso(datosPaso(e), nPasosDe(e), origenesDe(e),
                 { N: estado.N, ruido: estado.ruido });
+  pintarBarra();
 
   const esFDD = e.escena.n === 4 && !e.pendiente;
   $('#zona3d').classList.toggle('zona3d--fdd', esFDD);
@@ -403,6 +431,87 @@ function irAPaso(i, { saltarCamara = false } = {}) {
  * Dónde cae en la pantalla cada componente que el paso pide no tapar. En
  * píxeles del lienzo, que ahora es la pantalla entera.
  */
+/**
+ * Lo que hace cada botón de la barra. Es el MISMO camino que usan las teclas:
+ * si un día se separan, la barra y el teclado dirían cosas distintas.
+ */
+function accionBarra(a, v) {
+  const e = actual();
+  switch (a) {
+    case 'ir':
+      irAPaso(siguienteVisible(estado.i, Number(v)));
+      break;
+    case 'escena':
+      irAEscena(Number(v));
+      break;
+    case 'paso': {
+      // El número que se ve es el del RECORRIDO: los pasos de reserva no
+      // cuentan, igual que en «paso 3 de 7».
+      const delRecorrido = lista
+        .map((x, i) => ({ x, i }))
+        .filter(({ x }) => x.escena.n === e.escena.n && x.paso && !x.paso.reserva);
+      const d = delRecorrido[Number(v)];
+      if (d) irAPaso(d.i);
+      break;
+    }
+    case 'caso': {
+      const j = lista.findIndex(x => x.paso && x.paso.caso === v);
+      if (j >= 0) irAPaso(j);
+      break;
+    }
+    case 'ruido':
+      if (e.paso?.ruidoAlterna) {
+        estado.ruido = !estado.ruido;
+        irAPaso(estado.i, { saltarCamara: true });
+      }
+      break;
+    case 'N':
+      if (e.paso?.N) {
+        estado.N = estado.N === 3 ? 5 : 3;
+        irAPaso(estado.i, { saltarCamara: true });
+      }
+      break;
+    case 'vista2':
+      if (!enLocal()) break;
+      estado.vista2 = v;
+      pintarEscena2();
+      rotulos.definir(rotulosDeLaVista(actual().paso.rotulos || []));
+      refrescarFranjaYBarra();
+      break;
+    case 'ayuda':
+      estado.ayuda = !estado.ayuda;
+      ui.mostrarAyuda(estado.ayuda);
+      aplicarVelos();
+      break;
+  }
+}
+
+/** La franja y la barra dicen lo mismo que el estado: se rehacen juntas. */
+function refrescarFranjaYBarra() {
+  ui.modos = modosActuales();
+  ui.pintarPaso(datosPaso(), nPasosDe(actual()), origenesDe(actual()),
+                { N: estado.N, ruido: estado.ruido });
+  pintarBarra();
+}
+
+/** La barra, con el estado de ahora. Ningún texto se escribe aquí. */
+function pintarBarra() {
+  const e = actual();
+  const delRecorrido = e.escena.pasos.filter(p => !p.reserva);
+  barra.pintar({
+    escenas: ESCENAS.map(x => ({ n: x.n, corto: x.corto, titulo: x.titulo })),
+    escena: e.escena.n,
+    iPaso: e.paso ? delRecorrido.indexOf(e.paso) : -1,
+    reserva: !!e.paso?.reserva,
+    nPasos: delRecorrido.length,
+    casos: e.escena.n === 4 ? CASOS : null,
+    caso: e.paso?.caso || null,
+    ruido: estado.ruido, ruidoVale: !!e.paso?.ruidoAlterna,
+    N: estado.N, Nvale: !!e.paso?.N,
+    vista2: estado.vista2, vistaVale: enLocal(),
+  });
+}
+
 /** El equipo que Tab tiene seleccionado, o null. */
 function equipoActivo() {
   return estado.verEquipo ? EQUIPOS_TAB[estado.equipo] : null;
@@ -436,6 +545,18 @@ function pintarEscena2() {
   escena2.vista(estado.vista2);
   escena2.mostrar({ ...base,
     destacar: cod ? [...(base.destacar || []), cod] : (base.destacar || []) });
+  if (edificio) {
+    edificio.raiz.visible = true;
+    // Las cámaras de la escena 2 están del lado del fondo y de la derecha
+    // (x y z positivos), así que son esos dos muros los que se quitan: la
+    // fachada se queda enfrente, con su banda roja y la esquina de vidrio.
+    // Las torres se apagan: las cámaras de dentro están del lado del fondo
+    // (z positivo) y las torres, que están detrás del edificio, se metían
+    // ENTRE la cámara y el local, translúcidas, y lo dejaban todo en bruma.
+    // El suelo se queda: da el asfalto que recibe la sombra del edificio.
+    const dentro = { corte: 1, quitar: ['fondo', 'derecha'], torres: false };
+    edificio.mostrar({ ...dentro, ...(base.edificio || {}) });
+  }
   if (visor) visor.invalidar();
 }
 
@@ -444,7 +565,8 @@ function anclasActuales() {
   const n = actual().escena.n;
   const de = n === 1 ? escena1 : n === 2 ? escena2 : n === 3 ? escena3
            : n === 4 ? escena4 : n === 5 ? escena5 : null;
-  return de ? de.anclas : {};
+  const fuera = edificio && ESCENAS_DENTRO.has(n) ? edificio.anclas : {};
+  return { ...fuera, ...(de ? de.anclas : {}) };
 }
 
 function zonasProtegidas() {
@@ -456,7 +578,11 @@ function zonasProtegidas() {
            : e.escena.n === 2 ? escena2 : e.escena.n === 1 ? escena1
            : e.escena.n === 5 ? escena5 : null;
   if (!de || !de.zona) return [];
-  return (e.paso?.protege || []).map(id => de.zona(id, visor.camara, a, h)).filter(Boolean);
+  const fuera = edificio && ESCENAS_DENTRO.has(e.escena.n) ? edificio : null;
+  return (e.paso?.protege || [])
+    .map(id => de.zona(id, visor.camara, a, h)
+             || (fuera ? fuera.zona(id, visor.camara, a, h) : null))
+    .filter(Boolean);
 }
 
 /** El siguiente paso que no sea de reserva, en la dirección dada. */
@@ -475,6 +601,32 @@ function irAEscena(n) {
 const SIGUIENTE = ['ArrowRight', ' ', 'Spacebar', 'PageDown'];
 const ANTERIOR = ['ArrowLeft', 'PageUp'];
 
+// --- clic en un equipo de la escena 2 --------------------------------------
+// El visor tiene controles de órbita: un clic que ARRASTRA está girando la
+// cámara, no eligiendo. Por eso se compara dónde empezó y dónde acabó: si se
+// movió más de 5 px, no es un clic.
+let bajada = null;
+$('#lienzo3d').addEventListener('pointerdown', ev => {
+  bajada = { x: ev.clientX, y: ev.clientY };
+});
+$('#lienzo3d').addEventListener('pointerup', ev => {
+  const d = bajada; bajada = null;
+  if (!d || !visor || !escena2 || !enLocal()) return;
+  if (Math.hypot(ev.clientX - d.x, ev.clientY - d.y) > 5) return;
+  const c = $('#lienzo3d').getBoundingClientRect();
+  const cod = escena2.enPunto(((ev.clientX - c.left) / c.width) * 2 - 1,
+                              -((ev.clientY - c.top) / c.height) * 2 + 1,
+                              visor.camara);
+  if (!cod) return;
+  const j = EQUIPOS_TAB.indexOf(cod);
+  if (j < 0) return;
+  estado.equipo = j; estado.verEquipo = true;
+  pintarEscena2();
+  ficha.abrir(cod);
+  aplicarVelos();
+  refrescarFranjaYBarra();
+});
+
 window.addEventListener('keydown', ev => {
   if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
   const k = ev.key;
@@ -483,7 +635,7 @@ window.addEventListener('keydown', ev => {
   // Tab recorre los diez equipos del plano. Solo tiene sentido en la escena 2,
   // que es la que los dibuja; en las demás se deja pasar.
   if (k === 'Tab') {
-    if (actual().escena.n === 2 && !actual().pendiente) {
+    if (enLocal()) {
       const n = EQUIPOS_TAB.length;
       estado.equipo = estado.verEquipo
         ? (estado.equipo + (ev.shiftKey ? -1 : 1) + n) % n
@@ -494,12 +646,13 @@ window.addEventListener('keydown', ev => {
       ui.modos = modosActuales();
       ui.pintarPaso(datosPaso(), nPasosDe(actual()), origenesDe(actual()),
                     { N: estado.N, ruido: estado.ruido });
+      pintarBarra();
       ev.preventDefault();
     }
     return;
   }
   if (k === 'Enter') {
-    if (actual().escena.n === 2 && !actual().pendiente) {
+    if (enLocal()) {
       if (!estado.verEquipo) { estado.verEquipo = true; pintarEscena2(); }
       ficha.abrir(equipoActivo());
       aplicarVelos();
@@ -515,6 +668,7 @@ window.addEventListener('keydown', ev => {
     return;
   }
   if (k.toLowerCase() === 'p') {
+    if (!enLocal()) { ev.preventDefault(); return; }
     const ORDEN = ['ambas', 'planta', 'azotea'];
     estado.vista2 = ORDEN[(ORDEN.indexOf(estado.vista2) + 1) % ORDEN.length];
     pintarEscena2();
@@ -524,6 +678,7 @@ window.addEventListener('keydown', ev => {
     ui.modos = modosActuales();
     ui.pintarPaso(datosPaso(), nPasosDe(actual()), origenesDe(actual()),
                   { N: estado.N, ruido: estado.ruido });
+    pintarBarra();
     ev.preventDefault(); return;
   }
   // El avance salta los pasos de reserva: están ahí para las preguntas, no
@@ -643,6 +798,26 @@ window.__modelo = {
   diseno: DISENO,
   listo: true,
   /**
+   * Dónde cae un equipo en la pantalla, en unidades del diseño. Lo usa la
+   * comprobación para pulsar encima, como haría una persona.
+   */
+  zonaDe: id => {
+    if (!visor || !escena2) return null;
+    const c = $('#lienzo3d');
+    return escena2.zona(id, visor.camara, c.clientWidth, c.clientHeight);
+  },
+  /** Dónde estamos, para comprobar que un botón de la barra hizo algo. */
+  donde: () => {
+    const e = actual();
+    const delRecorrido = e.escena.pasos.filter(p => !p.reserva);
+    return { escena: e.escena.n, i: estado.i,
+             paso: e.paso ? delRecorrido.indexOf(e.paso) : -1,
+             reserva: !!e.paso?.reserva,
+             caso: e.paso?.caso || null, titulo: e.paso?.titulo || '',
+             vista2: estado.vista2, ruido: estado.ruido, N: estado.N,
+             ficha: document.querySelector('#ficha').classList.contains('abierta') };
+  },
+  /**
    * Para la comprobación automática: dónde está el panel, dónde la franja y
    * dónde cae cada componente protegido. Si una zona protegida se solapa con el
    * panel, el paso está tapando aquello de lo que habla.
@@ -661,6 +836,7 @@ window.__modelo = {
     ui.modos = modosActuales();
     ui.pintarPaso(datosPaso(), nPasosDe(actual()), origenesDe(actual()),
                   { N: estado.N, ruido: estado.ruido });
+    pintarBarra();
     return true;
   },
   equipos: () => EQUIPOS_TAB.slice(),
@@ -670,9 +846,7 @@ window.__modelo = {
     if (actual().escena.n === 2 && !actual().pendiente) {
       rotulos.definir(rotulosDeLaVista(actual().paso.rotulos || []));
     }
-    ui.modos = modosActuales();
-    ui.pintarPaso(datosPaso(), nPasosDe(actual()), origenesDe(actual()),
-                  { N: estado.N, ruido: estado.ruido }); },
+    refrescarFranjaYBarra(); },
   // Ganchos para medir de dónde sale el coste de dibujo. Los usa
   // scripts/capturas.mjs y sirven a quien audite para repetir la medición.
   perf: {

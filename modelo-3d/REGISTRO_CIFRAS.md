@@ -134,6 +134,28 @@ fijo lo dice en todos los pasos de esa escena.
 variante del bosque con pesos por clase, que no corre en el navegador. En esa
 escena solo se citan cifras del bosque que está votando en pantalla.
 
+## Medidas del exterior del edificio
+
+Estas medidas **no salen como número en pantalla**: su sello es «Estimado» y lo
+que hacen es dar la proporción y el encaje del volumen. Se tomaron con la
+herramienta «Medir distancia» de Google Maps sobre la vista satelital, así que
+son aproximadas. Las imágenes de referencia (satelital y Street View) **no se
+incrustan, no se usan como textura y no están en este repositorio**.
+
+| medida | valor | unidad | origen | fuente | para qué se usa |
+|---|---|---|---|---|---|
+| frente del edificio, paralelo a la Av. Nicanor de Obarrio | 35,86 | m | Estimado | Google Maps, 28 nov 2026 | volumen del edificio en 3D y 2D |
+| fondo del edificio, paralelo a la Calle Benito Reyes Tejada | 23,89 | m | Estimado | Google Maps, 28 nov 2026 | volumen del edificio en 3D y 2D |
+| de la fachada a la acera de Obarrio | 17,05 | m | Estimado | Google Maps, 28 nov 2026 | volumen del edificio en 3D y 2D |
+| del costado del edificio a la acera de Benito Reyes Tejada | 8,19 | m | Estimado | Google Maps, 28 nov 2026 | volumen del edificio en 3D y 2D |
+| altura hasta el pretil (NO medida) | 4,20 | m | Estimado | supuesto del grupo: una planta con pretil | alto del volumen |
+| alto del pretil (NO medida) | 0,60 | m | Estimado | supuesto del grupo: una planta con pretil | alto del volumen |
+
+La distribución interior sigue siendo **provisional**. Para que quepa dentro del
+edificio medido se reescala entera, con un solo factor
+(`escalaInterior()` = 1,4619); los equipos **no** se
+deforman: conservan su tamaño en metros.
+
 ## Cifras que NO aparecen en C2
 
 - Todo lo de las escenas 2, 3 y 5: llegan en C3 y C4.
