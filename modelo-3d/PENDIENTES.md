@@ -154,6 +154,17 @@ mano.
    `#desde-presentacion` para que salga la portada puente. Eso está del lado de
    la presentación, no del modelo.
 3. **La escena 4 va a 145 llamadas de dibujo**, cerca del tope de 150.
-4. **Datos personales en el historial y en `proyecto-fdd/`.** Ver el informe de
-   esta compuerta: hay un nombre propio en commits anteriores y en dos archivos
-   de `proyecto-fdd/` que esta sesión no puede tocar.
+4. **Datos personales.** Los dos archivos de `proyecto-fdd/` se corrigieron en
+   C6 · B con autorización. **El historial NO se reescribe hasta después del 2
+   de diciembre**: el nombre sigue en commits anteriores.
+
+## 10. Después de C6 · B (el bloqueo)
+
+1. **Hay un Word en `proyecto-fdd/resultados/informe_fdd.docx`.** Es el informe
+   que genera el motor FDD; el escáner lo lee por dentro y no lleva nombres,
+   pero la regla dice que no se copian Word al repositorio. No se ha tocado:
+   está en `proyecto-fdd/` y no es una de las líneas autorizadas.
+2. **Dos avisos fuera del proyecto**, en `asignacion-6-distribucion-planta/`:
+   una huella de nombre en dos líneas. No se tocan: no es de este proyecto.
+3. **Un clon nuevo del repositorio no trae los ganchos activados**: hay que
+   correr `git config core.hooksPath modelo-3d/.githooks` una vez.

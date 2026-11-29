@@ -10,6 +10,16 @@
   «gerente de turno», «contratista», «profesora», **«el expositor»**. Ninguna
   persona por su nombre, **ni siquiera quien expone**. (En C5b se coló un nombre
   propio en PENDIENTES.md; se corrigió en C6.)
+- **El bloqueo es automático y no se salta.** `scripts/buscar_datos_personales.py`
+  con los ganchos de `modelo-3d/.githooks/` (pre-commit, commit-msg, pre-push).
+  **Prohibido `--no-verify`** y desactivar los ganchos. Los nombres están como
+  huellas: no se escriben, no se intentan averiguar. Si el escáner salta, el
+  texto se cambia por el rol y se sigue.
+- **Roles permitidos:** «el expositor», «el grupo», «la docente», «el
+  supervisor de mantenimiento», «el contratista». El usuario de GitHub también
+  es un nombre: se escribe «el repositorio del proyecto».
+- **Las pruebas nunca abren la presentación** ni un documento del grupo: la
+  conexión se prueba mirando la petición de navegación.
 - El rótulo del plano real es
   **«Plano del supervisor de mantenimiento (declarado), medidas aprox.»**
 - **El Word se lee solo desde el adjunto**, en una carpeta **fuera del

@@ -10,6 +10,7 @@
 import * as esbuild from 'esbuild';
 import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -141,3 +142,9 @@ if (fallos.length) {
 }
 console.log('comprobaciones: sin `</script` suelto · sin fetch/XHR/workers · ' +
             'sin Math.random en nuestro código · sin referencias de red · fuentes incrustadas');
+
+// Las excepciones del bloqueo de datos personales para el HTML se DEDUCEN de
+// las de sus fuentes cada vez que se construye: sus líneas se mueven en cada
+// build y no se pueden escribir a mano. Ver scripts/excepciones_html.py.
+execFileSync('python3', ['-I', '-B', join(raiz, 'scripts', 'excepciones_html.py')],
+             { stdio: 'inherit' });

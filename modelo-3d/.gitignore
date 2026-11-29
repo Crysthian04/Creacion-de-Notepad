@@ -5,3 +5,13 @@ dist/
 Presentacion_Final_KFC_GrupoA*
 *.pptx
 *.docx
+# Documentos del proyecto: no se copian al repositorio (fotos, PDF, Excel, ZIP).
+# Las capturas son .png y las genera capturas.mjs.
+*.pdf
+*.xlsx
+*.zip
+*.jpg
+*.jpeg
+# Python
+__pycache__/
+*.pyc

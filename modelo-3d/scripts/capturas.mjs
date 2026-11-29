@@ -1080,7 +1080,23 @@ for (const f of informe.barra.fallos.slice(0, 10)) console.log('  ' + f);
 console.log(`plano: ${informe.plano.ok ? 'consistente' : 'INCONSISTENTE'} · ` +
             `errores de consola: ${informe.errores.length}`);
 if (informe.errores.length) for (const e of informe.errores.slice(0, 6)) console.log('  ' + e);
-process.exit(malos.length === 0 && desbordes.length === 0 && choques.length === 0 &&
+// --- bloqueo de datos personales ---------------------------------------------
+// Al final de todo, con las capturas ya escritas: también se leen sus
+// metadatos. Si salta, la medición falla.
+let datosPersonales = 0;
+try {
+  const { execFileSync } = await import('node:child_process');
+  const salida = execFileSync('python3', ['-I', '-B', r('scripts/buscar_datos_personales.py'),
+                                         '--modo', 'arbol'], { encoding: 'utf8' });
+  console.log(salida.trim().split('\n').filter(l => !l.startsWith('aviso')).join('\n'));
+} catch (e) {
+  datosPersonales = 1;
+  console.log('DATOS PERSONALES: el escáner ha saltado');
+  console.log(String(e.stdout || '').split('\n').filter(l => l.startsWith('BLOQUEA')).join('\n'));
+}
+
+process.exit(datosPersonales === 0 &&
+             malos.length === 0 && desbordes.length === 0 && choques.length === 0 &&
              tapados.length === 0 && informe.errores.length === 0 && informe.plano.ok &&
              caros.length === 0 && informe.barra.fallos.length === 0 &&
              informe.presentacion.fallos.length === 0 &&

@@ -1,0 +1,6 @@
+#!/bin/sh
+# Bloqueo de datos personales: todos los commits que se van a empujar
+# (mensaje, autor, committer, rutas y contenido) y los nombres de rama y de
+# etiqueta. Lee de la entrada estándar lo que git le pasa.
+raiz=$(git rev-parse --show-toplevel) || exit 1
+exec python3 -I -B "$raiz/modelo-3d/scripts/buscar_datos_personales.py" --modo push

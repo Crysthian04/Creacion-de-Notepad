@@ -126,7 +126,7 @@ severidad 0. **El número que usa este motor es 567**, y el encabezado de
 
 ## 1. Auditoría de los cuatro defectos
 
-Cristian pidió, por cada defecto, si está corregido y la prueba que lo demuestra.
+El expositor pidió, por cada defecto, si está corregido y la prueba que lo demuestra.
 La prueba es `src/prueba_defectos.js`; su salida completa está en el §13.
 
 ### (a) `buscarCelda` saturaba en el borde sin avisar de extrapolación — **CORREGIDO**
@@ -1036,7 +1036,7 @@ que valga cero: con ruido cualquier residuo se mueve en ambos sentidos.
 | `por_clase` | lo mismo indexado por nombre de clase, con el nombre en pantalla | — |
 | `confianza` | `probabilidades[clase ganadora]` | — |
 
-**La aclaración que pidió Cristian: `confianza` NO es la fracción de votos.** Es
+**La aclaración que pidió el expositor: `confianza` NO es la fracción de votos.** Es
 la media de las distribuciones de clase de los 100 árboles, que es exactamente
 lo que devuelve `RandomForestClassifier.predict_proba` de scikit-learn. La
 diferencia es real y se ve en los números: un árbol que acaba en una hoja
@@ -1101,7 +1101,7 @@ escenario 1— y el bosque lee eso como una firma de avería.
 
 **El 1,0000 con residuos limpios no es mérito, y no hay que presentarlo como
 tal.** Un vector de once ceros es la definición de «sano»; el bosque tiene una
-hoja pura justo ahí. Lo apunto porque Cristian pidió tratar toda métrica
+hoja pura justo ahí. Lo apunto porque el expositor pidió tratar toda métrica
 demasiado buena como alarma: la busqué, y la explicación es estructural, no hay
 fuga de datos. El F1 de la clase `sano` en la prueba balanceada es 0,4333, que
 es la cifra honesta de lo difícil que es esta clase.

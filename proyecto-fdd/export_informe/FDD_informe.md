@@ -6,7 +6,7 @@ Fase 5, Monitoreo e Innovación
 
 | | |
 |---|---|
-| Repositorio | `Crysthian04/Creacion-de-Notepad`, carpeta `proyecto-fdd/` |
+| Repositorio | el repositorio del proyecto, carpeta `proyecto-fdd/` |
 | Rama | `claude/fdd-random-forest-audit-gjehhl` |
 | Commit del código | `f614d4b` |
 | Fecha de esta exportación | 15 de noviembre de 2026 |

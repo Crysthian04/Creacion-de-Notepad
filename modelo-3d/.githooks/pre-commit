@@ -1,0 +1,5 @@
+#!/bin/sh
+# Bloqueo de datos personales: lo que entra en el commit, la rama y la
+# identidad del autor. PROHIBIDO saltarlo con --no-verify.
+raiz=$(git rev-parse --show-toplevel) || exit 1
+exec python3 -I -B "$raiz/modelo-3d/scripts/buscar_datos_personales.py" --modo indice

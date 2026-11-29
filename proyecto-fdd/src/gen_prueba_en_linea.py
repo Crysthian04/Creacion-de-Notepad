@@ -1,6 +1,6 @@
 """Genera entrega_3d/prueba_en_linea.html: prueba.html con los tres .js pegados.
 
-Cristian pidió que prueba.html funcione de las dos formas. Esta es la segunda:
+El expositor pidió que prueba.html funcione de las dos formas. Esta es la segunda:
 el mismo HTML, mismas comprobaciones, pero sin <script src>, para el caso en que
 el modelo 3D pegue el motor dentro de un único archivo.
 Uso:  python -m src.gen_prueba_en_linea

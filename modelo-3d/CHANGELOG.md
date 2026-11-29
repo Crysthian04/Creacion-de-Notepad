@@ -8,6 +8,66 @@ nueva y la vieja se queda donde está.
 
 ---
 
+## C6 · B — bloqueo de datos personales
+
+Va antes que cualquier otro commit. El escáner anterior no comprobaba nombres,
+porque dependía de un Word que no está en este entorno. El nuevo no necesita el
+Word y no guarda ningún nombre en claro.
+
+| # | qué se hizo |
+|---|---|
+| A1 | En `proyecto-fdd/`, solo las cinco líneas autorizadas: `src/gen_prueba_en_linea.py` línea 3 e `INFORME_FDD_PRESENTACION.md` líneas 129, 1039 y 1104 pasan a «el expositor»; `export_informe/FDD_informe.md` línea 9 pasa a «el repositorio del proyecto». Nada más en esa carpeta |
+| B1 | **Nombres como huellas**: SHA-256 de «kfc-grupo-a/v1:» + palabra, 16 caracteres; las 19 huellas van en el escáner y ninguna palabra en ningún sitio. El escáner enseña la huella, nunca la palabra |
+| B2 | **Troceo**: NFKD sin diacríticos, camelCase y PascalCase partidos, corte por todo lo que no sea letra, minúsculas; huella de cada trozo y de cada par seguido |
+| B3 | **Dónde busca**: contenido de cada archivo (en binarios, cadenas legibles; en PNG, tEXt/iTXt/zTXt y todos los bloques menos la imagen comprimida; en JPEG, EXIF/XMP; los `.docx`, `.zip` y `.xz` se **descomprimen** y se lee lo que llevan dentro), rutas y nombres de archivo, mensaje, ramas y etiquetas, autor y committer. Bloquea en `modelo-3d/` y `proyecto-fdd/`; fuera, solo informa |
+| B4 | **Cédulas, teléfonos, correos y rutas** fuera del repositorio. Las excepciones son por archivo, línea, tipo y **huella de la coincidencia**, con su motivo: la lista no guarda el dato ni aunque se exceptuara uno por error. Un nombre no se puede exceptuar: el escáner se niega |
+| B5 | **Ganchos** en `modelo-3d/.githooks/` (pre-commit, commit-msg, pre-push), activados con `git config core.hooksPath modelo-3d/.githooks`. `capturas.mjs` corre el escáner al final y falla si salta. El build deduce las excepciones del HTML de las de sus fuentes (`excepciones_html.py`) |
+| B6 | `.gitignore`: `*.pdf`, `*.xlsx`, `*.zip`, `*.jpg`, `*.jpeg`, `__pycache__/` (además de la presentación, `.pptx` y `.docx` de la primera parte) |
+| B7 | **Pruebas**, en un repositorio desechable fuera de este, con una palabra inventada y su huella en una lista aparte que después se borró. Los 18 casos bloquean y los dos controles pasan (tabla abajo) |
+
+### Pruebas del bloqueo (B7)
+
+| caso | resultado |
+|---|---|
+| palabra en minúsculas, en el contenido | bloquea |
+| en mayúsculas | bloquea |
+| con tilde | bloquea |
+| pegada a un número (`…04`, `…-04`) | bloquea |
+| en camelCase | bloquea |
+| pegada con guion bajo | bloquea |
+| en el nombre de un archivo | bloquea |
+| en el mensaje del commit | bloquea |
+| en el nombre de la rama | bloquea |
+| en un commit ya hecho, al empujar (pre-push) | bloquea |
+| en el nombre de una etiqueta | bloquea |
+| en el metadato tEXt de un PNG | bloquea |
+| cédula inventada | bloquea |
+| teléfono inventado con +507 | bloquea |
+| teléfono inventado de siete cifras | bloquea |
+| correo inventado | bloquea |
+| ruta fuera del repositorio | bloquea |
+| control: texto limpio | pasa |
+| control: mensaje limpio | pasa |
+
+### Lo que encontró al pasar por el árbol entero
+
+- **Nombres: ninguno** en `modelo-3d/` ni en `proyecto-fdd/`. Dos avisos en
+  `asignacion-6-distribucion-planta/`, que no es de este proyecto y no se toca.
+- **~800 falsos positivos numéricos**, todos revisados con su contexto y la cifra
+  enmascarada: semillas del motor, hashes SHA y de commit que salen todo en
+  cifras, una constante de 1 MiB, años de un copyright, un número de artículo de
+  una referencia, rutas de herramientas del contenedor y, sobre todo, datos
+  numéricos de three.js, del modelo FDD y de los conjuntos de datos.
+- **El `.docx` de `proyecto-fdd/resultados/` se lee por dentro.** No lleva
+  nombres; sus positivos son medidas internas del Word y rutas internas del
+  paquete. Que haya un Word en el repositorio va a PENDIENTES.
+- **El ruido de los binarios** se trata leyendo lo que es texto de verdad, no
+  aflojando el patrón: en un PNG la imagen comprimida no se lee (cambia en cada
+  captura y no es texto), pero sí todos sus metadatos; y un `.docx` se
+  descomprime, que es más estricto que leer sus bytes.
+
+---
+
 ## C6 (1/2) — puntos 1 a 4 de la auditoría de C5b
 
 `be378ac` queda como respaldo. Esto es lo que se entrega el domingo 29; los

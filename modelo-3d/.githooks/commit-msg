@@ -1,0 +1,4 @@
+#!/bin/sh
+# Bloqueo de datos personales: el mensaje del commit.
+raiz=$(git rev-parse --show-toplevel) || exit 1
+exec python3 -I -B "$raiz/modelo-3d/scripts/buscar_datos_personales.py" --modo mensaje "$1"

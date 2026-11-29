@@ -1,0 +1,607 @@
+# Excepciones del bloqueo de datos personales.
+#
+# Una por archivo, línea, tipo y coincidencia: la coincidencia va como HUELLA
+# (SHA-256 con la sal del proyecto, 16 caracteres), nunca en claro, así que este
+# archivo no guarda ningún dato aunque alguien exceptuara uno por error.
+# En los binarios, la «línea» es el número de la cadena legible.
+#
+# Reglas:
+#   - Un nombre NO se exceptúa nunca: el escáner se niega a leer esa línea.
+#   - Cada excepción lleva su motivo. Sin motivo, el escáner no arranca.
+#   - El patrón no se afloja: si algo nuevo salta, o es un dato y se quita, o
+#     es un falso positivo y se añade aquí con su motivo.
+#   - Las del HTML construido NO van aquí: las escribe excepciones_html.py, y
+#     solo hereda las de las fuentes de las que sale.
+#
+# ruta | línea | tipo | huella de la coincidencia | motivo
+modelo-3d/CHANGELOG.md | 644 | telefono | bf6f0a64541bfe50 | huella SHA-256 del motor FDD
+modelo-3d/assets/fonts/LICENCIAS.txt | 5 | telefono | 78868e405a314f40 | años del copyright de la fuente (licencia OFL)
+modelo-3d/assets/fonts/source-serif-4-latin-400-normal.woff2 | 77 | ruta | 4ca7f2a86775b5b3 | fuente woff2 comprimida: bytes que parecen texto
+modelo-3d/scripts/build-offline.mjs | 132 | telefono | d580a92bd5f0887c | constante 1 MiB en bytes
+modelo-3d/scripts/build-offline.mjs | 133 | telefono | d580a92bd5f0887c | constante 1 MiB en bytes
+modelo-3d/scripts/build-offline.mjs | 136 | telefono | d580a92bd5f0887c | constante 1 MiB en bytes
+modelo-3d/scripts/capturas.mjs | 1035 | telefono | d580a92bd5f0887c | constante 1 MiB en bytes
+modelo-3d/scripts/capturas.mjs | 14 | ruta | e11641cc2e348643 | ruta de la herramienta Playwright del contenedor de pruebas, no un documento
+modelo-3d/scripts/capturas.mjs | 868 | telefono | d580a92bd5f0887c | constante 1 MiB en bytes
+modelo-3d/scripts/prueba-escena4.mjs | 10 | ruta | e11641cc2e348643 | ruta de la herramienta Playwright del contenedor de pruebas, no un documento
+modelo-3d/vendor/three.core.js | 11333 | telefono | dcbacebec94f2543 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.core.js | 11351 | telefono | dcbacebec94f2543 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.core.js | 11369 | telefono | dcbacebec94f2543 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.core.js | 11387 | telefono | dcbacebec94f2543 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.core.js | 11405 | telefono | dcbacebec94f2543 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.core.js | 11423 | telefono | dcbacebec94f2543 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.core.js | 16545 | telefono | aa80a43d5d935378 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.core.js | 16548 | telefono | aa80a43d5d935378 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.core.js | 16552 | telefono | b5d08d2edbc42b63 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.core.js | 16553 | telefono | 1b4ce71333340548 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.core.js | 16561 | telefono | 587fbfa035c97572 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.core.js | 16571 | telefono | bfe78383eb0baf3d | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.core.js | 16572 | telefono | d5ec527afc4a2b24 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.core.js | 16576 | telefono | d5ec527afc4a2b24 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.core.js | 16580 | telefono | 9a44ea2977489271 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.core.js | 2283 | telefono | 6990d5914b50349f | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.core.js | 2297 | telefono | 13a40a6e89af2033 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.core.js | 3 | telefono | 2986f0647634cbdd | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.core.js | 31546 | telefono | 1d491a03749cf2f8 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.core.js | 34095 | telefono | c385e758611e9fd4 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.core.js | 34096 | telefono | a1fe5b7c3808a1bf | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.core.js | 34100 | telefono | c385e758611e9fd4 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.core.js | 34101 | telefono | a1fe5b7c3808a1bf | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.core.js | 6660 | telefono | 0a3241e3722e1183 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.core.js | 6660 | telefono | af458ad05471fa39 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.core.js | 6660 | telefono | de2e10046ca7ce84 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.core.js | 6661 | telefono | 161335d3b1440370 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.core.js | 6661 | telefono | 3d60d17f4808b712 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.core.js | 6661 | telefono | 92fd4f764ae75dfd | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.core.js | 6662 | telefono | 1bc8f4c00cd36aee | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.core.js | 6662 | telefono | 4164cb9d0191835a | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.core.js | 6662 | telefono | bdcdd06589f05ca4 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.core.js | 6666 | telefono | 19fca7450ee041ff | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.core.js | 6666 | telefono | 3e282206bdc0c007 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.core.js | 6666 | telefono | 50a018d8b10db563 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.core.js | 6667 | telefono | 3574e786c93504fe | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.core.js | 6667 | telefono | ab4867a95a5b6e88 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.core.js | 6667 | telefono | b3af6ed4df4d080a | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.core.js | 6668 | telefono | 4f2dc22dcc1a4be2 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.core.js | 6668 | telefono | bb0feeeef483ea12 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.core.js | 6867 | telefono | d31534c414851767 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.module.js | 3 | telefono | 2986f0647634cbdd | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.module.js | 323 | telefono | 0a082d29090d2cff | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.module.js | 323 | telefono | 61461b66d76d2680 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.module.js | 323 | telefono | 7759e82ecbd484f7 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.module.js | 323 | telefono | 7cb714c0d36d90d7 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.module.js | 323 | telefono | 84cdbddf05450133 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.module.js | 323 | telefono | c730eccde323778d | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.module.js | 323 | telefono | e10683690af311d3 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.module.js | 323 | telefono | e1e676cd7123f367 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.module.js | 323 | telefono | fd63d84caceed9fe | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.module.js | 3427 | telefono | a1fe5b7c3808a1bf | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.module.js | 3428 | telefono | c385e758611e9fd4 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.module.js | 343 | telefono | 0ceb5906e5c71e90 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.module.js | 359 | telefono | d31534c414851767 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.module.js | 401 | telefono | 7c03bd96d46c0eeb | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.module.js | 401 | telefono | 8815155cc91208be | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.module.js | 401 | telefono | b5343563e7f3a791 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.module.js | 401 | telefono | bf18c7539bfeb5e2 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.module.js | 401 | telefono | f20422e1772aacda | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.module.js | 401 | telefono | fcbed84df058db82 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.module.js | 477 | telefono | 0cb47b0fc8952637 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.module.js | 477 | telefono | 2140d99694bf1be9 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.module.js | 477 | telefono | 3158418911dc922b | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.module.js | 477 | telefono | 53b6a272b0592652 | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.module.js | 499 | telefono | 552d98fa698f40fd | three.js r184, código de terceros sin modificar: constante numérica
+modelo-3d/vendor/three.module.js | 499 | telefono | f0df4160f39e022c | three.js r184, código de terceros sin modificar: constante numérica
+proyecto-fdd/AUDITORIA_CODIGO_PREVIO.md | 410 | telefono | 21c1643b49d15ba6 | número de artículo de una referencia (PLOS ONE)
+proyecto-fdd/AUDITORIA_FDD_10NOV.md | 447 | ruta | 8dcc2745eb1de102 | ruta del navegador del contenedor de pruebas, no un documento
+proyecto-fdd/CAMBIOS_FDD_10NOV.md | 135 | telefono | fd103c8cecefd9e2 | semilla del ruido de malla del motor FDD
+proyecto-fdd/CAMBIOS_FDD_10NOV.md | 227 | telefono | fd103c8cecefd9e2 | semilla del ruido de malla del motor FDD
+proyecto-fdd/CAMBIOS_FDD_10NOV.md | 5 | telefono | d670649ccc4f7d40 | hash corto de un commit que sale todo en cifras
+proyecto-fdd/CAMBIOS_FDD_10NOV.md | 57 | telefono | d670649ccc4f7d40 | hash corto de un commit que sale todo en cifras
+proyecto-fdd/ESPEC_Simulacion_FDD.md | 405 | telefono | 21c1643b49d15ba6 | número de artículo de una referencia (PLOS ONE)
+proyecto-fdd/README.md | 391 | telefono | fd103c8cecefd9e2 | semilla del ruido de malla del motor FDD
+proyecto-fdd/README.md | 482 | telefono | 21c1643b49d15ba6 | número de artículo de una referencia (PLOS ONE)
+proyecto-fdd/config/params.py | 35 | telefono | 247067b046c99777 | semilla maestra del motor FDD (config/params.py)
+proyecto-fdd/data/dataset_balanceado.parquet | 11667 | ruta | c53cd3e9d44f8063 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado.parquet | 14283 | ruta | a8ce14d0f44e91b0 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado.parquet | 1479 | correo | 70da721217734ae6 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado.parquet | 18721 | correo | e7edf3753693277a | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado.parquet | 1991 | ruta | 1336b5c208edc6fa | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado.parquet | 20365 | correo | 144de5bf023bd4ae | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado.parquet | 21343 | correo | 56405ecbb708fa43 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado.parquet | 21569 | correo | c537e210ec9ee9f0 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado.parquet | 21895 | correo | 7d262cffef5ee8d2 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado.parquet | 23559 | correo | 119cff3f18b45ee2 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado.parquet | 2414 | correo | da33c8d31faeb097 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado.parquet | 25016 | correo | 0a44b29c33b25534 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado.parquet | 26865 | correo | 0e5708aa7cf25588 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado.parquet | 27103 | ruta | 57f3191157006f2f | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado.parquet | 28425 | correo | 9c1206705cfec877 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado.parquet | 28433 | correo | 0d6f3d3b560bdccd | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado.parquet | 28515 | correo | 6a8b6b91220d5d22 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado.parquet | 297 | correo | 804e584eefd13ac2 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado.parquet | 29940 | correo | 74ad396751eeb528 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado.parquet | 31089 | correo | 3e12b0877d1bfefb | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado.parquet | 31320 | correo | 10f43c5f66c73f59 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado.parquet | 32138 | ruta | 7dd9ea6c4dbade5b | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado.parquet | 38858 | ruta | 3c5a0e1b5f44c1df | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado.parquet | 40393 | correo | 5cabf6448bbf3973 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado.parquet | 40644 | correo | 1263e23703888adf | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado.parquet | 41263 | correo | 286754f16fb45846 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado.parquet | 42452 | correo | 8a0559813f159695 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado.parquet | 42564 | ruta | a686bd2261e40b79 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado.parquet | 42640 | correo | 91eb7e71a87b1dea | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado.parquet | 42710 | ruta | a1799ca3a3eae057 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado.parquet | 43234 | correo | 60b9f14b3740a454 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado.parquet | 45191 | ruta | 49f411d3bd71b785 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado.parquet | 45332 | ruta | 3f08e78b93c9b234 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado.parquet | 53997 | correo | 3031a741a1be0532 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado.parquet | 54061 | ruta | a12989f3d0c539e6 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado.parquet | 5511 | correo | 842b25efd7a76fc4 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado.parquet | 57135 | ruta | c6e237eaa2303a26 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado.parquet | 61810 | ruta | 653a2c718f787639 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado_sin_discrepancia.parquet | 11667 | ruta | c53cd3e9d44f8063 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado_sin_discrepancia.parquet | 14283 | ruta | a8ce14d0f44e91b0 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado_sin_discrepancia.parquet | 1479 | correo | 70da721217734ae6 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado_sin_discrepancia.parquet | 18721 | correo | e7edf3753693277a | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado_sin_discrepancia.parquet | 1991 | ruta | 1336b5c208edc6fa | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado_sin_discrepancia.parquet | 20365 | correo | 144de5bf023bd4ae | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado_sin_discrepancia.parquet | 21343 | correo | 56405ecbb708fa43 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado_sin_discrepancia.parquet | 21569 | correo | c537e210ec9ee9f0 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado_sin_discrepancia.parquet | 21895 | correo | 7d262cffef5ee8d2 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado_sin_discrepancia.parquet | 23559 | correo | 119cff3f18b45ee2 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado_sin_discrepancia.parquet | 2414 | correo | da33c8d31faeb097 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado_sin_discrepancia.parquet | 25016 | correo | 0a44b29c33b25534 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado_sin_discrepancia.parquet | 26865 | correo | 0e5708aa7cf25588 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado_sin_discrepancia.parquet | 27103 | ruta | 57f3191157006f2f | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado_sin_discrepancia.parquet | 28425 | correo | 9c1206705cfec877 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado_sin_discrepancia.parquet | 28433 | correo | 0d6f3d3b560bdccd | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado_sin_discrepancia.parquet | 28515 | correo | 6a8b6b91220d5d22 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado_sin_discrepancia.parquet | 297 | correo | 804e584eefd13ac2 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado_sin_discrepancia.parquet | 29940 | correo | 74ad396751eeb528 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado_sin_discrepancia.parquet | 31089 | correo | 3e12b0877d1bfefb | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado_sin_discrepancia.parquet | 31320 | correo | 10f43c5f66c73f59 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado_sin_discrepancia.parquet | 32138 | ruta | 7dd9ea6c4dbade5b | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado_sin_discrepancia.parquet | 38858 | ruta | 3c5a0e1b5f44c1df | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado_sin_discrepancia.parquet | 40393 | correo | 5cabf6448bbf3973 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado_sin_discrepancia.parquet | 40644 | correo | 1263e23703888adf | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado_sin_discrepancia.parquet | 41263 | correo | 286754f16fb45846 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado_sin_discrepancia.parquet | 42452 | correo | 8a0559813f159695 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado_sin_discrepancia.parquet | 42564 | ruta | a686bd2261e40b79 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado_sin_discrepancia.parquet | 42640 | correo | 91eb7e71a87b1dea | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado_sin_discrepancia.parquet | 42710 | ruta | a1799ca3a3eae057 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado_sin_discrepancia.parquet | 43234 | correo | 60b9f14b3740a454 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado_sin_discrepancia.parquet | 45191 | ruta | 49f411d3bd71b785 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado_sin_discrepancia.parquet | 45332 | ruta | 3f08e78b93c9b234 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado_sin_discrepancia.parquet | 54168 | ruta | 8b7b42f2c1c98661 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado_sin_discrepancia.parquet | 5511 | correo | 842b25efd7a76fc4 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_balanceado_sin_discrepancia.parquet | 60228 | ruta | 3b883de71728b1de | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 11117 | correo | 981525f538e75810 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 11356 | correo | 96d2c72a9eb44700 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 12236 | correo | b69b44ae7eaef209 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 12835 | ruta | 0065376f9b779e7f | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 13103 | ruta | 74d2376cc3dbf748 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 13551 | correo | eeee1cf794e462dd | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 14407 | ruta | c96c04d6c4bbbcb5 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 14455 | ruta | b9a2255d72cc4a83 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 16398 | ruta | b9e838578e4c009e | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 25203 | ruta | aba8c9ef943211cb | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 25234 | ruta | 5ba2c3e154186c7c | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 25666 | correo | 49983fb4e86db39f | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 25695 | correo | 3e91e30e91b55b00 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 25878 | correo | cb2f99a8e33a8cbe | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 2607 | correo | 69e196e63a5402c0 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 2838 | correo | 521e9328d56a00ad | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 28663 | correo | 22168521170abfd8 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 30393 | correo | 267375ad8e4c70ac | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 30839 | correo | 45927b55670ae61e | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 31587 | correo | 485e56803053abc4 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 32225 | correo | 471512db494d65d0 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 32425 | ruta | 1a1be35fad7f9c8f | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 36673 | ruta | 16fe893fea6415bc | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 36816 | correo | 4241e8b266b1362c | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 39971 | correo | f6707138aa9f3943 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 40377 | correo | eb1d45f489e66580 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 4069 | correo | 1b301d89efc6b64c | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 42268 | correo | 5b218daec7f6d516 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 4462 | correo | bf2d3f6f336a861f | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 46759 | correo | c81dbc9207cc2609 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 47207 | correo | 16bef82ae706dc68 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 48169 | correo | b8415302f97a3c13 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 48485 | correo | 898fffcb072b05f8 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 4934 | correo | 363de0bb52485439 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 49498 | correo | bc83c5348996743a | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 53308 | ruta | 0f678f004324c823 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 53804 | correo | 422ae5d50a71ba01 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 54613 | correo | 8cc67c39d3eb1b24 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 54685 | correo | b7ffe1270436f8d3 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 6070 | correo | 21a6dad8063bd675 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 64153 | correo | 7b54c97e63afe0d7 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 64804 | correo | 585b78fd97fea6b8 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 67088 | correo | e98fe1829f7f1bf6 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 67861 | correo | 4281cfce8d81b7c9 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 67944 | correo | 3076d8a524f0659a | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 68291 | ruta | 24bb19b4391113cf | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 68846 | correo | f11ee6e8f4bd640d | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 69662 | correo | b67b6f426b405cfa | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 70279 | ruta | 7eee0cb80c5fbd26 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 71887 | ruta | d096a098c2ef9a37 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 73304 | correo | 6a3de30eaddfd9fe | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 7583 | ruta | ced32fbb854afb03 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 79296 | correo | bf669c95a5cb308a | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 79873 | correo | ec3c9b4260ffcfac | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 80341 | correo | 8aa3524775827471 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 80933 | correo | 2e884acdc21f755a | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 81295 | correo | be669f3570ec8cf3 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 81771 | correo | 8994d7f19f6bbc14 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 82054 | correo | 39ab27a815fd8933 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 85342 | correo | 69e196e63a5402c0 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 85573 | correo | 521e9328d56a00ad | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 87549 | correo | 24a83f9bfbd9bfa3 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 87843 | correo | 391730f8432c1819 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 89157 | correo | d6baf55ce9627f6f | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 89389 | correo | 0d82516b93b294ce | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 9608 | correo | 8a8dfd28a922d85a | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia.parquet | 9960 | correo | 6ace0d9db378419e | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 11117 | correo | 981525f538e75810 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 11356 | correo | 96d2c72a9eb44700 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 12236 | correo | b69b44ae7eaef209 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 12835 | ruta | 0065376f9b779e7f | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 13103 | ruta | 74d2376cc3dbf748 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 13551 | correo | eeee1cf794e462dd | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 14407 | ruta | c96c04d6c4bbbcb5 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 14455 | ruta | b9a2255d72cc4a83 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 16398 | ruta | b9e838578e4c009e | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 25203 | ruta | aba8c9ef943211cb | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 25234 | ruta | 5ba2c3e154186c7c | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 25666 | correo | 49983fb4e86db39f | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 25695 | correo | 3e91e30e91b55b00 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 25878 | correo | cb2f99a8e33a8cbe | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 2607 | correo | 69e196e63a5402c0 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 2838 | correo | 521e9328d56a00ad | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 28663 | correo | 22168521170abfd8 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 30393 | correo | 267375ad8e4c70ac | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 30839 | correo | 45927b55670ae61e | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 31587 | correo | 485e56803053abc4 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 32225 | correo | 471512db494d65d0 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 32425 | ruta | 1a1be35fad7f9c8f | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 36673 | ruta | 16fe893fea6415bc | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 36816 | correo | 4241e8b266b1362c | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 39971 | correo | f6707138aa9f3943 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 40377 | correo | eb1d45f489e66580 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 4069 | correo | 1b301d89efc6b64c | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 42268 | correo | 5b218daec7f6d516 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 4462 | correo | bf2d3f6f336a861f | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 46759 | correo | c81dbc9207cc2609 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 47207 | correo | 16bef82ae706dc68 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 48169 | correo | b8415302f97a3c13 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 48485 | correo | 898fffcb072b05f8 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 4934 | correo | 363de0bb52485439 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 50546 | correo | f25f50db154e780c | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 50682 | ruta | 6886ffff63097c17 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 50683 | ruta | 836e09f977774399 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 50887 | correo | c5315ca66d316c38 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 51315 | correo | d83c22133e2f8277 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 51477 | correo | 33ebcdbf03f4aa41 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 52287 | ruta | 1144ab97e42b90e6 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 52367 | ruta | cb0554a0bea16625 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 52609 | ruta | f26622f1e5b2d368 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 52735 | correo | 07d1f2d455888e80 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 53953 | correo | f42080798794a6ad | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 54222 | correo | 3617d8f3adedd567 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 57122 | ruta | 89e2b69bec6eb467 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 6070 | correo | 21a6dad8063bd675 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 60774 | ruta | 1e76e9777949e7b9 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 64747 | correo | 15a4fd6f1000395c | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 65247 | correo | 3d3e34312153f470 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 65866 | correo | 3b8a673b7a24d555 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 67075 | correo | f0fc69363c6405cd | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 67147 | correo | a230c91b407d4569 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 67277 | correo | 606728e288db47aa | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 68875 | ruta | 0e48b4efb8d1ad6a | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 71884 | correo | c5a678e8db3e72f5 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 7583 | ruta | ced32fbb854afb03 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 78006 | ruta | 3c3a14433001b15f | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 81336 | correo | 69e196e63a5402c0 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 81567 | correo | 521e9328d56a00ad | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 82408 | correo | 0b7e0ebe3b5cc3dc | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 84307 | correo | cd8ab57f58d908ff | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 84671 | correo | 41ead5c49d2c66d1 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 86480 | ruta | 351b5a20e8ff9c21 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 92215 | ruta | 7dd7c9216e514546 | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 9608 | correo | 8a8dfd28a922d85a | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/data/dataset_prevalencia_sin_discrepancia.parquet | 9960 | correo | 6ace0d9db378419e | conjunto de datos binario (parquet): bytes de coma flotante que parecen texto
+proyecto-fdd/entrega_3d/INFORME_FDD_PRESENTACION.md | 1286 | telefono | 9f8439885a9cf723 | hash de un commit
+proyecto-fdd/entrega_3d/INFORME_FDD_PRESENTACION.md | 1290 | telefono | 247067b046c99777 | semilla maestra del motor FDD (config/params.py)
+proyecto-fdd/entrega_3d/INFORME_FDD_PRESENTACION.md | 1290 | telefono | fd103c8cecefd9e2 | semilla del ruido de malla del motor FDD
+proyecto-fdd/entrega_3d/INFORME_FDD_PRESENTACION.md | 286 | telefono | fd103c8cecefd9e2 | semilla del ruido de malla del motor FDD
+proyecto-fdd/entrega_3d/INFORME_FDD_PRESENTACION.md | 483 | telefono | fd103c8cecefd9e2 | semilla del ruido de malla del motor FDD
+proyecto-fdd/entrega_3d/fdd-modelo.js | 100 | telefono | 24a3249e58766810 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/entrega_3d/fdd-modelo.js | 100 | telefono | 46e54612c5a2b292 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/entrega_3d/fdd-modelo.js | 100 | telefono | c3f8cda674e23a55 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/entrega_3d/fdd-modelo.js | 100 | telefono | d25499954640e67f | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/entrega_3d/fdd-modelo.js | 100 | telefono | f20422e1772aacda | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/entrega_3d/fdd-modelo.js | 13 | telefono | 247067b046c99777 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/entrega_3d/fdd-modelo.js | 1313 | telefono | 9a791f42b8890136 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/entrega_3d/fdd-modelo.js | 1321 | telefono | f1de9baefaea5bd5 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/entrega_3d/fdd-modelo.js | 1329 | telefono | f24ffea72037e9e0 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/entrega_3d/fdd-modelo.js | 1337 | telefono | d2cfccf65082d2d3 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/entrega_3d/fdd-modelo.js | 1345 | telefono | 9f1870714da92589 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/entrega_3d/fdd-modelo.js | 150 | telefono | fd103c8cecefd9e2 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/entrega_3d/fdd-modelo.js | 21 | telefono | 436bb6102bd7384c | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/entrega_3d/fdd-modelo.js | 21 | telefono | 684e27c7dd96dc7b | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/entrega_3d/fdd-modelo.js | 59 | telefono | 684e27c7dd96dc7b | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/entrega_3d/fdd-modelo.js | 59 | telefono | c3f8cda674e23a55 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/entrega_3d/fdd-modelo.js | 59 | telefono | e94914be74bb79b9 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/entrega_3d/fdd-modelo.js | 59 | telefono | f20422e1772aacda | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/entrega_3d/fdd-modelo.js | 63 | telefono | 23c0edda772bc9d0 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/entrega_3d/fdd-modelo.js | 63 | telefono | 35b1d6ebb4edfbc5 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/entrega_3d/fdd-modelo.js | 63 | telefono | 46e54612c5a2b292 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/entrega_3d/fdd-modelo.js | 63 | telefono | 684e27c7dd96dc7b | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/entrega_3d/fdd-modelo.js | 63 | telefono | 77eb9d89326ab7ae | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/entrega_3d/fdd-modelo.js | 63 | telefono | b9b8008c839a5e0f | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/entrega_3d/fdd-modelo.js | 63 | telefono | cdc13610a07728d3 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/entrega_3d/fdd-modelo.js | 63 | telefono | d84080d43022239c | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/entrega_3d/fdd-modelo.js | 63 | telefono | ded46d94e2e11bd6 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/entrega_3d/fdd-modelo.js | 63 | telefono | e94914be74bb79b9 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/entrega_3d/fdd-modelo.js | 70 | telefono | 2f821ced07ca88aa | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/entrega_3d/fdd-modelo.js | 70 | telefono | 4d11e0f57256db36 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/entrega_3d/fdd-modelo.js | 70 | telefono | 684e27c7dd96dc7b | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/entrega_3d/fdd-modelo.js | 70 | telefono | 77ded30907bdc739 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/entrega_3d/fdd-modelo.js | 70 | telefono | d84080d43022239c | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/entrega_3d/fdd-modelo.js | 70 | telefono | efb5023ba598b6cb | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/entrega_3d/fdd-modelo.js | 70 | telefono | f20422e1772aacda | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/entrega_3d/fdd-modelo.js | 70 | telefono | f58a1adf6b582459 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/entrega_3d/fdd-modelo.js | 78 | telefono | afad9782f2cbd003 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/entrega_3d/fdd-modelo.js | 78 | telefono | f20422e1772aacda | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/entrega_3d/fdd-modelo.js | 82 | telefono | 004db989e8eeb870 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/entrega_3d/fdd-modelo.js | 82 | telefono | 8a4f684f2804f370 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/entrega_3d/fdd-modelo.js | 82 | telefono | b8f78bb8b030d37f | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/entrega_3d/fdd-modelo.js | 82 | telefono | c3f8cda674e23a55 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/export_informe/CAMBIOS_RONDA_2.md | 18 | telefono | ede341df25746102 | hash corto de un commit que sale todo en cifras
+proyecto-fdd/export_informe/CAMBIOS_RONDA_3.md | 101 | telefono | ede341df25746102 | hash corto de un commit que sale todo en cifras
+proyecto-fdd/export_informe/CAMBIOS_RONDA_3.md | 104 | telefono | ede341df25746102 | hash corto de un commit que sale todo en cifras
+proyecto-fdd/export_informe/CAMBIOS_RONDA_3.md | 108 | telefono | ede341df25746102 | hash corto de un commit que sale todo en cifras
+proyecto-fdd/export_informe/CAMBIOS_RONDA_3.md | 15 | telefono | ede341df25746102 | hash corto de un commit que sale todo en cifras
+proyecto-fdd/export_informe/FDD_informe.md | 1036 | telefono | ede341df25746102 | hash corto de un commit que sale todo en cifras
+proyecto-fdd/export_informe/FDD_informe.md | 1038 | telefono | ede341df25746102 | hash corto de un commit que sale todo en cifras
+proyecto-fdd/export_informe/FDD_informe.md | 1041 | telefono | ede341df25746102 | hash corto de un commit que sale todo en cifras
+proyecto-fdd/export_informe/FDD_informe.md | 1188 | telefono | 247067b046c99777 | semilla maestra del motor FDD (config/params.py)
+proyecto-fdd/export_informe/FDD_informe.md | 1190 | telefono | 9a791f42b8890136 | semilla por corrida, derivada de la maestra
+proyecto-fdd/export_informe/FDD_informe.md | 1190 | telefono | 9f1870714da92589 | semilla por corrida, derivada de la maestra
+proyecto-fdd/export_informe/FDD_informe.md | 1191 | telefono | fd103c8cecefd9e2 | semilla del ruido de malla del motor FDD
+proyecto-fdd/export_informe/FDD_informe.md | 1274 | telefono | 21c1643b49d15ba6 | número de artículo de una referencia (PLOS ONE)
+proyecto-fdd/export_informe/FDD_informe.md | 376 | telefono | 247067b046c99777 | semilla maestra del motor FDD (config/params.py)
+proyecto-fdd/export_informe/FDD_informe.md | 815 | telefono | 247067b046c99777 | semilla maestra del motor FDD (config/params.py)
+proyecto-fdd/export_informe/FDD_informe.md | 949 | telefono | d670649ccc4f7d40 | hash corto de un commit que sale todo en cifras
+proyecto-fdd/export_informe/FDD_informe.md | 970 | telefono | fd103c8cecefd9e2 | semilla del ruido de malla del motor FDD
+proyecto-fdd/export_informe/NOTAS_INTERNAS.md | 54 | telefono | d670649ccc4f7d40 | hash corto de un commit que sale todo en cifras
+proyecto-fdd/export_informe/figuras/pies_de_figura.md | 9 | telefono | 247067b046c99777 | semilla maestra del motor FDD (config/params.py)
+proyecto-fdd/export_informe/metricas.json | 10 | telefono | 247067b046c99777 | métricas del motor FDD: cifra o semilla
+proyecto-fdd/export_informe/metricas.json | 1073 | telefono | 9a791f42b8890136 | métricas del motor FDD: cifra o semilla
+proyecto-fdd/export_informe/metricas.json | 1081 | telefono | f1de9baefaea5bd5 | métricas del motor FDD: cifra o semilla
+proyecto-fdd/export_informe/metricas.json | 1089 | telefono | f24ffea72037e9e0 | métricas del motor FDD: cifra o semilla
+proyecto-fdd/export_informe/metricas.json | 1097 | telefono | d2cfccf65082d2d3 | métricas del motor FDD: cifra o semilla
+proyecto-fdd/export_informe/metricas.json | 1105 | telefono | 9f1870714da92589 | métricas del motor FDD: cifra o semilla
+proyecto-fdd/export_informe/metricas.json | 85 | telefono | ede341df25746102 | métricas del motor FDD: cifra o semilla
+proyecto-fdd/resultados/VERIFICAR_MODELO.md | 100 | telefono | 247067b046c99777 | semilla maestra del motor FDD (config/params.py)
+proyecto-fdd/resultados/VERIFICAR_MODELO.md | 15 | telefono | 34b26e0010a74a08 | huella SHA-256 del modelo
+proyecto-fdd/resultados/generacion.json | 3 | telefono | 247067b046c99777 | semilla maestra del motor FDD
+proyecto-fdd/resultados/generacion_humo.json | 3 | telefono | 247067b046c99777 | semilla maestra del motor FDD
+proyecto-fdd/resultados/generacion_sin_discrepancia.json | 3 | telefono | 247067b046c99777 | semilla maestra del motor FDD
+proyecto-fdd/resultados/informe_fdd.docx | 11861 | telefono | 14b4238ae03230b6 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 11861 | telefono | 199a9f01ae93192e | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 11861 | telefono | 638ac7bf27259f80 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 11861 | telefono | 6a1bbec1a567ac03 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 11861 | telefono | f05bbce3e9eb8903 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 11877 | telefono | 04ce577b027f2ac7 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 11877 | telefono | c2d82ad4463056c3 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 11877 | telefono | d5ec527afc4a2b24 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 11884 | telefono | 41d904e6b774f726 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 11884 | telefono | 4b5a738eea651512 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 11884 | telefono | c2d82ad4463056c3 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 11891 | telefono | 8cceab4887aaacf9 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 11891 | telefono | c2d82ad4463056c3 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 11899 | telefono | 7b5a671de324e6cf | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 11899 | telefono | 8b6bba6eef877b8b | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 11899 | telefono | a8cab9ff1f966365 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 11899 | telefono | c2d82ad4463056c3 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 11899 | telefono | cc33e9bba2a2f6f8 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 11906 | telefono | 41d904e6b774f726 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 11906 | telefono | 8cceab4887aaacf9 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 11906 | telefono | c2d82ad4463056c3 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 11914 | telefono | 7b5a671de324e6cf | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 11914 | telefono | 8b6bba6eef877b8b | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 11914 | telefono | a8cab9ff1f966365 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 11914 | telefono | c2d82ad4463056c3 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 11914 | telefono | cc33e9bba2a2f6f8 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 11921 | telefono | 2dad56dc511a2d2c | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 11921 | telefono | c2d82ad4463056c3 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 11921 | telefono | cc33e9bba2a2f6f8 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 11928 | telefono | 41d904e6b774f726 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 11928 | telefono | c24436437ce6ba17 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 11928 | telefono | c2d82ad4463056c3 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 12072 | telefono | c360a10f4d444765 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 12091 | telefono | c360a10f4d444765 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 12120 | telefono | 23de78be9ad115b9 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 12129 | telefono | 23de78be9ad115b9 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 12138 | telefono | 23de78be9ad115b9 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 12149 | telefono | 72ed549d93ba8280 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 12269 | telefono | 6d4db89c24bdb588 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 12269 | telefono | bfa035c1114f9ada | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 12270 | ruta | dd96608cf1618640 | ruta interna del paquete .docx (su carpeta de imágenes), no una ruta del disco
+proyecto-fdd/resultados/informe_fdd.docx | 12277 | ruta | 844e09767cb134e8 | ruta interna del paquete .docx (su carpeta de imágenes), no una ruta del disco
+proyecto-fdd/resultados/informe_fdd.docx | 12284 | ruta | 047f07865b9cf735 | ruta interna del paquete .docx (su carpeta de imágenes), no una ruta del disco
+proyecto-fdd/resultados/informe_fdd.docx | 12291 | ruta | b7cbb503db40ae4d | ruta interna del paquete .docx (su carpeta de imágenes), no una ruta del disco
+proyecto-fdd/resultados/informe_fdd.docx | 12298 | ruta | d076cb87b2490d31 | ruta interna del paquete .docx (su carpeta de imágenes), no una ruta del disco
+proyecto-fdd/resultados/informe_fdd.docx | 12305 | ruta | f9657f98820c72aa | ruta interna del paquete .docx (su carpeta de imágenes), no una ruta del disco
+proyecto-fdd/resultados/informe_fdd.docx | 12312 | ruta | 88ae3376a23bd6c1 | ruta interna del paquete .docx (su carpeta de imágenes), no una ruta del disco
+proyecto-fdd/resultados/informe_fdd.docx | 12319 | ruta | 38dda56feee77ab5 | ruta interna del paquete .docx (su carpeta de imágenes), no una ruta del disco
+proyecto-fdd/resultados/informe_fdd.docx | 12326 | ruta | d0f2b28909c2265a | ruta interna del paquete .docx (su carpeta de imágenes), no una ruta del disco
+proyecto-fdd/resultados/informe_fdd.docx | 12333 | ruta | a1f0e71337b4ae24 | ruta interna del paquete .docx (su carpeta de imágenes), no una ruta del disco
+proyecto-fdd/resultados/informe_fdd.docx | 50 | telefono | 0335ea491f4e229e | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 50 | telefono | 14b4238ae03230b6 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 50 | telefono | 1ef70f0f80a4a06d | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 50 | telefono | 21435227a99b7849 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 50 | telefono | 21c1643b49d15ba6 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 50 | telefono | 247067b046c99777 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 50 | telefono | 50bfe9a5f559e8d6 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 50 | telefono | 64f3d635ee39ee03 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 50 | telefono | 6a1bbec1a567ac03 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 50 | telefono | 70a4e68267142568 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 50 | telefono | e6dd5efec2de6c75 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 50 | telefono | e87a62d6eb464ad6 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 50 | telefono | f927fb67979081b9 | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 56 | telefono | 199a9f01ae93192e | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 748 | telefono | 199a9f01ae93192e | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 761 | telefono | 199a9f01ae93192e | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 774 | telefono | 199a9f01ae93192e | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 786 | telefono | 199a9f01ae93192e | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 798 | telefono | 199a9f01ae93192e | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 810 | telefono | 199a9f01ae93192e | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/informe_fdd.docx | 833 | telefono | 199a9f01ae93192e | informe FDD generado: medidas internas del Word (EMU) e identificadores de revisión
+proyecto-fdd/resultados/metricas.json | 17 | telefono | 247067b046c99777 | métricas del motor FDD: cifra o semilla
+proyecto-fdd/resultados/metricas.json | 22 | telefono | 247067b046c99777 | métricas del motor FDD: cifra o semilla
+proyecto-fdd/resultados/metricas.json | 3119 | telefono | 9a791f42b8890136 | métricas del motor FDD: cifra o semilla
+proyecto-fdd/resultados/metricas.json | 3127 | telefono | f1de9baefaea5bd5 | métricas del motor FDD: cifra o semilla
+proyecto-fdd/resultados/metricas.json | 3135 | telefono | f24ffea72037e9e0 | métricas del motor FDD: cifra o semilla
+proyecto-fdd/resultados/metricas.json | 3143 | telefono | d2cfccf65082d2d3 | métricas del motor FDD: cifra o semilla
+proyecto-fdd/resultados/metricas.json | 3151 | telefono | 9f1870714da92589 | métricas del motor FDD: cifra o semilla
+proyecto-fdd/resultados/metricas_sin_discrepancia.json | 17 | telefono | 247067b046c99777 | métricas del motor FDD: cifra o semilla
+proyecto-fdd/resultados/metricas_sin_discrepancia.json | 1933 | telefono | d77b3cff44de497f | métricas del motor FDD: cifra o semilla
+proyecto-fdd/resultados/metricas_sin_discrepancia.json | 22 | telefono | 247067b046c99777 | métricas del motor FDD: cifra o semilla
+proyecto-fdd/resultados/metricas_sin_discrepancia.json | 878 | telefono | 94d426402a83f2dd | métricas del motor FDD: cifra o semilla
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 100285 | ruta | df59c6ceb6166cd4 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 100434 | ruta | 1531a9bfc6a0a616 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 103940 | ruta | be33df3db44fb496 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 10746 | telefono | 405626ce479f91f8 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 114109 | ruta | a80a6caec5fc7d7d | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 114323 | ruta | 1531a9bfc6a0a616 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 115851 | ruta | 844cc9876d533987 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 118614 | ruta | 1531a9bfc6a0a616 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 122427 | ruta | 92560a3211b680ef | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 126368 | ruta | c78730227cab0fd5 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 126901 | ruta | 1531a9bfc6a0a616 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 148089 | ruta | 9f90b8f2edef1e20 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 163145 | ruta | 1531a9bfc6a0a616 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 170833 | ruta | a442126290a32a38 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 177912 | ruta | a18d142f426abe53 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 178320 | ruta | a18d142f426abe53 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 180717 | ruta | 3375e73b8d0f7bd7 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 184407 | ruta | 2a2740ea65b6fae4 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 187568 | ruta | c1b872838e3973dc | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 188220 | ruta | c1b872838e3973dc | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 188304 | ruta | b13768f5e53b312f | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 192461 | ruta | 9c0314ef29f2ceea | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 206364 | ruta | 1531a9bfc6a0a616 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 206779 | ruta | 916b195d4f4a26d3 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 211748 | ruta | 33be136fd941e565 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 215786 | ruta | 12392d7eda564096 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 223719 | ruta | 6d280694c83a0ab0 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 225139 | ruta | 885e723f5222b24e | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 230686 | ruta | 6d280694c83a0ab0 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 232002 | ruta | 98366fe31bd3a1eb | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 233264 | ruta | 6e6622373b86700e | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 246715 | ruta | 1531a9bfc6a0a616 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 253030 | ruta | 4ca7f2a86775b5b3 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 276906 | ruta | b6ac7017847b8842 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 279854 | ruta | eadb5bb4972b0ac2 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 292983 | ruta | 8852e7701b0dc13d | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 295089 | ruta | e6ace09fe37c0a0e | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 304338 | ruta | 1531a9bfc6a0a616 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 309552 | ruta | d96484d9573008cc | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 311859 | ruta | 4ce10d5757a47848 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 322803 | ruta | e05cad4e5309dbf7 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 323181 | ruta | c35457b434d5a74c | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 328696 | ruta | 4ae0b88189fb10f6 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 329956 | ruta | 9f90b8f2edef1e20 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 336075 | ruta | 281b7c3fcb4de2b8 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 337172 | ruta | 49bb5253678d5841 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 337518 | ruta | 6de0b80e2259e102 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 344121 | ruta | 5cf173799312a06b | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 345137 | ruta | 96a1e980c8502504 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 352585 | ruta | b6ac7017847b8842 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 357929 | ruta | 74ddcd49ac33a560 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 360245 | ruta | 1531a9bfc6a0a616 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 364962 | ruta | 6ab84f84b36b89bc | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 366129 | ruta | a3eba31b95e86559 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 372934 | ruta | 1531a9bfc6a0a616 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 375235 | ruta | 273bd45d62595c42 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 380782 | ruta | d089ad013fadf702 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 383400 | ruta | 6d280694c83a0ab0 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 390419 | ruta | 14d49f76a0894e3e | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 392572 | ruta | 1531a9bfc6a0a616 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 393474 | ruta | 69a09c219317218d | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 393801 | ruta | 4087af401904b646 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 396028 | ruta | abf2e976f8efed23 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 396716 | ruta | 1531a9bfc6a0a616 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 399507 | ruta | 69a09c219317218d | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 410229 | ruta | e9afa0babdd8f419 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 415209 | ruta | 6f22a5d1eb1399f9 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 415764 | ruta | cc775d00939156be | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 418292 | ruta | 98ee89016ec5b600 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 427600 | ruta | 1531a9bfc6a0a616 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 430727 | ruta | 5f7096721eaa0cdb | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 435209 | ruta | b6ac7017847b8842 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 440175 | ruta | 55e07f271dacc573 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 447928 | ruta | b6ac7017847b8842 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 455506 | ruta | 9341f36d435964a6 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 469075 | ruta | 0dc7aafa5d726f46 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 469312 | ruta | c1b872838e3973dc | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 469743 | ruta | f95a8281f3409166 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 472543 | ruta | 9db069f9dc08526b | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 474261 | ruta | 3c80012f67ecbc21 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 476740 | ruta | 73a05e3661b13fd3 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 486553 | ruta | 9cd7cac2fafab1e1 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 488701 | ruta | 94167698b87a9ad5 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 491643 | ruta | 8b43c6ef4a604ffa | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 74945 | ruta | 3c15b07541081235 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 75645 | ruta | fb497d312f9094c8 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 89649 | ruta | 99b9223e42fe3d4a | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 93302 | ruta | 1531a9bfc6a0a616 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 9338 | telefono | 4d301cb6bddbf89a | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/resultados/modelo_rf.joblib.xz | 98668 | ruta | 5a7d5a8174ed0dc6 | modelo serializado (joblib, xz): bytes de coma flotante que parecen texto
+proyecto-fdd/src/exportador_web.py | 78 | telefono | fd103c8cecefd9e2 | semilla del ruido de malla del motor FDD
+proyecto-fdd/src/figuras_informe.py | 382 | ruta | 514cddba5604746c | texto de un mensaje: «metricas.json:» seguido de salto de línea
+proyecto-fdd/src/reporte.py | 440 | telefono | 21c1643b49d15ba6 | número de artículo de una referencia (PLOS ONE)
+proyecto-fdd/web/datos/fdd_malla.js | 32 | telefono | fd103c8cecefd9e2 | semilla del ruido de malla del motor FDD
+proyecto-fdd/web/datos/fdd_metricas.js | 1136 | telefono | 9a791f42b8890136 | métricas del motor FDD exportadas: cifra o semilla
+proyecto-fdd/web/datos/fdd_metricas.js | 1144 | telefono | f1de9baefaea5bd5 | métricas del motor FDD exportadas: cifra o semilla
+proyecto-fdd/web/datos/fdd_metricas.js | 1152 | telefono | f24ffea72037e9e0 | métricas del motor FDD exportadas: cifra o semilla
+proyecto-fdd/web/datos/fdd_metricas.js | 1160 | telefono | d2cfccf65082d2d3 | métricas del motor FDD exportadas: cifra o semilla
+proyecto-fdd/web/datos/fdd_metricas.js | 1168 | telefono | 9f1870714da92589 | métricas del motor FDD exportadas: cifra o semilla
+proyecto-fdd/web/datos/fdd_modelo.js | 16 | telefono | 436bb6102bd7384c | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/web/datos/fdd_modelo.js | 16 | telefono | 684e27c7dd96dc7b | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/web/datos/fdd_modelo.js | 54 | telefono | 684e27c7dd96dc7b | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/web/datos/fdd_modelo.js | 54 | telefono | c3f8cda674e23a55 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/web/datos/fdd_modelo.js | 54 | telefono | e94914be74bb79b9 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/web/datos/fdd_modelo.js | 54 | telefono | f20422e1772aacda | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/web/datos/fdd_modelo.js | 58 | telefono | 23c0edda772bc9d0 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/web/datos/fdd_modelo.js | 58 | telefono | 35b1d6ebb4edfbc5 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/web/datos/fdd_modelo.js | 58 | telefono | 46e54612c5a2b292 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/web/datos/fdd_modelo.js | 58 | telefono | 684e27c7dd96dc7b | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/web/datos/fdd_modelo.js | 58 | telefono | 77eb9d89326ab7ae | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/web/datos/fdd_modelo.js | 58 | telefono | b9b8008c839a5e0f | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/web/datos/fdd_modelo.js | 58 | telefono | cdc13610a07728d3 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/web/datos/fdd_modelo.js | 58 | telefono | d84080d43022239c | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/web/datos/fdd_modelo.js | 58 | telefono | ded46d94e2e11bd6 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/web/datos/fdd_modelo.js | 58 | telefono | e94914be74bb79b9 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/web/datos/fdd_modelo.js | 65 | telefono | 2f821ced07ca88aa | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/web/datos/fdd_modelo.js | 65 | telefono | 4d11e0f57256db36 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/web/datos/fdd_modelo.js | 65 | telefono | 684e27c7dd96dc7b | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/web/datos/fdd_modelo.js | 65 | telefono | 77ded30907bdc739 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/web/datos/fdd_modelo.js | 65 | telefono | d84080d43022239c | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/web/datos/fdd_modelo.js | 65 | telefono | efb5023ba598b6cb | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/web/datos/fdd_modelo.js | 65 | telefono | f20422e1772aacda | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/web/datos/fdd_modelo.js | 65 | telefono | f58a1adf6b582459 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/web/datos/fdd_modelo.js | 73 | telefono | afad9782f2cbd003 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/web/datos/fdd_modelo.js | 73 | telefono | f20422e1772aacda | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/web/datos/fdd_modelo.js | 77 | telefono | 004db989e8eeb870 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/web/datos/fdd_modelo.js | 77 | telefono | 8a4f684f2804f370 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/web/datos/fdd_modelo.js | 77 | telefono | b8f78bb8b030d37f | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/web/datos/fdd_modelo.js | 77 | telefono | c3f8cda674e23a55 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/web/datos/fdd_modelo.js | 8 | telefono | 247067b046c99777 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/web/datos/fdd_modelo.js | 95 | telefono | 24a3249e58766810 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/web/datos/fdd_modelo.js | 95 | telefono | 46e54612c5a2b292 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/web/datos/fdd_modelo.js | 95 | telefono | c3f8cda674e23a55 | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/web/datos/fdd_modelo.js | 95 | telefono | d25499954640e67f | modelo FDD serializado: umbral o valor de una hoja del bosque
+proyecto-fdd/web/datos/fdd_modelo.js | 95 | telefono | f20422e1772aacda | modelo FDD serializado: umbral o valor de una hoja del bosque
