@@ -57,8 +57,8 @@ function pasoQueMedirAqui() {
     titulo: 'Lo que el plan propone medir aquí',
     ...DENTRO_DEL_LOCAL,
     frases: [
-      'En el KFC el plan propone una señal: la corriente de los ventiladores de EV-02.',
-      'Corriente cero con el compresor en marcha y fuera de deshielo es el modo M16.',
+      'Entre las señales que propone el plan (tabla 12.5), la corriente de los ventiladores de EV-02 detecta el modo M16.',
+      'M16 es corriente cero con el compresor en marcha y fuera de deshielo.',
       'La máquina de los pasos siguientes NO es esta: es una enfriadora simulada.',
     ],
     dice: ['El aviso sale 30 minutos después, para no dispararse con cada apertura de puerta.'],
@@ -681,15 +681,18 @@ export const ESCENAS = [
     n: 4, usaPlano: false, titulo: 'FDD en vivo', corto: 'FDD', duracion: '3:20', luz: 'dia',
     // OTRA MÁQUINA. El rótulo fijo lo dice en cada paso, sin excepción.
     rotuloFijo: { texto: AVISO_ENFRIADORA, origen: 'simulado' },
-    pasos: [pasoQueMedirAqui(), ...pasosFDD()],
+    // El edificio se ve al fondo, entero y atenuado, en TODOS los pasos de la
+    // enfriadora: el banco está a su lado, fuera, separado por un bordillo.
+    pasos: [pasoQueMedirAqui(), ...pasosFDD().map(p => ({
+      ...p, muestra: { ...p.muestra, edificio: { corte: 0, atenuado: true, torres: false } } }))],
   },
   {
     n: 5, usaPlano: false, titulo: 'Cierre', corto: 'Cierre', duracion: '0:30', luz: 'dia',
-    // El edificio se queda de fondo, cortado y atenuado: las cuatro placas
-    // resumen lo que se vio y conviene cerrar donde se empezó. No lleva
-    // `usaPlano`: aquí no se está enseñando la disposición, solo el volumen.
+    // El edificio, ENTERO y sin atenuar, con las placas delante: el cierre
+    // vuelve al sitio donde se empezó y el local se ve, no se adivina. No
+    // lleva `usaPlano`: aquí no se enseña la disposición, solo el volumen.
     pasos: pasosCierre().map(p => ({
-      ...p, muestra: { ...p.muestra, edificio: { atenuado: true, corte: 0, torres: false } } })),
+      ...p, muestra: { ...p.muestra, edificio: { corte: 0, torres: false } } })),
   },
 ];
 
@@ -710,10 +713,14 @@ export const CAMARAS = {
   // zona libre da 1 200 x 968 del diseño, así que la cámara se acerca. Las
   // distancias de antes (13-14) la dejaban diminuta en el centro de la
   // pantalla. La máquina va de x -3,6 a 3,2: su centro está en -0,2, no en 0.
-  fdd_general:     { pos: [0.5, 0.5, 10.6], mira: [-0.2, -0.20, 0] },
-  fdd_condensador: { pos: [0.3, 1.3, 10.2], mira: [-0.2, 0.40, 0] },
-  fdd_evaporador:  { pos: [0.3, -0.4, 10.2], mira: [-0.2, -1.00, 0] },
-  fdd_compresor:   { pos: [-0.7, 0.5, 10.0], mira: [-1.5, 0.05, 0] },
+  // El banco está plantado en (6,3, 0, 8), fuera del edificio y a un costado:
+  // las cuatro cámaras de la escena 4 se corren con él, y así el edificio
+  // queda AL LADO, al fondo a la izquierda del encuadre, pequeño por la
+  // distancia y separado por el bordillo.
+  fdd_general:     { pos: [6.8, 0.5, 18.6], mira: [6.1, -0.20, 8] },
+  fdd_condensador: { pos: [6.6, 1.3, 18.2], mira: [6.1, 0.40, 8] },
+  fdd_evaporador:  { pos: [6.6, -0.4, 18.2], mira: [6.1, -1.00, 8] },
+  fdd_compresor:   { pos: [5.6, 0.5, 18.0], mira: [4.8, 0.05, 8] },
   // Escena 2. Las tres cámaras del local caen en x 1,7 a 2,8 y z 0 a 0,95 del
   // modelo centrado. Ninguna cámara se pone en x mayor que 3,5: ahí está la
   // esquina del área de juegos y, aunque esté cortada, se mete en primer
@@ -756,8 +763,12 @@ export const CAMARAS = {
   resp_margen: { pos: [0.0, 2.3, 7.2], mira: [0.50, 1.35, 0.0] },
   resp_cadena: { pos: [0.0, 2.3, 7.8], mira: [0.0, 1.4, 1.0] },
   // Escena 5. Las cuatro placas ocupan de x -2,85 a 2,85, a 1,5 de alto.
-  cierre_general: { pos: [0.0, 2.3, 8.2], mira: [0.0, 1.6, 0.0] },
-  cierre_uso:     { pos: [0.0, 2.1, 7.6], mira: [0.0, 1.5, 0.0] },
+  // Las placas van 6 unidades por delante del edificio, así que las dos
+  // cámaras del cierre se corren con ellas. Se mira desde el estacionamiento,
+  // igual que en el primer paso de la escena 2: por detrás, el edificio es un
+  // paño gris; por delante tiene banda, entrada y esquina de vidrio.
+  cierre_general: { pos: [-6.4, 2.45, -14.6], mira: [-0.6, 1.25, -7.2] },
+  cierre_uso:     { pos: [-6.0, 2.35, -14.0], mira: [-0.6, 1.22, -7.2] },
 };
 
 /** Lista plana de pasos: [{escena, paso, iEscena, iPaso}] para → y ←. */

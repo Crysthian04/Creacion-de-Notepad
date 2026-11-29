@@ -7,7 +7,9 @@
   carpeta del repositorio. Eso incluye **nombres de personas, cédulas,
   teléfonos, correos y direcciones**.
 - **Las personas se nombran solo por su rol**: «supervisor de mantenimiento»,
-  «gerente de turno», «contratista», «profesora».
+  «gerente de turno», «contratista», «profesora», **«el expositor»**. Ninguna
+  persona por su nombre, **ni siquiera quien expone**. (En C5b se coló un nombre
+  propio en PENDIENTES.md; se corrigió en C6.)
 - El rótulo del plano real es
   **«Plano del supervisor de mantenimiento (declarado), medidas aprox.»**
 - **El Word se lee solo desde el adjunto**, en una carpeta **fuera del
@@ -584,3 +586,21 @@ KFC» sobre una imagen del KFC: ahí el aviso no avisa de nada, confunde.
 **Los tiempos nuevos salen de su propia escena.** Un paso que se añade a la
 escena 3 se lo quita a los demás pasos de la escena 3. El total del guion sigue
 en 9:30 y las cinco duraciones no se tocan.
+
+## Decisiones de C6
+
+**La enfriadora se ve junto al edificio, nunca dentro.** El banco está fuera
+de la parcela, con un bordillo entre las dos cosas. El edificio se ve al fondo,
+atenuado: es el sitio del que se habla, y la máquina de delante no es suya.
+
+**El cierre mira la fachada.** Por detrás, el edificio es un paño gris. Por
+delante tiene banda, entrada y esquina de vidrio, que es lo que lo hace
+reconocible.
+
+**La portada no sale del tema: sale de la presentación.** Sus colores, cuerpos
+y coordenadas son los de la diapositiva puente, fijos, para que el salto de un
+archivo al otro no se note. Y se pinta antes del archivo grande, porque el
+modelo tarda unos tres segundos en cargar.
+
+**La presentación nunca entra aquí.** Lleva datos personales. El modelo solo
+sabe su nombre de archivo y su diapositiva, y `.gitignore` la deja fuera.

@@ -137,9 +137,23 @@ mano.
    presupuesto en 3 000 ms. El archivo no creció. Si en la laptop pasa de 3 s,
    lo que más pesa es el motor FDD incrustado (8,58 MB de los 9,39).
 2. **Los tiempos del guion siguen siendo propuestos**: 36 pasos, 9:30. Se
-   ajustan con los que mida el ensayo de Cristian.
+   ajustan con los que mida el ensayo del expositor.
 3. **El plano real.** `PLANO.meta.estado` sigue en `'provisional'`. Cuando
    llegue, se cambia **solo** `src/datos/plano.js`: ni las escenas nuevas ni el
    edificio tienen una coordenada del local escrita a mano.
 4. **La altura del edificio sigue sin medir** (4,2 m hasta el pretil, 0,60 m de
    pretil).
+
+## 9. Después de C6 (1/2)
+
+1. **La presentación va en la misma carpeta que el modelo**, con el nombre
+   `Presentacion_Final_KFC_GrupoA.html`. No está en el repositorio ni debe
+   estarlo. Si se le cambia el nombre, el botón «Presentación» y ← en el primer
+   paso dejan de funcionar.
+2. **El enlace de la presentación al modelo** tiene que llevar
+   `#desde-presentacion` para que salga la portada puente. Eso está del lado de
+   la presentación, no del modelo.
+3. **La escena 4 va a 145 llamadas de dibujo**, cerca del tope de 150.
+4. **Datos personales en el historial y en `proyecto-fdd/`.** Ver el informe de
+   esta compuerta: hay un nombre propio en commits anteriores y en dos archivos
+   de `proyecto-fdd/` que esta sesión no puede tocar.

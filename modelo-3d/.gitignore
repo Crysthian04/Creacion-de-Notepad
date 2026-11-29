@@ -1,2 +1,7 @@
 node_modules/
 dist/
+# La presentación NO entra al repositorio: lleva datos personales. Se coloca
+# a mano junto al modelo, en la carpeta de la sustentación.
+Presentacion_Final_KFC_GrupoA*
+*.pptx
+*.docx

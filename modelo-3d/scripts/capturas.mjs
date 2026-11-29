@@ -728,6 +728,114 @@ await pagina.setViewportSize({ width: 1920, height: 1080 });
 await pagina.waitForTimeout(400);
 informe.fps['1920x1080'] = await medirFps(pagina);
 await pagina.close();
+
+// --- conexión con la presentación ------------------------------------------
+// La presentación no está en el repositorio, así que no se puede abrir: lo que
+// se comprueba es que el modelo VA a ella, a la diapositiva 22, por los dos
+// caminos, y que la portada puente se pinta antes de que el modelo cargue y
+// coincide con la diapositiva medida a medida.
+informe.presentacion = { fallos: [] };
+const fallaP = m => informe.presentacion.fallos.push(m);
+const destino = async (accion) => {
+  const pg = await navegador.newPage({ viewport: { width: 1280, height: 720 } });
+  await pg.goto(ARCHIVO);
+  await pg.waitForFunction(() => window.__modelo && window.__modelo.listo, null, { timeout: 30000 });
+  // Con las animaciones encendidas, este contenedor dibuja a 3 o 4 fotogramas
+  // por segundo y el clic de Playwright se queda esperando: se apagan, como en
+  // el resto de comprobaciones de la barra.
+  await pg.evaluate(() => { window.__modelo.animar(false); window.__modelo.irAPaso(0); });
+  await pg.waitForTimeout(250);
+  // Se mira la PETICIÓN de navegación, no la URL final: aquí la presentación
+  // no existe (no entra al repositorio), así que la página no llega a cargar,
+  // pero el modelo sí tiene que haber pedido ir a ella, a la diapositiva 22.
+  const espera = new Promise(resolve => {
+    const t = setTimeout(() => resolve(false), 4000);
+    pg.on('framenavigated', f => {
+      if (/Presentacion_Final_KFC_GrupoA\.html#22$/.test(f.url())) { clearTimeout(t); resolve(true); }
+    });
+    pg.on('request', q => {
+      if (/Presentacion_Final_KFC_GrupoA\.html/.test(q.url()) && q.isNavigationRequest()) {
+        clearTimeout(t); resolve(true);
+      }
+    });
+  });
+  await accion(pg);
+  const ok = await espera;
+  await pg.close();
+  return ok;
+};
+// La petición de navegación no lleva el «#22» (un fragmento no viaja en la
+// petición), así que la diapositiva se comprueba en el destino que el modelo
+// usa para los dos caminos.
+{
+  const pg = await navegador.newPage();
+  await pg.goto(ARCHIVO);
+  await pg.waitForFunction(() => window.__modelo && window.__modelo.listo, null, { timeout: 30000 });
+  const d = await pg.evaluate(() => window.__modelo.presentacion);
+  if (d !== 'Presentacion_Final_KFC_GrupoA.html#22') fallaP(`el destino es ${d} y no …#22`);
+  await pg.close();
+}
+if (!await destino(pg => pg.click('#barra button[data-accion="presentacion"]'))) {
+  fallaP('el botón «Presentación» no lleva a Presentacion_Final_KFC_GrupoA.html#22');
+}
+if (!await destino(pg => pg.keyboard.press('ArrowLeft'))) {
+  fallaP('← en la escena 1, paso 1, no lleva a la presentación');
+}
+{
+  // → en el último paso de la escena 5 enseña «Preguntas», y ← la cierra.
+  const pg = await navegador.newPage({ viewport: { width: 1280, height: 720 } });
+  await pg.goto(ARCHIVO);
+  await pg.waitForFunction(() => window.__modelo && window.__modelo.listo, null, { timeout: 30000 });
+  await pg.evaluate(() => window.__modelo.irAPaso(window.__modelo.lista.length - 1));
+  await pg.waitForTimeout(150);
+  await pg.keyboard.press('ArrowRight');
+  await pg.waitForTimeout(150);
+  const tarjeta = await pg.evaluate(() => ({
+    abierta: window.__modelo.preguntas(),
+    visible: !document.querySelector('#portada').hidden,
+    titulo: document.querySelector('#portada-titulo').textContent }));
+  if (!tarjeta.abierta || !tarjeta.visible || tarjeta.titulo !== 'Preguntas') {
+    fallaP('→ en el último paso no enseña la tarjeta «Preguntas»: ' + JSON.stringify(tarjeta));
+  }
+  await pg.screenshot({ path: r(`capturas/${COMPUERTA}-preguntas.png`) });
+  await pg.keyboard.press('ArrowLeft');
+  await pg.waitForTimeout(150);
+  if (await pg.evaluate(() => window.__modelo.preguntas())) fallaP('← no cierra «Preguntas»');
+  await pg.close();
+}
+{
+  // La portada puente: se pinta ANTES de que cargue el modelo, con las
+  // medidas de la diapositiva, y en 0,8 s deja la escena 1, paso 1.
+  const pg = await navegador.newPage({ viewport: { width: 1280, height: 720 } });
+  await pg.goto(ARCHIVO + '#desde-presentacion', { waitUntil: 'commit' });
+  await pg.waitForSelector('#portada:not([hidden])', { timeout: 10000 });
+  const antes = await pg.evaluate(() => !(window.__modelo && window.__modelo.listo));
+  if (!antes) fallaP('la portada no se pintó antes de que el modelo cargara');
+  await pg.evaluate(() => document.fonts.ready);
+  await pg.screenshot({ path: r(`capturas/${COMPUERTA}-portada.png`) });
+  const medidas = await pg.evaluate(() => {
+    const hoja = document.querySelector('.portada__hoja').getBoundingClientRect();
+    const k = hoja.width / 1920;
+    const m = s => { const b = document.querySelector(s).getBoundingClientRect();
+      return [Math.round((b.left - hoja.left) / k), Math.round((b.top - hoja.top) / k)]; };
+    return { franja: m('.portada__franja'), seccion: m('.portada__seccion'),
+             titulo: m('.portada__titulo'), pie: m('.portada__pie') };
+  });
+  const quiero = { franja: [0, 0], seccion: [120, 56], titulo: [120, 96], pie: [120, 200] };
+  for (const [k, v] of Object.entries(quiero)) {
+    if (medidas[k][0] !== v[0] || medidas[k][1] !== v[1]) {
+      fallaP(`portada: ${k} en ${medidas[k]} y no en ${v}`);
+    }
+  }
+  await pg.waitForFunction(() => window.__modelo && window.__modelo.listo, null, { timeout: 30000 });
+  await pg.waitForFunction(() => document.querySelector('#portada').hidden, null, { timeout: 5000 })
+    .catch(() => fallaP('la portada no se fue después de cargar'));
+  const final = await pg.evaluate(() => ({ i: window.__modelo.estado.i,
+    barra: !document.querySelector('#barra').classList.contains('barra--fuera') }));
+  if (final.i !== 0 || !final.barra) fallaP('después de la portada no queda la escena 1, paso 1, con la barra: ' + JSON.stringify(final));
+  informe.presentacion.medidas = medidas;
+  await pg.close();
+}
 await navegador.close();
 
 // --- informe ---------------------------------------------------------------
@@ -963,6 +1071,9 @@ console.log('coste por escena: ' + informe.coste
 for (const c of caros) {
   console.log(`  escena ${c.escena}: ${c.llamadas} llamadas, ${c.triangulos} triángulos`);
 }
+console.log(`presentación: ${informe.presentacion.fallos.length ? 'FALLA' : 'bien'} · ` +
+            `portada ${JSON.stringify(informe.presentacion.medidas || {})}`);
+for (const f of informe.presentacion.fallos) console.log('  ' + f);
 console.log(`barra: ${informe.barra.pulsados} comprobaciones · ` +
             `${informe.barra.fallos.length ? 'FALLA' : 'bien'}`);
 for (const f of informe.barra.fallos.slice(0, 10)) console.log('  ' + f);
@@ -972,4 +1083,5 @@ if (informe.errores.length) for (const e of informe.errores.slice(0, 6)) console
 process.exit(malos.length === 0 && desbordes.length === 0 && choques.length === 0 &&
              tapados.length === 0 && informe.errores.length === 0 && informe.plano.ok &&
              caros.length === 0 && informe.barra.fallos.length === 0 &&
+             informe.presentacion.fallos.length === 0 &&
              !fichaMal ? 0 : 1);

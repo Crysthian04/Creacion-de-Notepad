@@ -470,7 +470,10 @@ function accionBarra(a, v) {
   const e = actual();
   switch (a) {
     case 'ir':
-      irAPaso(siguienteVisible(estado.i, Number(v)));
+      if (Number(v) < 0) atras(); else adelante();
+      break;
+    case 'presentacion':
+      irAPresentacion();
       break;
     case 'escena':
       irAEscena(Number(v));
@@ -541,6 +544,71 @@ function pintarBarra() {
     N: estado.N, Nvale: !!e.paso?.N,
     vista2: estado.vista2, vistaVale: enLocal(),
   });
+}
+
+// --- conexión con la presentación (solo el lado del modelo) -------------
+// La presentación NO está en este repositorio: lleva datos personales. Se
+// espera a su lado, en la misma carpeta, con este nombre. La diapositiva 22 es
+// la del modelo: la numeración de la presentación cuenta la portada y la
+// agenda.
+const PRESENTACION = 'Presentacion_Final_KFC_GrupoA.html#22';
+const TEXTOS_PORTADA = {
+  seccion: '3D · GEMELO DIGITAL DEL SISTEMA',
+  titulo: 'El sistema del KFC, en tres dimensiones',
+  pie: 'Archivo aparte · unos 10 minutos · las preguntas, al final del modelo',
+};
+let enPreguntas = false;
+
+/** Funde al color de fondo de la presentación y se va a ella. */
+function irAPresentacion() {
+  const f = $('#fundido');
+  f.classList.add('fundido--va');
+  setTimeout(() => { location.href = PRESENTACION; }, 470);
+}
+
+/**
+ * La entrada desde la presentación, en 0,8 s y sin cortes: primero se va el
+ * fondo de la portada y aparece el 3D DEBAJO del encabezado; después el
+ * encabezado se desvanece mientras baja la barra.
+ */
+function entrarDesdePresentacion() {
+  const p = $('#portada');
+  if (p.hidden) return;
+  p.classList.add('portada--abre');                       // 0 a 0,35 s
+  setTimeout(() => {
+    p.classList.add('portada--cierra');                   // 0,35 a 0,8 s
+    $('#barra').classList.remove('barra--fuera');
+  }, 350);
+  setTimeout(() => {
+    p.hidden = true;
+    p.classList.remove('portada--abre', 'portada--cierra');
+  }, 820);
+}
+
+/** La tarjeta final, con el estilo de la portada. */
+function mostrarPreguntas(si) {
+  const p = $('#portada');
+  enPreguntas = si;
+  $('#portada-seccion').textContent = TEXTOS_PORTADA.seccion;
+  $('#portada-titulo').textContent = si ? 'Preguntas' : TEXTOS_PORTADA.titulo;
+  $('#portada-pie').textContent = si ? '' : TEXTOS_PORTADA.pie;
+  p.classList.remove('portada--abre', 'portada--cierra');
+  p.hidden = !si;
+}
+
+/** ← en el primer paso vuelve a la presentación; si no, paso anterior. */
+function atras() {
+  if (enPreguntas) { mostrarPreguntas(false); return; }
+  if (estado.i === 0) { irAPresentacion(); return; }
+  irAPaso(siguienteVisible(estado.i, -1));
+}
+
+/** → en el último paso enseña «Preguntas»; si no, paso siguiente. */
+function adelante() {
+  if (enPreguntas) return;
+  const j = siguienteVisible(estado.i, +1);
+  if (j === estado.i && actual().escena.n === 5) { mostrarPreguntas(true); return; }
+  irAPaso(j);
 }
 
 /** El equipo que Tab tiene seleccionado, o null. */
@@ -737,8 +805,8 @@ window.addEventListener('keydown', ev => {
   }
   // El avance salta los pasos de reserva: están ahí para las preguntas, no
   // para el recorrido. Y a ellos se llega con su tecla.
-  if (SIGUIENTE.includes(k)) { irAPaso(siguienteVisible(estado.i, +1)); ev.preventDefault(); return; }
-  if (ANTERIOR.includes(k)) { irAPaso(siguienteVisible(estado.i, -1)); ev.preventDefault(); return; }
+  if (SIGUIENTE.includes(k)) { adelante(); ev.preventDefault(); return; }
+  if (ANTERIOR.includes(k)) { atras(); ev.preventDefault(); return; }
   if (/^[1-5]$/.test(k)) { irAEscena(Number(k)); ev.preventDefault(); return; }
   // Q W E T Y saltan a un caso de la escena 4; R y N son sus modificadores.
   const caso = CASOS.find(c => c.tecla === k.toUpperCase());
@@ -832,6 +900,15 @@ irAPaso(0, { saltarCamara: true });
 requestAnimationFrame(bucle);
 
 // para las capturas y las mediciones automáticas
+// Si se viene de la presentación, la portada ya está pintada (lo hizo el
+// script pequeño del principio del <body>). La barra espera fuera y, en cuanto
+// el 3D ha dibujado su primer fotograma, empieza el fundido.
+if (!$('#portada').hidden) {
+  $('#barra').classList.add('barra--fuera');
+  requestAnimationFrame(() => requestAnimationFrame(() =>
+    setTimeout(entrarDesdePresentacion, 300)));
+}
+
 window.__modelo = {
   estado, lista,
   irAPaso: i => irAPaso(i, { saltarCamara: true }),
@@ -851,6 +928,9 @@ window.__modelo = {
   }),
   diseno: DISENO,
   listo: true,
+  /** Para las comprobaciones: el destino del botón «Presentación». */
+  presentacion: PRESENTACION,
+  preguntas: () => enPreguntas,
   /**
    * Dónde cae un equipo en la pantalla, en unidades del diseño. Lo usa la
    * comprobación para pulsar encima, como haría una persona.

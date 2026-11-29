@@ -48,8 +48,22 @@ function curva(puntos, tension = 0.4) {
   return new THREE.CatmullRomCurve3(puntos, false, 'catmullrom', tension);
 }
 
+/**
+ * Dónde se planta el banco de pruebas: FUERA del edificio, detrás de él, a 10
+ * unidades del centro de la parcela. La enfriadora no está en el KFC y no
+ * puede verse dentro: aquí se ve al lado, con el edificio de fondo y un
+ * bordillo que separa las dos cosas.
+ *
+ * OJO con la escala: el edificio está a 0,195 unidades por metro y esta
+ * máquina está dibujada mucho más grande, para que sus trece sensores se
+ * puedan leer. No son comparables, y por eso el banco va aparte, con su
+ * bordillo, y el rótulo fijo dice en cada paso que es otra máquina.
+ */
+const SITIO_BANCO = new THREE.Vector3(6.3, 0, 8);
+
 export function crearEscena4() {
   const raiz = new THREE.Group();
+  raiz.position.copy(SITIO_BANCO);
   raiz.name = 'escena4';
   raiz.visible = false;
 
@@ -90,6 +104,13 @@ export function crearEscena4() {
   const riostra = new THREE.Mesh(new THREE.BoxGeometry(8.0, 0.16, 0.16), mats.banco);
   riostra.position.set(0, 0.1, -1.6);
   banco.add(riostra);
+
+  // El BORDE: un bordillo entre la parcela del edificio y la del banco. Es lo
+  // que dice, sin una palabra, que son dos sitios distintos.
+  const bordillo = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.34, 18.0), mats.banco);
+  bordillo.position.set(-4.6, 0.1, -1.0);
+  bordillo.castShadow = true;
+  raiz.add(bordillo);
 
   const piso = new THREE.Mesh(new THREE.CircleGeometry(6.8, 48), mats.suelo);
   piso.rotation.x = -Math.PI / 2;
@@ -270,14 +291,17 @@ export function crearEscena4() {
   const GRUPO = { compresor, condensador, evaporador, valvula };
   let suciedad = 0;          // 0 = limpio, 1 = serpentín tapado
 
-  const anclas = {
+  // Las anclas se proyectan en coordenadas de MUNDO, así que llevan el
+  // desplazamiento del banco: si no, las zonas protegidas se medirían donde
+  // la máquina estaba antes de mudarse.
+  const anclas = Object.fromEntries(Object.entries({
     compresor:   new THREE.Vector3(-2.7, 0.75, 0),
     condensador: new THREE.Vector3(0.3, 2.35, 0),
     evaporador:  new THREE.Vector3(0.0, -2.3, 0),
     valvula:     new THREE.Vector3(2.7, 0.62, 0),
     agua:        new THREE.Vector3(2.9, -2.75, 0),
     banco:       new THREE.Vector3(-3.9, 3.1, -1.6),
-  };
+  }).map(([k, v]) => [k, v.add(SITIO_BANCO)]));
 
   const _v = new THREE.Vector3(), _d = new THREE.Vector3();
 
@@ -313,6 +337,7 @@ export function crearEscena4() {
       mats.suelo.color.set(tema.suelo);
       mats.gris.color.set(tema.textoTenue);
       mats.banco.color.set(tema.metalOscuro);
+      mats.suelo.color.set(tema.suelo);
       for (const k of Object.keys(sensores)) {
         const m = sensores[k];
         m.material.color.set(m.userData.encendido ? tema.alarma : tema.textoTenue);

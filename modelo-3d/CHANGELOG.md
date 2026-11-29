@@ -8,6 +8,38 @@ nueva y la vieja se queda donde está.
 
 ---
 
+## C6 (1/2) — puntos 1 a 4 de la auditoría de C5b
+
+`be378ac` queda como respaldo. Esto es lo que se entrega el domingo 29; los
+puntos 5 y 6 van en la segunda parte.
+
+| # | qué se hizo |
+|---|---|
+| 1 | **Datos personales.** PENDIENTES.md llevaba un nombre propio («el ensayo de …»), escrito en C5b. Pasa a **«el ensayo del expositor»**. Regla desde ahora, para todo lo que se escriba: **ninguna persona por su nombre, ni siquiera quien expone** |
+| 2a | **Escena 4, paso 1:** «Entre las señales que propone el plan (tabla 12.5), la corriente de los ventiladores de EV-02 detecta el modo M16.» La segunda frase explica qué es M16: corriente cero con el compresor en marcha y fuera de deshielo |
+| 2b | **Escena 4, pasos 2 en adelante: el banco junto al edificio, nunca dentro.** El banco se planta fuera de la parcela, en (6,3; 0; 8), con el edificio al fondo a la izquierda, **entero y atenuado**, y un **bordillo** entre las dos cosas. Las cuatro cámaras de la escena se corren con el banco. Las anclas de la escena se proyectan en coordenadas de mundo, así que llevan el mismo desplazamiento |
+| 3 | **Escena 5: el edificio entero, sin atenuar, con las placas delante.** Las placas se plantan en el estacionamiento, delante de la **fachada** (por detrás el edificio es un paño gris), con media vuelta para mirar a la cámara, y la cámara del cierre mira en diagonal desde allí: las cuatro placas se leen y el edificio se ve detrás |
+| 4a | **Portada puente con `#desde-presentacion`.** Reproduce la diapositiva puente sobre una referencia de 1920 × 1080, escalada entera y centrada como la presentación: franja de 8 px con el degradado de siete colores, rótulo en (120, 56) Manrope 24/700 con 2 px de espaciado, título en (120, 96) Source Serif 4 56/600 con interlineado 1,1 y ancho 1 680, y la línea en (120, 200) Manrope 28. Fondo `#F6F5F0`. **Medido**: las cuatro piezas caen en sus coordenadas exactas a 1920 × 1080, a 1280 × 720 y a 1440 × 900 |
+| 4b | **La portada se pinta antes que el modelo.** Va como HTML fijo al principio del `<body>`, con su CSS en el `<head>` y un script en línea de seis líneas que la enseña y la escala. `capturas.mjs` comprueba que está en pantalla **antes** de que el modelo termine de cargar |
+| 4c | **El fundido, 0,8 s y sin cortes:** de 0 a 0,35 s se va el fondo de la portada y aparece el 3D debajo del encabezado; de 0,35 a 0,8 s el encabezado se desvanece mientras baja la barra. Queda la escena 1, paso 1 |
+| 4d | **Botón «Presentación»** en la barra, y **←** en la escena 1, paso 1: funden al color de fondo de la presentación y abren `Presentacion_Final_KFC_GrupoA.html#22` en la misma pestaña (la numeración de la presentación cuenta la portada y la agenda) |
+| 4e | **→ en el último paso del cierre** enseña la tarjeta **«Preguntas»**, con el estilo de la portada; **←** la cierra |
+| 4f | **La presentación no puede entrar al repositorio:** `.gitignore` excluye `Presentacion_Final_KFC_GrupoA*`, y de paso cualquier `.pptx` y `.docx` |
+
+### Lo que la medición encontró
+
+1. **El clic automático en «Presentación» no llegaba.** Con las animaciones
+   encendidas este contenedor dibuja a 3 o 4 fotogramas por segundo y el clic
+   de Playwright se quedaba esperando; con las animaciones apagadas, como en el
+   resto de comprobaciones de la barra, el botón navega. No es un defecto del
+   modelo, pero sí de la comprobación, y se arregló en la comprobación.
+2. **El título del botón decía «diapositiva 20»** después de la corrección a 22.
+3. **La escena 4 sube a 145 llamadas de dibujo** con el edificio al fondo,
+   dentro del presupuesto de 150 pero muy cerca. Si en la laptop va justa, la
+   tecla **A** apaga las animaciones.
+
+---
+
 ## C5b — las escenas 1, 3, 4 y 5, y el guion
 
 Las otras cuatro escenas se atan al sitio, la enfriadora se ve montada en un

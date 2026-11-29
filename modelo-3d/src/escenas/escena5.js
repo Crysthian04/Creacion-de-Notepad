@@ -13,10 +13,23 @@ import { ESCENAS } from '../datos/guion.js';
 const PLACAS = ESCENAS.filter(e => e.n <= 4)
   .map(e => ({ id: 'p' + e.n, n: e.n, palabra: e.corto }));
 const PASO = 2.05;
+/**
+ * Dónde se plantan las placas: delante de la FACHADA, en el estacionamiento
+ * (z negativo). Detrás del edificio solo se ve el muro del fondo, que es un
+ * paño gris; por delante se ven la banda roja, la entrada y la esquina
+ * acristalada, que es lo que hace reconocible el local.
+ */
+const DELANTE = -8.0;
 const ANCHO = 1.8, ALTO = 1.2;   // de cada placa, en unidades
 
 export function crearEscena5() {
   const raiz = new THREE.Group();
+  // Las placas van DELANTE del edificio, no encima: el cierre vuelve al sitio
+  // donde se empezó y el local tiene que verse entero detrás.
+  raiz.position.z = DELANTE;
+  // Y media vuelta: las caras con el número miran al estacionamiento, que es
+  // de donde mira la cámara del cierre.
+  raiz.rotation.y = Math.PI;
   raiz.name = 'escena5';
 
   const mats = {
@@ -82,10 +95,12 @@ export function crearEscena5() {
 
   const anclas = {};
   PLACAS.forEach((p, i) => {
+    // Las anclas se proyectan en coordenadas de MUNDO: llevan el adelanto.
+    // La media vuelta cambia el signo de x en coordenadas de mundo.
     anclas[p.id] = new THREE.Vector3(
-      (i - (PLACAS.length - 1) / 2) * PASO, 1.6 + ALTO / 2 + 0.25, 0);
+      -(i - (PLACAS.length - 1) / 2) * PASO, 1.6 + ALTO / 2 + 0.25, DELANTE);
   });
-  anclas.uso = new THREE.Vector3(0, 1.6 - ALTO / 2 - 0.35, 0.4);
+  anclas.uso = new THREE.Vector3(0, 1.6 - ALTO / 2 - 0.35, DELANTE - 0.4);
 
   let foco = new Set();
 

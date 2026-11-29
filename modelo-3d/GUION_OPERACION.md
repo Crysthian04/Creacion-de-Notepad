@@ -19,6 +19,20 @@ ajustan con los que mida el ensayo.
    las animaciones y **D** enseña los fotogramas por segundo.
 4. Si no hay 3D, el modelo pasa solo a la vista 2D; **V** la fuerza.
 
+## Entrar y salir de la presentación
+
+- **Desde la presentación**, el enlace abre el modelo con `#desde-presentacion`:
+  primero se ve la diapositiva puente —la misma que la de la presentación— y en
+  0,8 s se funde a la escena 1, paso 1, mientras baja la barra. La portada se
+  pinta antes de que el modelo termine de cargar, así que no hay pantalla en
+  blanco.
+- **De vuelta**, el botón «Presentación» de la barra, o **←** en la escena 1,
+  paso 1, funden al color de fondo y abren la presentación en la diapositiva 22.
+  La presentación tiene que estar en la **misma carpeta** que el modelo, con el
+  nombre `Presentacion_Final_KFC_GrupoA.html`.
+- **Al final**, **→** en el último paso del cierre enseña la tarjeta
+  «Preguntas», con el estilo de la portada. **←** la cierra.
+
 ## El recorrido
 
 | escena | título | duración | pasos |
@@ -260,8 +274,8 @@ ajustan con los que mida el ensayo.
 ### 5:40 · Lo que el plan propone medir aquí  ·  14 s
 
 **En pantalla:**
-- En el KFC el plan propone una señal: la corriente de los ventiladores de EV-02.
-- Corriente cero con el compresor en marcha y fuera de deshielo es el modo M16.
+- Entre las señales que propone el plan (tabla 12.5), la corriente de los ventiladores de EV-02 detecta el modo M16.
+- M16 es corriente cero con el compresor en marcha y fuera de deshielo.
 - La máquina de los pasos siguientes NO es esta: es una enfriadora simulada.
 
 **Se dice:**

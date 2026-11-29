@@ -350,6 +350,59 @@
   .franja__sep { opacity: .4; flex: 0 0 auto; }
   .sello--leyenda { margin: 0; }
 
+  /* ---- PORTADA PUENTE ----
+     Reproduce la diapositiva puente de la presentación: mismas medidas sobre
+     una referencia de 1920 x 1080, mismos colores y mismas fuentes. No sale
+     del tema del modelo a propósito: lo que se busca es que al cambiar de
+     archivo no se note el salto.
+     Va al principio del <body>, con su CSS en el <head> y un script de seis
+     líneas: así se pinta mientras el archivo grande todavía está cargando. */
+  #portada { position: fixed; inset: 0; z-index: 30; pointer-events: none; }
+  #portada[hidden] { display: none; }
+  .portada__fondo {
+    position: absolute; inset: 0; background: #F6F5F0;
+    opacity: 1; transition: opacity .35s linear;
+  }
+  .portada--abre .portada__fondo { opacity: 0; }
+  /* La hoja de 1920 x 1080, centrada y escalada entera, como la presentación. */
+  .portada__hoja {
+    position: absolute; left: 50%; top: 50%;
+    width: 1920px; height: 1080px; margin: -540px 0 0 -960px;
+    transform: scale(var(--portada-escala, 1));
+    transform-origin: center center;
+  }
+  .portada__encabezado { position: absolute; inset: 0;
+    opacity: 1; transition: opacity .45s ease; }
+  .portada--cierra .portada__encabezado { opacity: 0; }
+  .portada__franja {
+    position: absolute; left: 0; right: 0; top: 0; height: 8px;
+    background: linear-gradient(to right, #1D9AB8, #5A2A96, #709464, #83512C,
+                                #4867B9, #AD316B, #967C0E);
+  }
+  .portada__seccion {
+    position: absolute; left: 120px; top: 56px;
+    font-family: 'Manrope', system-ui, sans-serif; font-size: 24px; font-weight: 700;
+    letter-spacing: 2px; color: #52616A;
+  }
+  .portada__titulo {
+    position: absolute; left: 120px; top: 96px; width: 1680px;
+    font-family: 'Source Serif 4', Georgia, serif; font-size: 56px; font-weight: 600;
+    line-height: 1.1; color: #192E3C;
+  }
+  .portada__pie {
+    position: absolute; left: 120px; top: 200px;
+    font-family: 'Manrope', system-ui, sans-serif; font-size: 28px; color: #52616A;
+  }
+  /* La barra entra mientras el encabezado se va. */
+  #barra { transition: transform .45s ease, opacity .45s ease; }
+  #barra.barra--fuera { transform: translateY(-110%); opacity: 0; }
+  /* El fundido de salida hacia la presentación, de su color de fondo. */
+  #fundido {
+    position: fixed; inset: 0; z-index: 40; background: #F6F5F0;
+    opacity: 0; pointer-events: none; transition: opacity .45s ease;
+  }
+  #fundido.fundido--va { opacity: 1; }
+
   /* ---- avisos, ayuda, indicadores ---- */
   /* El aviso vive en la zona libre, a la izquierda del panel flotante. */
   #aviso {
@@ -412,6 +465,35 @@
 </style>
 </head>
 <body>
+<!-- PORTADA PUENTE. Va aquí, antes de todo, para que el navegador la pinte
+     mientras el archivo grande (9,4 MB) todavía se está leyendo: si no, al
+     venir de la presentación se vería un blanco de unos tres segundos. -->
+<div id="portada" hidden>
+  <div class="portada__fondo"></div>
+  <div class="portada__hoja">
+    <div class="portada__encabezado">
+      <div class="portada__franja"></div>
+      <p class="portada__seccion" id="portada-seccion">3D · GEMELO DIGITAL DEL SISTEMA</p>
+      <h1 class="portada__titulo" id="portada-titulo">El sistema del KFC, en tres dimensiones</h1>
+      <p class="portada__pie" id="portada-pie">Archivo aparte · unos 10 minutos · las preguntas, al final del modelo</p>
+    </div>
+  </div>
+</div>
+<script>
+// Seis líneas, en línea y antes del archivo grande: enseñan la portada ya
+// mismo si se viene de la presentación, y la escalan como la presentación.
+(function () {
+  var p = document.getElementById('portada');
+  function escalar() {
+    p.style.setProperty('--portada-escala',
+      Math.min(innerWidth / 1920, innerHeight / 1080));
+  }
+  escalar();
+  addEventListener('resize', escalar);
+  if (location.hash === '#desde-presentacion') p.hidden = false;
+})();
+</script>
+<div id="fundido"></div>
 <div id="escenario">
   <header id="barra">
     <button class="btn btn--icono" type="button" tabindex="-1"
@@ -422,6 +504,9 @@
             aria-label="Paso siguiente">›</button>
     <span id="barra-escenas" class="barra__grupo"></span>
     <span class="barra__hueco"></span>
+    <button class="btn" type="button" tabindex="-1"
+            data-accion="presentacion" data-valor="22"
+            title="Volver a la presentación (diapositiva 22)">Presentación</button>
     <button class="btn btn--icono" type="button" tabindex="-1"
             data-accion="ayuda" data-valor="1" title="Ayuda (H)"
             aria-label="Ayuda">?</button>
