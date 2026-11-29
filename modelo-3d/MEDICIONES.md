@@ -7,7 +7,7 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| `Modelo3D_KFC_GrupoA.html` | 10.084.879 bytes (9,62 MB) |
+| `Modelo3D_KFC_GrupoA.html` | 10.092.574 bytes (9,63 MB) |
 | three.js incrustado | r184, del proyecto de referencia |
 | Fuentes incrustadas | 5 archivos woff2, subconjunto latin (84 kB) |
 
@@ -15,7 +15,7 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| Tiempo hasta que la escena responde | **3501 ms** |
+| Tiempo hasta que la escena responde | **3262 ms** |
 | Presupuesto del prompt | menos de 3 000 ms |
 | Veredicto | **NO cumple** |
 
@@ -44,18 +44,33 @@ Se mide el paso MÁS CARO de cada escena, con las animaciones encendidas.
 
 | escena | pasos | llamadas de dibujo | triángulos | geometrías | dentro del presupuesto |
 |---|---|---|---|---|---|
-| 1 | 7 | 88 | 7682 | 207 | sí |
-| 2 | 7 | 85 | 1274 | 205 | sí |
-| 3 | 6 | 83 | 3406 | 205 | sí |
-| 4 | 16 | 145 | 16.454 | 205 | sí |
-| 5 | 2 | 61 | 718 | 205 | sí |
+| 1 | 7 | 100 | 10.858 | 211 | sí |
+| 2 | 7 | 97 | 4450 | 209 | sí |
+| 3 | 6 | 95 | 6582 | 209 | sí |
+| 4 | 16 | 145 | 16.454 | 209 | sí |
+| 5 | 2 | 63 | 766 | 209 | sí |
+
+## Coste del mobiliario (C6 · D)
+
+Muebles, luminarias, cocina y las dos farolas del estacionamiento. Se mide en
+el paso más caro de cada escena: con el mobiliario y sin él. Tope: **+25
+llamadas de dibujo** y **+15.000 triángulos** por escena. La escena 4 no lleva
+mobiliario en el edificio de fondo.
+
+| escena | llamadas del mobiliario | triángulos del mobiliario | dentro del tope |
+|---|---|---|---|
+| 1 | 12 | 3176 | sí |
+| 2 | 12 | 3176 | sí |
+| 3 | 12 | 3176 | sí |
+| 4 | 0 | 0 | sí |
+| 5 | 2 | 48 | sí |
 
 ## Fotogramas por segundo
 
 | resolución | fps |
 |---|---|
-| 1280 × 720 | **4** |
-| 1920 × 1080 | **4** |
+| 1280 × 720 | **3** |
+| 1920 × 1080 | **3** |
 
 Medidos durante 2 s con las animaciones encendidas, en el paso 1 de la escena 1.
 Chromium sin aceleración por hardware en este contenedor, así que en la laptop
@@ -76,7 +91,7 @@ visible y se multiplica su `font-size` por la escala del escenario (y por la del
 
 | | |
 |---|---|
-| Textos medidos | 7187 en 147 pantallas |
+| Textos medidos | 7254 en 147 pantallas |
 | Texto más pequeño encontrado | **24,0 px** |
 | Por debajo de 24 px | **ninguno** |
 

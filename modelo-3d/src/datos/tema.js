@@ -27,6 +27,14 @@ const SEMANTICO = {
   asfalto: '#8A8880',
   acera: '#C9C5BC',
   torre: '#A8AEB4',
+  // Mobiliario genérico (C6 · D): tonos apagados, sin colores de marca.
+  madera: '#A58A6B',
+  juegos: ['#8FA39A', '#9AA7B8', '#C2B59B'],
+  luminaria: '#FFF8E6',
+  // Apagada: sin iluminar, así que tiene que ser oscura por sí misma.
+  luminariaApagada: '#262C31',
+  pantallaMenu: '#F4F2EC',
+  emergencia: '#BFE8C8',
   // De lo que habla el paso ahora mismo. Tiene color propio porque ninguno de
   // los de arriba sirve: el ámbar es alarma, el morado es lo que señala el
   // modelo y el verde es acierto. Esto no dice que algo esté mal: dice «mira

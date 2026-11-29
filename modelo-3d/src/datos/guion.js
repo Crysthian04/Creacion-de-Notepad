@@ -376,7 +376,7 @@ function pasoDondePasa() {
     ],
     dice: ['Las otras dos son las que aguantan cuatro horas con cama de hielo.'],
     camara: 'local_camaras', luz: 'noche', sellos: ['declarado'],
-    muestra: { edificio: true, local: { explosion: 1, destacar: ['EV-02'] } },
+    muestra: { edificio: true, local: { explosion: 1, destacar: ['EV-02'], noche: true } },
     protege: ['congelados'],
     rotulos: [
       { id: 'congelados', titulo: 'Cámara de congelados', lineas: ['F1 · RF-01 + EV-02'],
@@ -393,7 +393,8 @@ function pasoDondePasa() {
  */
 const EN_LA_NOCHE = (extra = {}) => ({
   sitio: true, edificio: true,
-  local: { explosion: 1, sinAzotea: true, verDentro: true, alerta: ['EV-02'], parados: ['EV-02'] },
+  local: { explosion: 1, sinAzotea: true, verDentro: true, alerta: ['EV-02'], parados: ['EV-02'],
+           noche: true },
   ...extra,
 });
 /**
@@ -596,7 +597,7 @@ const ROTULO_RECORRIDO = {
 const hacia = (ancla, desde, distancia) => ({ ancla, desde, distancia });
 
 /** El circuito entero, de RF-01 en la azotea a EV-02 en su cámara. */
-const CIRCUITO_ENTERO = hacia('circuito', [0.35, 0.3, -1], 5);
+const CIRCUITO_ENTERO = hacia('circuito', [0.35, 0.3, -1], 5.4);
 
 export const ESCENAS = [
   {

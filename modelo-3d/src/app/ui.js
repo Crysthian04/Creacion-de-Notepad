@@ -78,6 +78,10 @@ export function crearUI(refs) {
    * quedaba un «· ·» suelto cuando el paso no traía sellos.
    */
   function pintarFranja(partes) {
+    // Con las dos notas apiladas (plano y mobiliario) la franja crece a 80 px;
+    // el panel y el rótulo fijo suben con ella (CSS de `franja-doble`).
+    document.body.classList.toggle('franja-doble',
+      partes.some(p => p && p.html && /franja__plano--doble/.test(p.clase)));
     franjaPartes.innerHTML = partes
       .filter(p => p && p.html)
       .map(p => `<span class="${p.clase}">${p.html}</span>`)
@@ -161,9 +165,19 @@ export function crearUI(refs) {
         // `usaPlano` es de la escena, pero un paso puede pedirlo: los pasos
         // que sitúan una escena DENTRO del local enseñan la disposición
         // provisional y tienen que decirlo.
-        { clase: 'franja__plano',
-          html: (paso && 'usaPlano' in paso ? paso.usaPlano : escena.usaPlano)
-            ? rotuloPlano(undefined, paso?.rotuloPlano) : '' },
+        // Donde se ve el interior (el plano, salvo el paso del exterior), el
+        // mobiliario genérico lleva su sello (C6 · D), APILADO debajo de la
+        // nota del plano: en la misma línea la franja no cabía y se comía los
+        // sellos de origen.
+        (() => {
+          const plano = paso && 'usaPlano' in paso ? paso.usaPlano : escena.usaPlano;
+          if (!plano) return null;
+          const nota = rotuloPlano(undefined, paso?.rotuloPlano);
+          return paso?.rotuloPlano
+            ? { clase: 'franja__plano', html: nota }
+            : { clase: 'franja__plano franja__plano--doble',
+                html: `<span>${nota}</span><span>${rotuloPlano(undefined, 'mobiliario')}</span>` };
+        })(),
         { clase: 'franja__modo', html: modos.join(' · ') },
       ]);
       // Se marca SI HAY rótulo fijo; quién lo enseña es `aplicarModo` en

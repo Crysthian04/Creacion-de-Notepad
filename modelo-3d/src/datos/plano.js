@@ -26,6 +26,8 @@ export const PLANO = {
       provisional: 'Disposición provisional, no a escala',
       real: 'Plano del supervisor de mantenimiento (declarado), medidas aprox.',
       exterior: 'KFC San Francisco · volumen estimado',
+      // C6 · D: en cada paso en que se ve el interior amueblado.
+      mobiliario: 'Ilustrativo · mobiliario genérico',
     },
   },
 

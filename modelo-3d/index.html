@@ -350,6 +350,11 @@
   .franja__sellos { display: flex; align-items: center; gap: 10px;
     flex: 0 1 auto; min-width: 0; overflow: hidden; }
   .franja__plano { flex: 0 0 auto; }
+  /* Nota del plano y sello del mobiliario, uno encima del otro (C6 · D). */
+  .franja__plano--doble { display: flex; flex-direction: column; line-height: 1.0; }
+  body.franja-doble #franja { height: 80px; }
+  body.franja-doble #panel { bottom: 86px; }
+  body.franja-doble #rotulo-fijo { bottom: 108px; }
   #franja-fps { flex: 0 0 auto; display: none;
     font-variant-numeric: tabular-nums; opacity: .7; }
   .franja__sep { opacity: .4; flex: 0 0 auto; }

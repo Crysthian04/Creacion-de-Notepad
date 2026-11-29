@@ -120,6 +120,29 @@ export function crearEdificio() {
     suelo.add(l);
   }
 
+  // --- farolas del estacionamiento (C6 · D): dos, genéricas -------------
+  // En los dos extremos del estacionamiento, a dos quintos de su fondo: lejos
+  // de las plazas, de la fila de placas del cierre y de la banda de la escena
+  // 3. Poste y luminaria, cada uno una instancia doble: dos llamadas de dibujo.
+  // No dan luz de verdad (la escena tiene sus dos luces); la luminaria brilla.
+  const farolas = new THREE.Group();
+  suelo.add(farolas);
+  mats.poste = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0.4 });
+  mats.farol = new THREE.MeshBasicMaterial();
+  const ALTO_POSTE = 6.0;
+  const sitiosFarola = [x0 + 0.8, x1 + RET - 1.2].map(x => [x, z0 - EST * 0.4]);
+  const geoPoste = new THREE.BoxGeometry(m(0.18), m(ALTO_POSTE), m(0.18));
+  geoPoste.translate(0, m(ALTO_POSTE / 2), 0);
+  const geoFarol = new THREE.BoxGeometry(m(1.1), m(0.18), m(0.45));
+  const postes = new THREE.InstancedMesh(geoPoste, mats.poste, 2);
+  const faroles = new THREE.InstancedMesh(geoFarol, mats.farol, 2);
+  const m4f = new THREE.Matrix4();
+  sitiosFarola.forEach(([x, z], i) => {
+    postes.setMatrixAt(i, m4f.makeTranslation(m(x), 0, m(z)));
+    faroles.setMatrixAt(i, m4f.makeTranslation(m(x), m(ALTO_POSTE), m(z)));
+  });
+  farolas.add(postes, faroles);
+
   // --- el edificio -------------------------------------------------------
   const edificio = new THREE.Group();
   raiz.add(edificio);
@@ -318,7 +341,12 @@ export function crearEdificio() {
       return { x: cx - r, y: cy - r, w: r * 2, h: r * 2, id };
     },
 
+    /** Las farolas, para medir su coste aparte (C6 · D). */
+    farolas,
+
     aplicarTema(tema) {
+      mats.poste.color.set(tema.metalOscuro);
+      mats.farol.color.set(tema.luminaria);
       mats.muro.color.set(tema.edificioGris);
       mats.rojo.color.set(tema.edificioRojo);
       mats.oscuro.color.set(tema.edificioOscuro);
@@ -341,6 +369,9 @@ export function crearEdificio() {
       atenuado = !!muestra.atenuado;
       torres.visible = muestra.torres !== false && muestra.entorno !== false;
       suelo.visible = muestra.entorno !== false;
+      // Con el edificio atenuado de fondo (escena 4) no hay farolas: esa
+      // escena va a 145 de 150 llamadas de dibujo.
+      farolas.visible = !atenuado;
       aplicarCorte();
     },
 

@@ -183,3 +183,13 @@ mano.
 4. **Escena 4 sigue en 145 de 150 llamadas de dibujo.** El mobiliario (D) no
    entra en el edificio de fondo de la escena 4.
 
+## 12. Después de C6 · D (mobiliario)
+
+1. **Carga: 3,3 a 3,8 s** en este contenedor con el mobiliario (antes 2,9 a
+   3,5). Sigue pendiente medirla en la laptop.
+2. **El área de juegos casi no se ve** desde las cámaras de arriba: queda
+   debajo del volumen rojo de la esquina, que el corte de maqueta deja a
+   1,6 m. Está dibujada; no se ha movido ninguna cámara para enseñarla.
+3. **La luz de emergencia** del pasillo es ilustrativa: el informe no dice
+   dónde está ni si existe.
+

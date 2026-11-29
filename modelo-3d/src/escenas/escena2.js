@@ -10,6 +10,7 @@
 
 import * as THREE from 'three';
 import { PLANO, escalaInterior } from '../datos/plano.js';
+import { crearMobiliario } from './mobiliario.js';
 
 // El interior vive DENTRO del edificio medido. Hay dos conversiones:
 //   mp()  para el reparto en planta, que se estira con `escalaInterior()`
@@ -80,6 +81,10 @@ export function crearEscena2() {
     base.add(g);
     zonas[z.id] = g;
   }
+
+  // --- mobiliario, luminarias y cocina (C6 · D): genérico e ilustrativo ---
+  const mobiliario = crearMobiliario();
+  base.add(mobiliario.raiz);
 
   // --- las tres cámaras --------------------------------------------------
   const camaras = {};
@@ -402,7 +407,7 @@ export function crearEscena2() {
   const punto = new THREE.Vector2();
 
   return {
-    raiz, anclas, equipos, camaras,
+    raiz, anclas, equipos, camaras, mobiliario,
 
     /**
      * Qué equipo hay bajo el ratón, o null. `x` e `y` van de -1 a 1, como los
@@ -462,6 +467,7 @@ export function crearEscena2() {
       mats.linea.color.set(tema.alta);
       mats.destacado.color.set(tema.foco);
       mats.alerta.color.set(tema.alta);
+      mobiliario.aplicarTema(tema);
       mats.aspas.color.set(tema.metal);
       matAlta.color.set(tema.alta);
       matBaja.color.set(tema.baja);
@@ -502,6 +508,8 @@ export function crearEscena2() {
         malla.material = alerta.has(cod) ? mats.alerta
           : destacados.has(cod) ? mats.destacado : mats.equipoOscuro;
       }
+      // `noche`: luminarias apagadas; solo la de emergencia del pasillo.
+      mobiliario.ponerNoche(!!muestra.noche);
       // `parados`: los ventiladores que no giran (EV-02 en la falla M16).
       parados = new Set(muestra.parados || []);
       // `verDentro`: la cámara de congelados translúcida aunque no esté el

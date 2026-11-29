@@ -1060,6 +1060,16 @@ window.__modelo = {
     refrescarFranjaYBarra(); },
   // Ganchos para medir de dónde sale el coste de dibujo. Los usa
   // scripts/capturas.mjs y sirven a quien audite para repetir la medición.
+  /**
+   * Para medir lo que cuesta el mobiliario (C6 · D): `false` lo esconde
+   * (muebles, luminarias, cocina y farolas) y `true` vuelve a pintar el paso.
+   */
+  mobiliario: si => {
+    if (si) { irAPaso(estado.i, { saltarCamara: true }); return; }
+    if (escena2) escena2.mobiliario.raiz.visible = false;
+    if (edificio) edificio.farolas.visible = false;
+    if (visor) visor.invalidar();
+  },
   perf: {
     sombras: si => { if (visor) visor.renderizador.shadowMap.enabled = si; },
     densidad: k => { if (visor) visor.renderizador.setPixelRatio(k); },

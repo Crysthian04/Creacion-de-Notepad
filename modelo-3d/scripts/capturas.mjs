@@ -467,6 +467,8 @@ for (const tema of ['claro', 'oscuro']) {
 // 60 000 triángulos. Si se pasa, esto falla: el edificio no puede comerse los
 // fotogramas de la sustentación.
 const PRESUPUESTO = { llamadas: 150, triangulos: 60000 };
+// C6 · D: lo que puede añadir el mobiliario a cada escena.
+const MOBILIARIO = { llamadas: 25, triangulos: 15000 };
 // La auditoría pide comparar cada escena con la 1. Se mide en el primer paso
 // de cada escena que dibuje algo en 3D.
 informe.coste = [];
@@ -487,7 +489,16 @@ for (const esc of [1, 2, 3, 4, 5]) {
     await pagina.evaluate(() => window.__modelo.animar(false));
     if (!peor || info.llamadas > peor.llamadas) peor = { ...info, paso: j };
   }
-  informe.coste.push({ escena: esc, pasos: pasos.length, ...peor });
+  // C6 · D: lo que cuesta el mobiliario en ese mismo paso. Se esconde
+  // (muebles, luminarias, cocina y farolas), se mide y se vuelve a poner.
+  await pagina.evaluate(k => window.__modelo.irAPaso(k), peor.paso);
+  await pagina.evaluate(() => { window.__modelo.animar(true); window.__modelo.mobiliario(false); });
+  await pagina.waitForTimeout(260);
+  const sinMob = await pagina.evaluate(() => window.__modelo.perf.info());
+  await pagina.evaluate(() => { window.__modelo.mobiliario(true); window.__modelo.animar(false); });
+  informe.coste.push({ escena: esc, pasos: pasos.length, ...peor,
+    mobLlamadas: peor.llamadas - sinMob.llamadas,
+    mobTriangulos: peor.triangulos - sinMob.triangulos });
 }
 await pagina.evaluate(() => window.__modelo.tema('claro'));
 
@@ -904,6 +915,17 @@ Se mide el paso MÁS CARO de cada escena, con las animaciones encendidas.
 |---|---|---|---|---|---|
 ${informe.coste.map(c => `| ${c.escena} | ${c.pasos} | ${c.llamadas} | ${c.triangulos.toLocaleString('es').replace(/\u202f|\u00a0/g, ' ')} | ${c.geometrias} | ${c.llamadas <= PRESUPUESTO.llamadas && c.triangulos <= PRESUPUESTO.triangulos ? 'sí' : '**NO**'} |`).join('\n')}
 
+## Coste del mobiliario (C6 · D)
+
+Muebles, luminarias, cocina y las dos farolas del estacionamiento. Se mide en
+el paso más caro de cada escena: con el mobiliario y sin él. Tope: **+25
+llamadas de dibujo** y **+15.000 triángulos** por escena. La escena 4 no lleva
+mobiliario en el edificio de fondo.
+
+| escena | llamadas del mobiliario | triángulos del mobiliario | dentro del tope |
+|---|---|---|---|
+${informe.coste.map(c => `| ${c.escena} | ${c.mobLlamadas} | ${c.mobTriangulos.toLocaleString('es').replace(/\u202f|\u00a0/g, ' ')} | ${c.mobLlamadas <= MOBILIARIO.llamadas && c.mobTriangulos <= MOBILIARIO.triangulos ? 'sí' : '**NO**'} |`).join('\n')}
+
 ## Fotogramas por segundo
 
 | resolución | fps |
@@ -1071,6 +1093,12 @@ console.log('coste por escena: ' + informe.coste
 for (const c of caros) {
   console.log(`  escena ${c.escena}: ${c.llamadas} llamadas, ${c.triangulos} triángulos`);
 }
+const mobCaros = informe.coste.filter(c =>
+  c.mobLlamadas > MOBILIARIO.llamadas || c.mobTriangulos > MOBILIARIO.triangulos);
+console.log('mobiliario por escena: ' + informe.coste
+  .map(c => `e${c.escena} +${c.mobLlamadas}/+${c.mobTriangulos}`).join(' · ') +
+  ` · tope +${MOBILIARIO.llamadas}/+${MOBILIARIO.triangulos}` +
+  (mobCaros.length ? ' · SE PASA' : ''));
 console.log(`presentación: ${informe.presentacion.fallos.length ? 'FALLA' : 'bien'} · ` +
             `portada ${JSON.stringify(informe.presentacion.medidas || {})}`);
 for (const f of informe.presentacion.fallos) console.log('  ' + f);
@@ -1098,6 +1126,6 @@ try {
 process.exit(datosPersonales === 0 &&
              malos.length === 0 && desbordes.length === 0 && choques.length === 0 &&
              tapados.length === 0 && informe.errores.length === 0 && informe.plano.ok &&
-             caros.length === 0 && informe.barra.fallos.length === 0 &&
+             caros.length === 0 && mobCaros.length === 0 && informe.barra.fallos.length === 0 &&
              informe.presentacion.fallos.length === 0 &&
              !fichaMal ? 0 : 1);

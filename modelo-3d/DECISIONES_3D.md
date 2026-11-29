@@ -637,3 +637,18 @@ pegados a la palabra siguiente, pueden dar la huella de un nombre; el escáner n
 deja exceptuar nombres, y con razón. Construir sin acortar identificadores hace
 el resultado estable a cambio de 0,21 MB.
 
+### C6 · D — mobiliario
+
+**El mobiliario es ilustrativo y se dice.** Nada de él sale del informe ni de
+las fotos: es un local genérico amueblado para que se lea qué es cada zona. El
+sello va en la franja de cada paso con interior visible.
+
+**Una llamada de dibujo por material, no por mueble.** Todo es una caja de 1 m
+instanciada y escalada; cambiar cuántas mesas hay no cambia el coste.
+
+**La campana manda la cocina.** Es lo único del mobiliario atado a un dato:
+va debajo de EXT-01 (tabla 3.1), y la línea de freidoras debajo de ella.
+
+**En las cámaras no se dibuja lo que no existe.** Las cortinas de tiras son
+una recomendación del informe (M12); dibujarlas sería enseñarlas como hechas.
+

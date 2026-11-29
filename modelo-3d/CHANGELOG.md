@@ -8,6 +8,48 @@ nueva y la vieja se queda donde está.
 
 ---
 
+## C6 · D — mobiliario, luminarias y equipos de cocina
+
+Plazo: lunes 30, 16:00. Todo genérico y de poco detalle: sin marcas, sin letras
+y sin logotipos. Nuevo módulo `src/escenas/mobiliario.js`, dentro del local de
+la escena 2 (y por tanto en todas las escenas que lo usan de escenario).
+
+| # | qué se hizo |
+|---|---|
+| D1 | **Comedor**: 15 mesas, de 2 y de 4 alternadas, en cuadrícula; tablero a 0,75 m, pie, y sillas con asiento y respaldo |
+| D2 | **Área de juegos**: una base, dos torres, dos bloques y un tubo que une las torres, en tres colores apagados |
+| D3 | **Mostrador**: barra de 1,0 m con tres cajas registradoras (cubos) y tres paneles de menú **en blanco** |
+| D4 | **Cocina**: tres freidoras (0,9 m), una plancha, mesa de acero, fregadero y dos estanterías. La **campana** y su ducto van justo debajo de EXT-01 (su extractor en la azotea, tabla 3.1), y la línea de freidoras y plancha, debajo de la campana |
+| D5 | **Pasillo de servicio**: tres estanterías donde no hay cámara. En las cámaras, **solo la puerta**: las cortinas de tiras no se dibujan, son una recomendación (sección 13.4, M12) |
+| D6 | **Luminarias**: paneles que brillan por sí mismos, en cuadrícula en el techo del comedor, el mostrador y la cocina. Ninguna lleva luz propia ni sombra; la escena sigue con sus dos luces. **Dos farolas** en los extremos del estacionamiento |
+| D7 | **De noche (escena 3)**: luminarias y paneles de menú apagados; solo la luz de emergencia del pasillo, tenue (ilustrativa) |
+| D8 | **Sello «Ilustrativo · mobiliario genérico»** en la franja de cada paso en que se ve el interior, **apilado** debajo de «Disposición provisional, no a escala»: en la misma línea la franja no cabía y se comía los sellos de origen. En esos pasos la franja mide 80 px en lugar de 64, y el panel y el rótulo fijo suben con ella |
+| D9 | Medidas reales aproximadas con `unidadesPorMetro` (`mv`); posiciones sacadas de las zonas de `plano.js` (`mp`): **ninguna coordenada escrita a mano** y ninguna medida en pantalla. La vista 2D no lo dibuja |
+| D10 | **Instancias y materiales compartidos**: una `InstancedMesh` por material (nueve) más el tubo; las farolas, dos instancias dobles. Sin sombras propias |
+| D11 | **La escena 4 no lleva mobiliario** en el edificio de fondo, ni farolas (el edificio atenuado las esconde): sigue en 145 de 150 |
+| D12 | `capturas.mjs` mide el coste del mobiliario en el paso más caro de cada escena (con y sin él) y **falla si pasa de +25 llamadas o +15 000 triángulos**. Va a MEDICIONES |
+
+### Coste medido del mobiliario
+
+| escena | llamadas | triángulos |
+|---|---|---|
+| 1 | +12 | +3 176 |
+| 2 | +12 | +3 176 |
+| 3 | +12 | +3 176 |
+| 4 | 0 | 0 |
+| 5 | +2 (farolas) | +48 |
+
+Totales con el mobiliario: e1 100 / 10 858 · e2 97 / 4 450 · e3 95 / 6 582 ·
+e4 145 / 16 454 · e5 63 / 766 (tope 150 / 60 000).
+
+### Arreglos
+
+| qué | por qué |
+|---|---|
+| Las luminarias apagadas salían en gris claro de noche | Son material sin iluminar: el color «apagado» tiene que ser oscuro por sí mismo (`luminariaApagada` en el tema) |
+| El panel tapaba un 1 % del circuito de la escena 1 (pasos 2 y 7) | La franja de 80 px quitó 16 px a la zona libre; la cámara del circuito entero se aleja un poco (5 → 5,4) |
+| Dos excepciones de la constante de 1 MiB en `capturas.mjs` | El archivo creció: 868/1035 pasan a 879/1057, a mano porque son ambiguas |
+
 ## C6 · puntos 5 y 6, y ajustes C
 
 Plazo: lunes 30, 10:00. Commits parciales `08489cf` (punto 5) y `42d3449`
