@@ -540,6 +540,29 @@ const rotuloDeEquipo = (cod, lineas, extra = {}) => ({
  */
 const DENTRO_DEL_LOCAL = { usaPlano: true, rotuloFijo: null };
 
+/**
+ * El ciclo de la escena 1 sobre el RECORRIDO REAL: RF-01 en la azotea y EV-02
+ * en la cámara de congelados, a su tamaño. `puntos` dice cuáles se marcan.
+ * `puntos` también lo usa la vista 2D, que se queda con el esquema del ciclo.
+ */
+const enElCircuito = (puntos, destacar = ['RF-01', 'EV-02']) => ({
+  puntos, edificio: true,
+  local: { explosion: 1, circuito: { puntos }, destacar },
+});
+
+/** El sello del recorrido: el trazado es ilustrativo hasta que llegue el plano. */
+const ROTULO_RECORRIDO = {
+  id: 'recorrido', titulo: 'Recorrido de las líneas',
+  lineas: ['líquido, en rojo · succión, en azul'],
+  origen: 'ilustrativo', fuente: 'el trazado real llega con el plano', lado: 'izq',
+};
+
+/** Una cámara que se acerca a un punto del circuito, sin coordenadas. */
+const hacia = (ancla, desde, distancia) => ({ ancla, desde, distancia });
+
+/** El circuito entero, de RF-01 en la azotea a EV-02 en su cámara. */
+const CIRCUITO_ENTERO = hacia('circuito', [0.35, 0.3, -1], 5);
+
 export const ESCENAS = [
   {
     n: 1,
@@ -587,9 +610,14 @@ export const ESCENAS = [
           'En rojo, el lado de alta presión. En azul, el de baja.',
           'La válvula y el compresor son las dos fronteras entre los dos lados.',
         ],
-        camara: 'general',
-        muestra: { componentes: true, flujo: true, puntos: [] },
-        sellos: ['placa', 'estimado', 'declarado'],
+        // Sobre el recorrido real: la condensadora en la azotea y su
+        // evaporador en la cámara, con el refrigerante fluyendo.
+        usaPlano: true,
+        camara: CIRCUITO_ENTERO,
+        muestra: enElCircuito([]),
+        protege: ['RF-01', 'EV-02', 'circuito'],
+        rotulos: [ROTULO_RECORRIDO],
+        sellos: ['placa', 'estimado', 'declarado', 'ilustrativo'],
         notas: COMPONENTES_RF01.map(c => `${c.nombre}: ${c.detalle}`),
       },
       {
@@ -599,9 +627,10 @@ export const ESCENAS = [
           'Es el punto de presión más baja del circuito.',
           'Las propiedades salen de CoolProp, fijando la presión con la temperatura de rocío.',
         ],
-        camara: 'compresor',
-        protege: ['compresor'],
-        muestra: { componentes: true, flujo: true, puntos: [0] },
+        usaPlano: true,
+        camara: hacia('p1', [0.35, 0.5, -1], 2.7),
+        protege: ['RF-01'],
+        muestra: enElCircuito([0]),
         sellos: ['calculado'],
         rotulos: [rotuloPunto(0)],
       },
@@ -612,23 +641,25 @@ export const ESCENAS = [
           'La temperatura sube a 56,73 °C.',
           'Se modela compresión isoentrópica: s₂ = s₁.',
         ],
-        camara: 'compresor',
-        // Se está hablando del compresor: los rótulos no pueden taparlo.
-        protege: ['compresor'],
-        muestra: { componentes: true, flujo: true, puntos: [0, 1] },
+        usaPlano: true,
+        // El compresor está DENTRO de RF-01: los rótulos no pueden taparla.
+        camara: hacia('p2', [0.25, 0.7, -1], 2.8),
+        protege: ['RF-01'],
+        muestra: enElCircuito([0, 1]),
         sellos: ['calculado'],
         rotulos: [rotuloPunto(0), rotuloPunto(1)],
       },
       {
         titulo: 'Punto 3 · líquido',
         frases: [
-          'El condensador de la azotea entrega el calor al aire exterior.',
+          'El condensador de RF-01, en la azotea, entrega el calor al aire exterior.',
           'El refrigerante sale líquido y subenfriado, a 40,02 °C.',
           'El condensador rechaza 139,76 kJ/kg.',
         ],
-        camara: 'condensador',
-        protege: ['condensador'],
-        muestra: { componentes: true, flujo: true, puntos: [0, 1, 2] },
+        usaPlano: true,
+        camara: hacia('p3', [0.5, 0.45, -1], 3.0),
+        protege: ['RF-01'],
+        muestra: enElCircuito([0, 1, 2]),
         sellos: ['calculado'],
         rotulos: [rotuloPunto(1), rotuloPunto(2)],
       },
@@ -639,11 +670,16 @@ export const ESCENAS = [
           'La entalpía no cambia: h₄ = h₃. La temperatura cae a −29,20 °C.',
           'Parte del líquido se evapora en el propio estrangulamiento.',
         ],
-        camara: 'valvula',
-        protege: ['valvula'],
-        muestra: { componentes: true, flujo: true, puntos: [0, 1, 2, 3] },
+        usaPlano: true,
+        // La válvula está a la entrada de EV-02, dentro de la cámara: la
+        // cámara baja hasta allí y la caja de la cámara se vuelve translúcida.
+        // Más lejos y desde el lado de la entrada de EV-02: desde cerca, las
+        // bajadas de las dos líneas se ponían delante y llenaban el cuadro.
+        camara: hacia('p4', [-0.6, 0.75, -1], 4.2),
+        protege: ['EV-02'],
+        muestra: enElCircuito([0, 1, 2, 3]),
         sellos: ['calculado'],
-        rotulos: [rotuloPunto(2), rotuloPunto(3)],
+        rotulos: [rotuloPunto(3)],
       },
       {
         titulo: 'El balance y el COP',
@@ -653,12 +689,13 @@ export const ESCENAS = [
           'El COP de Carnot sería 3,38.',
           'Es la referencia para juzgar una lectura: antes no existía (tabla 5.4).',
         ],
-        camara: 'general',
-        muestra: { componentes: true, flujo: true, puntos: [0, 1, 2, 3] },
-        // Sin cajas sobre el 3D: las tres cifras del balance ya están en las
-        // frases del panel, y repetirlas encima del dibujo tapaba el circuito
-        // sin añadir nada. Sobre el 3D solo va lo que señala un SITIO.
-        rotulos: [],
+        usaPlano: true,
+        camara: CIRCUITO_ENTERO,
+        muestra: enElCircuito([0, 1, 2, 3]),
+        protege: ['RF-01', 'EV-02', 'circuito'],
+        // Sin cajas de cifras sobre el 3D: las tres del balance ya están en
+        // las frases del panel. Sobre el 3D solo va el sello del recorrido.
+        rotulos: [ROTULO_RECORRIDO],
         sellos: ['calculado'],
         supuestos: SUPUESTOS_RF01,
         metodo: METODO_RF01,

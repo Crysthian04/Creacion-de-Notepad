@@ -499,7 +499,9 @@ const W2 = PLANO.local.ancho * ESCALA_2D, H2 = PLANO.local.fondo * ESCALA_2D + 2
       const { paso, escena, pendiente } = entrada;
       // Un paso que pasa DENTRO del local se dibuja como el local, sea de la
       // escena que sea: en 2D no hay enfriadora ni lazo que enseñar ahí.
-      if (!pendiente && paso?.muestra?.local) {
+      // La escena 1 es la excepción: en 2D se queda con su esquema del ciclo,
+      // que es lo que mejor se lee en plano.
+      if (!pendiente && paso?.muestra?.local && escena.n !== 1) {
         pintar2(tema, paso.muestra.local === true ? {} : paso.muestra.local);
         return;
       }

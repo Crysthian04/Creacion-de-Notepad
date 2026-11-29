@@ -448,7 +448,7 @@ function irAPaso(i, { saltarCamara = false } = {}) {
   }
 
   if (visor) {
-    const destino = CAMARAS[e.paso?.camara] || CAMARAS.general;
+    const destino = resolverCamara(e);
     if (saltarCamara) visor.colocarYa(destino); else visor.irA(destino);
     visor.aplicarLuz(e.paso?.luz || e.escena.luz || 'dia', tema());
     const d = desplazamientoCamara();
@@ -649,6 +649,26 @@ function pintarEscena2() {
 }
 
 /** Las anclas de la escena que se está viendo. */
+/**
+ * La cámara de un paso. Puede ser un nombre de CAMARAS o un objeto que mira a
+ * un ANCLA: `{ ancla: 'p1', desde: [x, y, z], distancia: d }`. La segunda
+ * forma no lleva coordenadas: sigue al ancla, que sale del plano, así que si
+ * el plano cambia la cámara sigue mirando al mismo sitio.
+ */
+function resolverCamara(e) {
+  const c = e.paso?.camara;
+  if (c && typeof c === 'object' && c.ancla) {
+    const a = anclasActuales()[c.ancla];
+    if (a) {
+      const [dx, dy, dz] = c.desde;
+      const k = c.distancia / Math.hypot(dx, dy, dz);
+      return { pos: [a.x + dx * k, a.y + dy * k, a.z + dz * k],
+               mira: [a.x, a.y + (c.bajaMira ? -c.bajaMira : 0), a.z] };
+    }
+  }
+  return CAMARAS[c] || CAMARAS.general;
+}
+
 /** El módulo que dibuja una escena. */
 function moduloDe(n) {
   return n === 1 ? escena1 : n === 2 ? escena2 : n === 3 ? escena3
@@ -851,7 +871,7 @@ window.addEventListener('keydown', ev => {
       estado.tema = estado.tema === 'claro' ? 'oscuro' : 'claro';
       aplicarTema(); break;
     case 'c':
-      if (visor) visor.irA(CAMARAS[actual().paso?.camara] || CAMARAS.general, 500);
+      if (visor) visor.irA(resolverCamara(actual()), 500);
       break;
     case 'd':
       estado.verFps = !estado.verFps;

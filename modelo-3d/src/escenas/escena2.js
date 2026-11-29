@@ -199,6 +199,118 @@ export function crearEscena2() {
     }
   }
 
+  // --- EL CIRCUITO DE RF-01, SOBRE EL RECORRIDO REAL (escena 1) -----------
+  // El esquema grande del ciclo no cabe en una habitación sin mentir sobre la
+  // escala. Lo que se dibuja aquí es el MISMO ciclo sobre las máquinas de
+  // verdad, a su tamaño: los puntos 1, 2 y 3 en la condensadora RF-01 de la
+  // azotea, y el 4 a la entrada de EV-02, dentro de la cámara de congelados.
+  // Dos líneas: la de líquido (alta presión, roja) baja de RF-01 a EV-02; la
+  // de succión (baja presión, azul) sube de EV-02 a RF-01. El refrigerante
+  // fluye por las dos. El trazado es ILUSTRATIVO: llega con el plano.
+  const circuito = new THREE.Group();
+  circuito.visible = false;
+  centrar.add(circuito);
+
+  /** Una textura de franjas: al correrla, el refrigerante parece fluir. */
+  function texturaFlujo() {
+    const c = document.createElement('canvas');
+    c.width = 64; c.height = 4;
+    const g = c.getContext('2d');
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, 64, 4);
+    g.fillStyle = '#7a7a7a'; g.fillRect(40, 0, 24, 4);
+    const tx = new THREE.CanvasTexture(c);
+    tx.wrapS = THREE.RepeatWrapping;
+    return tx;
+  }
+  const matAlta = new THREE.MeshBasicMaterial({ map: texturaFlujo() });
+  const matBaja = new THREE.MeshBasicMaterial({ map: texturaFlujo() });
+  const matPunto = new THREE.MeshBasicMaterial();
+  const geoPunto = new THREE.SphereGeometry(mv(0.32), 16, 12);
+  const marcas = [0, 1, 2, 3].map(() => {
+    const s = new THREE.Mesh(geoPunto, matPunto);
+    circuito.add(s);
+    return s;
+  });
+  let tuboAlta = null, tuboBaja = null;
+  let puntosVisibles = new Set();
+
+  /** Un recorrido de tramos rectos, como una tubería, para TubeGeometry. */
+  function recorrido(puntos) {
+    const camino = new THREE.CurvePath();
+    for (let i = 0; i + 1 < puntos.length; i++) {
+      camino.add(new THREE.LineCurve3(puntos[i], puntos[i + 1]));
+    }
+    return camino;
+  }
+  const local = obj => { const v = new THREE.Vector3(); obj.getWorldPosition(v); return centrar.worldToLocal(v); };
+
+  function rehacerCircuito() {
+    const rf = equipos['RF-01'], ev = evaporadores['EV-02'];
+    if (!rf || !ev) return;
+    azotea.updateWorldMatrix(true, true);
+    const e = PLANO.equipos.find(x => x.cod === 'RF-01');
+    const v = PLANO.equipos.find(x => x.cod === 'EV-02');
+    const base = local(rf);                          // pie de RF-01
+    const caraZ = base.z - mv(e.fondo) / 2 - mv(0.05);   // cara que mira a la cámara
+    // Los tres puntos de RF-01, en su cara: succión abajo a un lado, descarga
+    // arriba (sale del compresor hacia el serpentín), líquido abajo al otro.
+    const P1 = new THREE.Vector3(base.x - mv(e.ancho) * 0.30, base.y + mv(e.alto) * 0.25, caraZ);
+    const P2 = new THREE.Vector3(base.x - mv(e.ancho) * 0.05, base.y + mv(e.alto) * 0.85, caraZ);
+    const P3 = new THREE.Vector3(base.x + mv(e.ancho) * 0.30, base.y + mv(e.alto) * 0.25, caraZ);
+    const cEv = local(ev);
+    const P4 = new THREE.Vector3(cEv.x - mv(v.ancho) / 2 - mv(0.1), cEv.y, cEv.z);   // entrada
+    const S = new THREE.Vector3(cEv.x + mv(v.ancho) / 2 + mv(0.1), cEv.y, cEv.z);    // salida
+    const camaraCong = PLANO.camaras.find(c => c.id === 'congelados');
+    const yPaso = mv(camaraCong.alto + 0.5);         // por encima del techo de la cámara
+    const fuera = mv(0.45);                          // sale de la cara antes de bajar
+    const alta = [P3, P3.clone().setZ(P3.z - fuera),
+                  new THREE.Vector3(P3.x, yPaso, P3.z - fuera),
+                  new THREE.Vector3(P4.x, yPaso, P4.z), P4];
+    const baja = [S, new THREE.Vector3(S.x, yPaso + mv(0.35), S.z),
+                  new THREE.Vector3(P1.x, yPaso + mv(0.35), P1.z - fuera * 1.6),
+                  P1.clone().setZ(P1.z - fuera * 1.6), P1];
+    for (const t of [tuboAlta, tuboBaja]) {
+      if (t) { circuito.remove(t); t.geometry.dispose(); }
+    }
+    const tubo = (pts, mat) => {
+      const camino = recorrido(pts);
+      const m = new THREE.Mesh(new THREE.TubeGeometry(camino, 160, mv(0.12), 8, false), mat);
+      // Una franja cada 1,5 m de tubería: el paso del flujo se ve igual en
+      // los dos tubos, sea cual sea su largo.
+      mat.map.repeat.set(Math.max(1, camino.getLength() / mv(1.5)), 1);
+      circuito.add(m);
+      return m;
+    };
+    tuboAlta = tubo(alta, matAlta);
+    tuboBaja = tubo(baja, matBaja);
+    [P1, P2, P3, P4].forEach((pt, i) => marcas[i].position.copy(pt));
+    circuito.updateWorldMatrix(true, true);
+    // Las anclas de los rótulos de los puntos, un poco por encima de la marca.
+    ['p1', 'p2', 'p3', 'p4'].forEach((id, i) => {
+      const w = new THREE.Vector3();
+      marcas[i].getWorldPosition(w);
+      anclas[id] = w.add(new THREE.Vector3(0, mv(0.45), 0));
+    });
+    // El sello del recorrido cuelga de lo alto de RF-01 y se abre hacia el
+    // cielo: sobre las bajadas o sobre la cámara de congelados tapaba justo
+    // las líneas de las que habla.
+    // El centro del circuito: de él cuelgan las cámaras que lo enseñan entero.
+    const caja = new THREE.Box3().setFromPoints([...alta, ...baja]);
+    anclas.circuito = centrar.localToWorld(caja.getCenter(new THREE.Vector3()));
+    anclas.recorrido = centrar.localToWorld(
+      new THREE.Vector3(base.x, base.y + mv(e.alto) + mv(0.6), base.z));
+  }
+
+  function aplicarCircuito() {
+    marcas.forEach((m, i) => { m.visible = puntosVisibles.has(i); });
+    // Con el circuito puesto, la cámara de congelados se ve por dentro: EV-02
+    // y el punto 4 están ahí, y una caja opaca los tapaba.
+    mats.camaraFria.transparent = circuito.visible;
+    mats.camaraFria.opacity = circuito.visible ? 0.22 : 1;
+    mats.camaraFria.depthWrite = !circuito.visible;
+    mats.camaraFria.needsUpdate = true;
+  }
+
   // --- anclas para los rótulos -------------------------------------------
   const anclas = {};
   for (const z of PLANO.zonas) {
@@ -237,6 +349,7 @@ export function crearEscena2() {
     losaAzotea.material.opacity = 0.96 - 0.36 * explosion;
     azotea.updateWorldMatrix(true, true);
     rehacerLineas();
+    rehacerCircuito();
     refrescarAnclasEquipos();
     aplicarVista();
   }
@@ -271,7 +384,9 @@ export function crearEscena2() {
 
     /** Rectángulo en pantalla de un componente, para no taparlo con el panel. */
     zona(id, camara, ancho, alto) {
-      const g = equipos[id] || evaporadores[id] || camaras[id] || zonas[id];
+      // `circuito`: las dos líneas del ciclo, para que ningún rótulo las tape.
+      const g = id === 'circuito' ? (circuito.visible ? circuito : null)
+        : equipos[id] || evaporadores[id] || camaras[id] || zonas[id];
       if (!g) return null;
       const caja = new THREE.Box3().setFromObject(g);
       if (caja.isEmpty()) return null;
@@ -303,6 +418,9 @@ export function crearEscena2() {
       mats.equipoOscuro.color.set(tema.metalOscuro);
       mats.linea.color.set(tema.alta);
       mats.destacado.color.set(tema.foco);
+      matAlta.color.set(tema.alta);
+      matBaja.color.set(tema.baja);
+      matPunto.color.set(tema.texto);
       for (const [cod, g] of Object.entries(equipos)) {
         const pintar = destacados.has(cod) ? tema.senalado : tema.metal;
         g.children[0].material = destacados.has(cod) ? mats.destacado : mats.equipo;
@@ -323,6 +441,11 @@ export function crearEscena2() {
       // entero, que además son unas 90 llamadas de dibujo menos.
       centrar.visible = !muestra.cerrado;
       explosion = muestra.explosion ? 1 : 0;
+      // `circuito: { puntos: [0, 1, …] }` enseña el ciclo de RF-01 sobre el
+      // recorrido real; las líneas genéricas de las tres parejas se apagan.
+      circuito.visible = !!muestra.circuito;
+      puntosVisibles = new Set(muestra.circuito?.puntos || []);
+      lineas.visible = !muestra.circuito;
       verLineas = !!muestra.lineas;
       destacados = new Set(muestra.destacar || []);
       for (const [cod, g] of Object.entries(equipos)) {
@@ -332,9 +455,19 @@ export function crearEscena2() {
         malla.material = destacados.has(cod) ? mats.destacado : mats.equipoOscuro;
       }
       aplicarExplosion();
+      aplicarCircuito();
+      // `lineas` lo decide la vista; con el circuito puesto, se impone.
+      if (muestra.circuito) lineas.visible = false;
     },
 
-    actualizar() { /* la escena 2 no tiene movimiento propio */ },
+    /** El refrigerante fluye: la franja corre en el sentido del flujo. */
+    actualizar(t, animar) {
+      if (!circuito.visible || !animar) return;
+      const paso = 0.35 * (t - (this._t || t)) / 1000;
+      this._t = t;
+      matAlta.map.offset.x -= paso;
+      matBaja.map.offset.x -= paso;
+    },
 
     dispose() {
       raiz.traverse(o => {
