@@ -522,6 +522,9 @@ function accionBarra(a, v) {
       rotulos.definir(rotulosDeLaVista(actual().paso.rotulos || []));
       refrescarFranjaYBarra();
       break;
+    case 'pantalla':
+      pantallaCompleta();
+      break;
     case 'ayuda':
       estado.ayuda = !estado.ayuda;
       ui.mostrarAyuda(estado.ayuda);
@@ -569,8 +572,58 @@ const TEXTOS_PORTADA = {
 };
 let enPreguntas = false;
 
+// --- C7 · B: dentro de la presentación (iframe) ---------------------------
+// La presentación carga el modelo en un iframe y enseña uno u otro con un
+// fundido: así la pantalla completa no se pierde al pasar de un archivo al
+// otro. Se hablan por postMessage, SIEMPRE con este formato:
+//   presentación → modelo  {tipo:'kfc3d', accion:'activar'} · {…, accion:'pausar'}
+//   modelo → presentación  {tipo:'kfc3d', accion:'listo'} · 'volver' · 'pantalla-completa'
+// Dentro del iframe el modelo arranca PAUSADO y sin robar el foco: no dibuja
+// nada hasta el primer 'activar'. Abierto solo, todo sigue como antes.
+const EN_IFRAME = window.parent !== window;
+let bucleActivo = !EN_IFRAME;
+/** Mensajes enviados y recibidos, para la página de prueba y las pruebas. */
+const mensajes = [];
+function avisar(accion) {
+  if (!EN_IFRAME) return;
+  mensajes.push({ va: accion });
+  window.parent.postMessage({ tipo: 'kfc3d', accion }, '*');
+}
+window.addEventListener('message', ev => {
+  const d = ev.data;
+  if (!EN_IFRAME || ev.source !== window.parent) return;
+  if (!d || typeof d !== 'object' || d.tipo !== 'kfc3d') return;
+  mensajes.push({ llega: d.accion });
+  if (d.accion === 'activar') activar();
+  else if (d.accion === 'pausar') bucleActivo = false;
+});
+/** 'activar': portada puente, fundido a la Apertura y el foco del teclado. */
+function activar() {
+  if (enPreguntas) mostrarPreguntas(false, { repintar: false });
+  irAPaso(0, { saltarCamara: true });
+  const p = $('#portada');
+  $('#portada-seccion').textContent = TEXTOS_PORTADA.seccion;
+  $('#portada-titulo').textContent = TEXTOS_PORTADA.titulo;
+  $('#portada-pie').textContent = TEXTOS_PORTADA.pie;
+  p.classList.remove('portada--abre', 'portada--cierra', 'portada--preguntas');
+  p.hidden = false;
+  $('#barra').classList.add('barra--fuera');
+  if (!bucleActivo) { bucleActivo = true; requestAnimationFrame(bucle); }
+  window.focus();
+  requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(entrarDesdePresentacion, 300)));
+}
+
+/** ⛶ y F: abierto solo, la pone el modelo; dentro, la pide a la presentación. */
+function pantallaCompleta() {
+  if (EN_IFRAME) { avisar('pantalla-completa'); return; }
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+  else document.exitFullscreen?.();
+}
+
 /** Funde al color de fondo de la presentación y se va a ella. */
 function irAPresentacion() {
+  // Dentro del iframe, la presentación hace el fundido: solo se le avisa.
+  if (EN_IFRAME) { avisar('volver'); return; }
   const f = $('#fundido');
   f.classList.add('fundido--va');
   setTimeout(() => { location.href = PRESENTACION; }, 470);
@@ -916,8 +969,7 @@ window.addEventListener('keydown', ev => {
       irAPaso(estado.i, { saltarCamara: true });
       break;
     case 'f':
-      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
-      else document.exitFullscreen?.();
+      pantallaCompleta();
       break;
     case 'v':
       if (!puedeWebGL) break;          // sin WebGL no hay nada que alternar
@@ -941,6 +993,8 @@ window.addEventListener('keydown', ev => {
 // --- bucle ----------------------------------------------------------------
 let t0 = performance.now(), marcos = 0, ultimoFps = t0;
 function bucle(ahora) {
+  // 'pausar' (C7 · B): no se dibuja ni se pide otro fotograma hasta 'activar'.
+  if (!bucleActivo) return;
   let dibujo = false;
   if (!estado.modo2d && visor) {
     const t = (ahora - t0) / 1000;
@@ -974,13 +1028,13 @@ function bucle(ahora) {
 aplicarTema();
 aplicarModo();
 irAPaso(0, { saltarCamara: true });
-requestAnimationFrame(bucle);
+if (bucleActivo) requestAnimationFrame(bucle);
 
 // para las capturas y las mediciones automáticas
 // Si se viene de la presentación, la portada ya está pintada (lo hizo el
 // script pequeño del principio del <body>). La barra espera fuera y, en cuanto
 // el 3D ha dibujado su primer fotograma, empieza el fundido.
-if (!$('#portada').hidden) {
+if (!EN_IFRAME && !$('#portada').hidden) {
   $('#barra').classList.add('barra--fuera');
   requestAnimationFrame(() => requestAnimationFrame(() =>
     setTimeout(entrarDesdePresentacion, 300)));
@@ -1008,6 +1062,8 @@ window.__modelo = {
   /** Para las comprobaciones: el destino del botón «Presentación». */
   presentacion: PRESENTACION,
   preguntas: () => enPreguntas,
+  /** C7 · B: si va dentro de un iframe, si dibuja y qué mensajes ha cruzado. */
+  iframe: () => ({ dentro: EN_IFRAME, activo: bucleActivo, mensajes: mensajes.slice() }),
   /**
    * Dónde cae un equipo en la pantalla, en unidades del diseño. Lo usa la
    * comprobación para pulsar encima, como haría una persona.
@@ -1082,3 +1138,6 @@ window.__modelo = {
     } : null,
   },
 };
+
+// C7 · B: dentro de la presentación, se avisa de que el modelo ya cargó.
+avisar('listo');

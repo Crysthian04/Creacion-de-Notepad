@@ -9,7 +9,11 @@ const exigir = createRequire(import.meta.url);
 const { chromium } = exigir(process.env.PLAYWRIGHT_PATH ||
                             '/opt/node-tools/node_modules/playwright');
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
-const ARCHIVO = 'file://' + join(raiz, 'Modelo3D_KFC_GrupoA.html');
+// C7 · A2: sobre una copia sola en una carpeta temporal.
+import { copiaAislada, vigilarPeticiones } from './aislado.mjs';
+const COPIA = await copiaAislada(join(raiz, 'Modelo3D_KFC_GrupoA.html'));
+const ARCHIVO = COPIA.url;
+const AJENAS = [];
 
 let fallos = 0;
 const comprobar = (que, ok, detalle = '') => {
@@ -22,6 +26,7 @@ const p = await navegador.newPage({ viewport: { width: 1280, height: 720 },
                                     deviceScaleFactor: 1 });
 const errores = [];
 p.on('pageerror', e => errores.push(e.message));
+vigilarPeticiones(p, ARCHIVO, AJENAS);
 await p.goto(ARCHIVO, { waitUntil: 'load', timeout: 60000 });
 await p.waitForFunction('window.__modelo && window.__modelo.listo', { timeout: 60000 });
 await p.evaluate(() => window.__modelo.animar(false));
@@ -120,6 +125,9 @@ comprobar('ningún componente se pinta de ámbar', marcas.enAmbar === 0);
 
 console.log('\nerrores de consola: ' + (errores.length || 'ninguno'));
 if (errores.length) fallos += errores.length;
+comprobar('el navegador no pide ningún archivo además del HTML (copia aislada)',
+          AJENAS.length === 0, [...new Set(AJENAS)].slice(0, 5).join(' | '));
 await navegador.close();
+await COPIA.borrar();
 console.log('\n' + (fallos === 0 ? 'TODAS LAS COMPROBACIONES PASAN' : fallos + ' FALLAN'));
 process.exit(fallos === 0 ? 0 : 1);

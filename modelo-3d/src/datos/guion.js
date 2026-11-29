@@ -391,12 +391,17 @@ function pasoDondePasa() {
  * translúcida para verlo. La regla del tiempo es una banda en el
  * estacionamiento. Lo que se mueve (el aviso, los vehículos) es ilustrativo.
  */
-const EN_LA_NOCHE = (extra = {}) => ({
+const EN_LA_NOCHE = (extra = {}, local = {}) => ({
   sitio: true, edificio: true,
   local: { explosion: 1, sinAzotea: true, verDentro: true, alerta: ['EV-02'], parados: ['EV-02'],
-           noche: true },
+           noche: true, ...local },
   ...extra,
 });
+/**
+ * C7 · A4: de cerca, EV-02 dentro de su cámara. En el paso 2 sus ventiladores
+ * giran (todavía no hay falla); en el 3 frenan, se paran y EV-02 se pone rojo.
+ */
+const cercaDeEV02 = () => hacia('EV-02', [-0.25, 0.45, -1], 1.15);
 /**
  * El cierre: de frente, desde un poco más arriba que la fila de placas, para
  * que la fachada entera quede por encima de ellas (escena 5).
@@ -424,12 +429,15 @@ function pasosRespuesta() {
       ],
       dice: ['Una falla nocturna se descubre al día siguiente.',
              'No hay ninguna curva aquí porque no existe ningún registro de temperatura.'],
-      camara: nocheFrente(), luz: 'noche', sellos: ['declarado', 'ilustrativo'],
+      camara: cercaDeEV02(), luz: 'noche', sellos: ['declarado', 'ilustrativo'],
       ...DENTRO_DEL_LOCAL,
-      muestra: EN_LA_NOCHE({ modo: 'antes', foco: ['congelados'] }),
+      // Todavía sin falla: EV-02 en su color y con los ventiladores girando.
+      muestra: EN_LA_NOCHE({ modo: 'antes', foco: ['congelados'] },
+                           { alerta: [], parados: [], destacar: ['EV-02'] }),
+      protege: ['EV-02'],
       rotulos: [
-        { id: 'cerrado', titulo: 'Local cerrado', lineas: ['12:00 a. m. a 8:00 a. m.'],
-          origen: 'declarado', fuente: 'sección 3' },
+        { id: 'servicio', titulo: 'Local cerrado', lineas: ['12:00 a. m. a 8:00 a. m.'],
+          origen: 'declarado', fuente: 'sección 3', lado: 'izq' },
         { id: 'congelados', titulo: 'Sin alarma', lineas: ['modo M28: no existe'],
           origen: 'declarado', fuente: 'tabla 8.5' },
       ],
@@ -442,17 +450,20 @@ function pasosRespuesta() {
       ],
       dice: ['El retardo de 30 minutos es un valor de referencia de Danfoss, 2018.',
              'El aviso llega al supervisor de mantenimiento y al gerente de turno, también fuera de horario.'],
-      camara: nocheFrente(), luz: 'noche', sellos: ['propuesta', 'ilustrativo'],
+      camara: cercaDeEV02(), luz: 'noche', sellos: ['propuesta', 'ilustrativo'],
       ...DENTRO_DEL_LOCAL,
-      // El aviso SALE del local: tres anillos que suben desde EV-02.
-      muestra: EN_LA_NOCHE({ modo: 'despues', hasta: 30, foco: ['t30'], aviso: true }),
+      // De cerca: los ventiladores de EV-02 frenan y se paran (A4), y el aviso
+      // SALE del local: tres anillos que suben desde EV-02.
+      muestra: EN_LA_NOCHE({ modo: 'despues', hasta: 30, foco: ['t30'], aviso: true },
+                           { alerta: [], parados: [], paran: ['EV-02'] }),
+      protege: ['EV-02'],
       rotulos: [
         // El instante en que empieza la desviación es ILUSTRATIVO: lo que da la
         // tabla 12.5 es el criterio de alarma (corriente cero), no la hora.
-        { id: 't0', titulo: 'Minuto 0', lineas: ['Ventiladores de EV-02 parados', 'corriente cero'],
-          origen: 'propuesta', fuente: 'tabla 12.5 · M16' },
-        { id: 't30', titulo: 'Minuto 30', lineas: ['Sale el aviso'],
-          origen: 'propuesta', fuente: 'tabla 12.5' },
+        { id: 'EV-02', titulo: 'Minuto 0', lineas: ['Ventiladores de EV-02 parados', 'corriente cero'],
+          origen: 'propuesta', fuente: 'tabla 12.5 · M16', lado: 'der' },
+        { id: 'aviso', titulo: 'Minuto 30', lineas: ['Sale el aviso'],
+          origen: 'propuesta', fuente: 'tabla 12.5', lado: 'izq' },
       ],
     },
     {
@@ -664,7 +675,7 @@ export const ESCENAS = [
           'Las propiedades salen de CoolProp, fijando la presión con la temperatura de rocío.',
         ],
         usaPlano: true,
-        camara: hacia('p1', [0.35, 0.5, -1], 2.7),
+        camara: hacia('p1', [0.35, 0.5, -1], 3.0),
         protege: ['RF-01'],
         muestra: enElCircuito([0]),
         sellos: ['calculado'],
@@ -679,7 +690,7 @@ export const ESCENAS = [
         ],
         usaPlano: true,
         // El compresor está DENTRO de RF-01: los rótulos no pueden taparla.
-        camara: hacia('p2', [0.25, 0.7, -1], 2.8),
+        camara: hacia('p2', [0.25, 0.7, -1], 3.0),
         protege: ['RF-01'],
         muestra: enElCircuito([0, 1]),
         sellos: ['calculado'],

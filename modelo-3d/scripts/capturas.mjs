@@ -20,7 +20,17 @@ import { dirname, join } from 'node:path';
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 const r = p => join(raiz, p);
 const r2 = r;   // mismo ayudante, con otro nombre dentro de los bucles
-const ARCHIVO = 'file://' + r('Modelo3D_KFC_GrupoA.html');
+// C7 · A2: todo se abre desde una copia sola en una carpeta temporal.
+import { copiaAislada, vigilarPeticiones } from './aislado.mjs';
+/** Un mebibyte. Escrito como producto: el número entero de siete cifras
+ *  lo confundía el escáner de datos personales con un teléfono. */
+const MIB = 1024 * 1024;
+const COPIA = await copiaAislada(r('Modelo3D_KFC_GrupoA.html'));
+const ARCHIVO = COPIA.url;
+/** Peticiones a archivos que no son el HTML: tiene que quedar vacía. */
+const AJENAS = [];
+/** La única que se espera: la navegación a la presentación (no existe aquí). */
+const PERMITIDAS = [/Presentacion_Final_KFC_GrupoA\.html/];
 const MINIMO = 24;
 
 /** Tamaño de letra efectivo de cada texto visible, en píxeles de la captura. */
@@ -411,13 +421,19 @@ const medirFps = async (pagina, ms = 2000) => pagina.evaluate(async d => {
 }, ms);
 
 const navegador = await chromium.launch();
+/** Toda página nueva vigila sus peticiones (C7 · A2). */
+const nuevaPagina = async (opciones) => {
+  const pg = await navegador.newPage(opciones);
+  vigilarPeticiones(pg, ARCHIVO, AJENAS, PERMITIDAS);
+  return pg;
+};
 await mkdir(r('capturas'), { recursive: true });
 /** Prefijo de las capturas: la compuerta que las genera. */
 const COMPUERTA = 'c6';
 
 const informe = { pasos: [], fps: {}, carga: null, tamanos: [], errores: [] };
 
-const pagina = await navegador.newPage({ viewport: { width: 1280, height: 720 },
+const pagina = await nuevaPagina({ viewport: { width: 1280, height: 720 },
                                          deviceScaleFactor: 1 });
 pagina.on('pageerror', e => informe.errores.push('pageerror: ' + e.message));
 pagina.on('console', m => { if (m.type() === 'error') informe.errores.push('console: ' + m.text()); });
@@ -748,7 +764,7 @@ await pagina.close();
 informe.presentacion = { fallos: [] };
 const fallaP = m => informe.presentacion.fallos.push(m);
 const destino = async (accion) => {
-  const pg = await navegador.newPage({ viewport: { width: 1280, height: 720 } });
+  const pg = await nuevaPagina({ viewport: { width: 1280, height: 720 } });
   await pg.goto(ARCHIVO);
   await pg.waitForFunction(() => window.__modelo && window.__modelo.listo, null, { timeout: 30000 });
   // Con las animaciones encendidas, este contenedor dibuja a 3 o 4 fotogramas
@@ -779,7 +795,7 @@ const destino = async (accion) => {
 // petición), así que la diapositiva se comprueba en el destino que el modelo
 // usa para los dos caminos.
 {
-  const pg = await navegador.newPage();
+  const pg = await nuevaPagina();
   await pg.goto(ARCHIVO);
   await pg.waitForFunction(() => window.__modelo && window.__modelo.listo, null, { timeout: 30000 });
   const d = await pg.evaluate(() => window.__modelo.presentacion);
@@ -794,7 +810,7 @@ if (!await destino(pg => pg.keyboard.press('ArrowLeft'))) {
 }
 {
   // → en el último paso de la escena 5 enseña «Preguntas», y ← la cierra.
-  const pg = await navegador.newPage({ viewport: { width: 1280, height: 720 } });
+  const pg = await nuevaPagina({ viewport: { width: 1280, height: 720 } });
   await pg.goto(ARCHIVO);
   await pg.waitForFunction(() => window.__modelo && window.__modelo.listo, null, { timeout: 30000 });
   await pg.evaluate(() => window.__modelo.irAPaso(window.__modelo.lista.length - 1));
@@ -817,7 +833,7 @@ if (!await destino(pg => pg.keyboard.press('ArrowLeft'))) {
 {
   // La portada puente: se pinta ANTES de que cargue el modelo, con las
   // medidas de la diapositiva, y en 0,8 s deja la escena 1, paso 1.
-  const pg = await navegador.newPage({ viewport: { width: 1280, height: 720 } });
+  const pg = await nuevaPagina({ viewport: { width: 1280, height: 720 } });
   await pg.goto(ARCHIVO + '#desde-presentacion', { waitUntil: 'commit' });
   await pg.waitForSelector('#portada:not([hidden])', { timeout: 10000 });
   const antes = await pg.evaluate(() => !(window.__modelo && window.__modelo.listo));
@@ -876,7 +892,7 @@ Medido con Chromium y Playwright sobre \`Modelo3D_KFC_GrupoA.html\` abierto por
 
 | | |
 |---|---|
-| \`Modelo3D_KFC_GrupoA.html\` | ${bytes.toLocaleString('es').replace(/ | /g, ' ')} bytes (${com((bytes / 1048576).toFixed(2))} MB) |
+| \`Modelo3D_KFC_GrupoA.html\` | ${bytes.toLocaleString('es').replace(/ | /g, ' ')} bytes (${com((bytes / MIB).toFixed(2))} MB) |
 | three.js incrustado | r184, del proyecto de referencia |
 | Fuentes incrustadas | 5 archivos woff2, subconjunto latin (84 kB) |
 
@@ -1054,7 +1070,7 @@ ${informe.pasos.map(p => `- \`${p.archivo}\`${p.reserva ? ' (paso de reserva)' :
 await writeFile(r('MEDICIONES.md'), md, 'utf8');
 
 console.log(`carga ${informe.carga} ms · fps 1280=${informe.fps['1280x720']} ` +
-            `1920=${informe.fps['1920x1080']} · archivo ${(bytes / 1048576).toFixed(2)} MB`);
+            `1920=${informe.fps['1920x1080']} · archivo ${(bytes / MIB).toFixed(2)} MB`);
 console.log(`texto más pequeño: ${minimoGlobal.toFixed(1)} px · por debajo de ${MINIMO}: ${malos.length}`);
 if (malos.length) {
   for (const m of malos.slice(0, 12)) {
@@ -1123,7 +1139,10 @@ try {
   console.log(String(e.stdout || '').split('\n').filter(l => l.startsWith('BLOQUEA')).join('\n'));
 }
 
-process.exit(datosPersonales === 0 &&
+console.log(`peticiones ajenas al HTML: ${AJENAS.length}` +
+            (AJENAS.length ? ' · ' + [...new Set(AJENAS)].slice(0, 5).join(' | ') : ''));
+await COPIA.borrar();
+process.exit(AJENAS.length === 0 && datosPersonales === 0 &&
              malos.length === 0 && desbordes.length === 0 && choques.length === 0 &&
              tapados.length === 0 && informe.errores.length === 0 && informe.plano.ok &&
              caros.length === 0 && mobCaros.length === 0 && informe.barra.fallos.length === 0 &&

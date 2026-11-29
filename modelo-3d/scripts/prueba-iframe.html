@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- C7 · B3: página de PRUEBA, no es un entregable. Hace de presentación:
+     carga el modelo en un iframe, le manda 'activar' y 'pausar' y apunta los
+     mensajes que recibe. La usa scripts/prueba-iframe.mjs, que la copia junto
+     al HTML en una carpeta temporal. -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Prueba del iframe</title>
+<style>
+  body { margin: 0; font: 16px system-ui, sans-serif; background: #F6F5F0; }
+  #mandos { position: fixed; left: 8px; bottom: 8px; z-index: 2; display: flex; gap: 8px; }
+  #registro { position: fixed; right: 8px; bottom: 8px; z-index: 2; background: #fff;
+              padding: 6px 10px; max-height: 40vh; overflow: auto; }
+  iframe { position: fixed; inset: 0; width: 100vw; height: 100vh; border: 0; }
+</style>
+</head>
+<body>
+<iframe id="modelo" src="Modelo3D_KFC_GrupoA.html" title="Modelo 3D"></iframe>
+<div id="mandos">
+  <button id="activar" type="button">activar</button>
+  <button id="pausar" type="button">pausar</button>
+</div>
+<ol id="registro"></ol>
+<script>
+  // Lo que llega del modelo, en orden.
+  window.recibidos = [];
+  const modelo = document.getElementById('modelo');
+  const mandar = accion => modelo.contentWindow.postMessage({ tipo: 'kfc3d', accion }, '*');
+  document.getElementById('activar').onclick = () => mandar('activar');
+  document.getElementById('pausar').onclick = () => mandar('pausar');
+  window.mandar = mandar;
+  window.addEventListener('message', ev => {
+    if (ev.source !== modelo.contentWindow) return;
+    const d = ev.data;
+    if (!d || d.tipo !== 'kfc3d') return;
+    window.recibidos.push(d.accion);
+    const li = document.createElement('li');
+    li.textContent = d.accion;
+    document.getElementById('registro').appendChild(li);
+  });
+</script>
+</body>
+</html>

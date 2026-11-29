@@ -138,6 +138,8 @@ export function crearEscena2() {
   const geoAspas = new THREE.CircleGeometry(1, 24);
   const ventiladores = [];
   let parados = new Set();
+  let paran = new Set(), inicioParan = null;
+  const FRENADA = 2.0;     // segundos que tardan en pararse
   for (const e of PLANO.equipos.filter(x => x.donde === 'camara')) {
     const dentro = e.camara ? PLANO.camaras.find(c => c.id === e.camara) : null;
     // EV-01 y EV-03 no tienen cámara confirmada: se colocan en las dos de media
@@ -512,6 +514,12 @@ export function crearEscena2() {
       mobiliario.ponerNoche(!!muestra.noche);
       // `parados`: los ventiladores que no giran (EV-02 en la falla M16).
       parados = new Set(muestra.parados || []);
+      // `paran` (C7 · A4): giran al entrar en el paso, frenan en dos segundos
+      // y se quedan quietos; entonces el equipo se pone en rojo. Sin
+      // animaciones, quietos y en rojo desde el principio.
+      paran = new Set(muestra.paran || []);
+      inicioParan = null;
+      for (const cod of paran) if (evaporadores[cod]) evaporadores[cod].material = mats.equipoOscuro;
       // `verDentro`: la cámara de congelados translúcida aunque no esté el
       // circuito, para ver EV-02 desde fuera.
       verDentro = !!muestra.verDentro;
@@ -530,13 +538,23 @@ export function crearEscena2() {
       // mil y la franja apenas se movía.
       const dt = Math.min(0.1, t - (this._t ?? t));
       this._t = t;
-      if (!animar) return;
+      if (!animar) {
+        // Pausado: lo que frena ya está parado y en rojo.
+        for (const cod of paran) if (evaporadores[cod]) evaporadores[cod].material = mats.alerta;
+        return;
+      }
+      if (paran.size && inicioParan == null) inicioParan = t;
+      const frena = paran.size ? Math.max(0, 1 - (t - inicioParan) / FRENADA) : 1;
+      if (paran.size && frena === 0) {
+        for (const cod of paran) if (evaporadores[cod]) evaporadores[cod].material = mats.alerta;
+      }
       if (circuito.visible) {
         matAlta.map.offset.x -= 0.35 * dt;
         matBaja.map.offset.x -= 0.35 * dt;
       }
       for (const v of ventiladores) {
-        if (!parados.has(v.userData.cod)) v.rotation.z += 9 * dt;
+        if (parados.has(v.userData.cod)) continue;
+        v.rotation.z += 9 * dt * (paran.has(v.userData.cod) ? frena * frena : 1);
       }
     },
 

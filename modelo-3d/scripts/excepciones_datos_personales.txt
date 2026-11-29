@@ -17,12 +17,7 @@
 modelo-3d/CHANGELOG.md | 728 | telefono | bf6f0a64541bfe50 | huella SHA-256 del motor FDD
 modelo-3d/assets/fonts/LICENCIAS.txt | 5 | telefono | 78868e405a314f40 | años del copyright de la fuente (licencia OFL)
 modelo-3d/assets/fonts/source-serif-4-latin-400-normal.woff2 | 77 | ruta | 4ca7f2a86775b5b3 | fuente woff2 comprimida: bytes que parecen texto
-modelo-3d/scripts/build-offline.mjs | 137 | telefono | d580a92bd5f0887c | constante 1 MiB en bytes
-modelo-3d/scripts/build-offline.mjs | 138 | telefono | d580a92bd5f0887c | constante 1 MiB en bytes
-modelo-3d/scripts/build-offline.mjs | 141 | telefono | d580a92bd5f0887c | constante 1 MiB en bytes
-modelo-3d/scripts/capturas.mjs | 1057 | telefono | d580a92bd5f0887c | constante 1 MiB en bytes
 modelo-3d/scripts/capturas.mjs | 14 | ruta | e11641cc2e348643 | ruta de la herramienta Playwright del contenedor de pruebas, no un documento
-modelo-3d/scripts/capturas.mjs | 879 | telefono | d580a92bd5f0887c | constante 1 MiB en bytes
 modelo-3d/scripts/prueba-escena4.mjs | 10 | ruta | e11641cc2e348643 | ruta de la herramienta Playwright del contenedor de pruebas, no un documento
 modelo-3d/vendor/three.core.js | 11333 | telefono | dcbacebec94f2543 | three.js r184, código de terceros sin modificar: constante numérica
 modelo-3d/vendor/three.core.js | 11351 | telefono | dcbacebec94f2543 | three.js r184, código de terceros sin modificar: constante numérica
@@ -605,3 +600,4 @@ proyecto-fdd/web/datos/fdd_modelo.js | 95 | telefono | 46e54612c5a2b292 | modelo
 proyecto-fdd/web/datos/fdd_modelo.js | 95 | telefono | c3f8cda674e23a55 | modelo FDD serializado: umbral o valor de una hoja del bosque
 proyecto-fdd/web/datos/fdd_modelo.js | 95 | telefono | d25499954640e67f | modelo FDD serializado: umbral o valor de una hoja del bosque
 proyecto-fdd/web/datos/fdd_modelo.js | 95 | telefono | f20422e1772aacda | modelo FDD serializado: umbral o valor de una hoja del bosque
+modelo-3d/scripts/prueba-iframe.mjs | 13 | ruta | e11641cc2e348643 | ruta de la herramienta Playwright del contenedor de pruebas, no un documento

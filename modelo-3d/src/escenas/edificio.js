@@ -32,13 +32,16 @@
 
 import * as THREE from 'three';
 import { PLANO, MURO } from '../datos/plano.js';
+import { fusionar, cajaEn } from '../app/fusionar.js';
 
 const U = PLANO.meta.unidadesPorMetro;
 /** Metros a unidades del modelo. */
 const m = v => v * U;
 
 /** A qué altura, en metros, queda cada cosa cuando el edificio está cortado. */
-const CORTE = { fachada: 1.0, central: 1.0, esquina: 1.6, entrada: 1.6, porton: 1.6 };
+// C7 · A5: la esquina roja se corta a la altura de la fachada, como ella. A
+// 1,6 m era un bloque macizo que tapaba el área de juegos desde arriba.
+const CORTE = { fachada: 1.0, central: 1.0, esquina: 1.0, entrada: 1.6, porton: 1.6 };
 
 export function crearEdificio() {
   const raiz = new THREE.Group();
@@ -61,8 +64,10 @@ export function crearEdificio() {
     muro: new THREE.MeshStandardMaterial({ roughness: 0.95, metalness: 0 }),
     rojo: new THREE.MeshStandardMaterial({ roughness: 0.8, metalness: 0 }),
     oscuro: new THREE.MeshStandardMaterial({ roughness: 0.7, metalness: 0.1 }),
+    // Las dos caras: el panel liso de la esquina se ve desde fuera y desde
+    // dentro. Sin escribir profundidad, para que no tape lo que hay detrás.
     vidrio: new THREE.MeshStandardMaterial({ roughness: 0.15, metalness: 0.1,
-      transparent: true, opacity: 0.45 }),
+      transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false }),
     losa: new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 }),
     asfalto: new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 }),
     acera: new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 }),
@@ -172,16 +177,53 @@ export function crearEdificio() {
   //    acristalada al frente y al costado.
   const esquina = new THREE.Group();
   edificio.add(esquina);
-  const cuerpoJ = cajaBase(ANCHO_J, ALTO_J, FONDO_J, mats.rojo);
-  cuerpoJ.position.set(m(x1 - ANCHO_J / 2), 0, m(z0 + FONDO_J / 2));
+  // C7 · A3: la esquina sobresale 8 cm por el frente y por el costado. Con
+  // las caras justo en el plano del muro de la fachada, el rojo y el gris se
+  // peleaban píxel a píxel y a distancia hacían moiré.
+  const SOBRE = 0.08;
+  const cuerpoJ = cajaBase(ANCHO_J + SOBRE, ALTO_J, FONDO_J + SOBRE, mats.rojo);
+  cuerpoJ.position.set(m(x1 - ANCHO_J / 2 + SOBRE / 2), 0, m(z0 + FONDO_J / 2 - SOBRE / 2));
   cuerpoJ.castShadow = true;
   esquina.add(cuerpoJ);
-  const vidrioFrente = cajaBase(ANCHO_J - 1.6, ALTO_J - 1.6, 0.3, mats.vidrio);
-  vidrioFrente.position.set(m(x1 - ANCHO_J / 2), m(0.5), m(z0 - 0.06));
+  // C7 · A3: el vidrio es un PANEL LISO translúcido, un poco por delante de la
+  // cara roja, con pocas divisiones. Antes era una caja que atravesaba esa
+  // cara: las dos superficies se peleaban y a distancia hacían moiré.
+  const ALTO_V = ALTO_J - 1.6, FUERA = 0.15;
+  const panel = (ancho) => {
+    const g = new THREE.PlaneGeometry(m(ancho), m(ALTO_V));
+    g.translate(0, m(ALTO_V) / 2, 0);        // base en y = 0, para cortarlo
+    const p = new THREE.Mesh(g, mats.vidrio);
+    p.userData.alto = ALTO_V;
+    return p;
+  };
+  const vidrioFrente = panel(ANCHO_J - 1.6);
+  vidrioFrente.position.set(m(x1 - ANCHO_J / 2), m(0.5), m(z0 - FUERA));
   esquina.add(vidrioFrente);
-  const vidrioLado = cajaBase(0.3, ALTO_J - 1.6, FONDO_J - 1.6, mats.vidrio);
-  vidrioLado.position.set(m(x1 + 0.06), m(0.5), m(z0 + FONDO_J / 2));
+  const vidrioLado = panel(FONDO_J - 1.6);
+  vidrioLado.rotation.y = Math.PI / 2;
+  vidrioLado.position.set(m(x1 + FUERA), m(0.5), m(z0 + FONDO_J / 2));
   esquina.add(vidrioLado);
+  // Las divisiones: tres montantes al frente y uno al costado, fusionados en
+  // UNA geometría (una sola llamada de dibujo).
+  const montantes = new THREE.Mesh(fusionar([
+    ...[0.25, 0.5, 0.75].map(f => cajaEn(m(0.12), m(ALTO_V), m(0.12),
+      m(x1 - ANCHO_J + 0.8 + (ANCHO_J - 1.6) * f), m(ALTO_V / 2), m(z0 - FUERA))),
+    cajaEn(m(0.12), m(ALTO_V), m(0.12), m(x1 + FUERA), m(ALTO_V / 2), m(z0 + FONDO_J / 2)),
+  ]), mats.oscuro);
+  montantes.position.y = m(0.5);
+  montantes.userData.alto = ALTO_V;
+  esquina.add(montantes);
+  // En el corte de maqueta la esquina deja de ser un bloque macizo: se queda
+  // en dos muros bajos (frente y costado) y se ve el área de juegos por dentro.
+  const muretesJ = new THREE.Mesh(fusionar([
+    cajaEn(m(ANCHO_J + SOBRE), m(1), m(MURO + SOBRE), m(x1 - ANCHO_J / 2 + SOBRE / 2), m(0.5), m(z0 + MURO / 2 - SOBRE / 2)),
+    // Del costado, solo la piel de fuera: por dentro está el muro derecho del
+    // edificio, entero, y compartir su cara volvía a hacer dientes de sierra.
+    cajaEn(m(SOBRE), m(1), m(FONDO_J + SOBRE), m(x1 + SOBRE / 2), m(0.5), m(z0 + FONDO_J / 2 - SOBRE / 2)),
+  ]), mats.rojo);
+  muretesJ.userData.alto = 1;
+  muretesJ.visible = false;
+  esquina.add(muretesJ);
   // El pretil de la esquina, que la remata por encima del resto.
   const pretilJ = caja(ANCHO_J + 0.3, PRETIL, FONDO_J + 0.3, mats.rojo);
   pretilJ.position.set(m(x1 - ANCHO_J / 2), m(ALTO_J + PRETIL / 2), m(z0 + FONDO_J / 2));
@@ -303,9 +345,13 @@ export function crearEdificio() {
     // reconozca que estamos dentro del local.
     cortarA(muros.fachada, CORTE.fachada);
     cortarA(cuerpoC, CORTE.central);
-    cortarA(cuerpoJ, CORTE.esquina);
+    // La esquina: maciza con el edificio cerrado; cortada, solo sus muretes.
+    cuerpoJ.visible = !abierto;
+    muretesJ.visible = abierto;
+    cortarA(muretesJ, CORTE.esquina);
     cortarA(vidrioFrente, CORTE.esquina - 0.5);
     cortarA(vidrioLado, CORTE.esquina - 0.5);
+    cortarA(montantes, CORTE.esquina - 0.5);
     cortarA(puerta, CORTE.entrada);
     for (const o of entrada.children) if (o.userData.alto === 3.3) cortarA(o, CORTE.entrada);
     cortarA(hoja, CORTE.porton);

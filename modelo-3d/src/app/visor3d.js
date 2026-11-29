@@ -120,7 +120,18 @@ export function crearVisor(lienzo, { alPerderContexto } = {}) {
   // cambio de paso, de tema o de luz. Permite que con las animaciones apagadas
   // el visor no dibuje nada, que es la salida si la laptop va justa.
   let pendiente = true;
+  /**
+   * C7 · A4: el zoom mínimo era fijo en 3 unidades y recortaba en silencio
+   * cualquier cámara más cercana (la de EV-02 se quedaba lejos). Ahora el
+   * mínimo nunca pasa de la distancia que pide el paso.
+   */
+  function ajustarMinimo(destino) {
+    const d = Math.hypot(destino.pos[0] - destino.mira[0], destino.pos[1] - destino.mira[1],
+                         destino.pos[2] - destino.mira[2]);
+    controles.minDistance = Math.min(3, d * 0.95);
+  }
   function irA(destino, ms = 900) {
+    ajustarMinimo(destino);
     const desdePos = camara.position.clone();
     const desdeMira = controles.target.clone();
     const haciaPos = new THREE.Vector3(...destino.pos);
@@ -130,6 +141,7 @@ export function crearVisor(lienzo, { alPerderContexto } = {}) {
     pendiente = true;
   }
   function colocarYa(destino) {
+    ajustarMinimo(destino);
     viaje = null;
     pendiente = true;
     camara.position.set(...destino.pos);

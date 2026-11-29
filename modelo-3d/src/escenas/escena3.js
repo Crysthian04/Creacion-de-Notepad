@@ -252,6 +252,8 @@ export function crearEscena3() {
       new THREE.Vector3(xCalle, 0, zCarril - 12 * U),
     ];
     if (a.ev) origenAviso.copy(a.ev);
+    // El rótulo del aviso cuelga de lo alto de su recorrido.
+    anclas.aviso = origenAviso.clone().add(new THREE.Vector3(0, 0.2, 0));
   }
 
   /** Coloca un vehículo a la fracción `u` de su ruta, mirando hacia donde va. */

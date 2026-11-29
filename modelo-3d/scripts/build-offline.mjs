@@ -13,6 +13,9 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+/** Un mebibyte. Escrito como producto: el número entero de siete cifras
+ *  lo confundía el escáner de datos personales con un teléfono. */
+const MIB = 1024 * 1024;
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 const r = p => join(raiz, p);
@@ -65,6 +68,14 @@ if (!html.includes(marcaMotor)) throw new Error('falta la marca MOTOR-FDD en ind
 html = html.replace(marcaMotor, motor
   .map(m => `<script>\n// ===== ${m.f} · sha256 ${m.sha} =====\n${m.txt}\n</script>`)
   .join('\n'));
+// C7 · A1: las etiquetas de desarrollo que cargan el motor desde
+// ../proyecto-fdd/ se QUITAN. Antes se quedaban detrás de las copias en
+// línea: desde el repositorio cargaban encima de ellas, y en la carpeta de la
+// sustentación daban tres errores de archivo no encontrado.
+const antesMotor = html.length;
+html = html.replace(/<!-- En desarrollo el motor se carga[\s\S]*?-->\s*/, '');
+html = html.replace(/<script src="\.\.\/proyecto-fdd\/entrega_3d\/fdd-[\w-]+\.js"><\/script>\s*/g, '');
+if (html.length === antesMotor) throw new Error('no se encontraron las etiquetas de desarrollo del motor');
 
 // --- las fuentes, a data URI -----------------------------------------------
 const fuentes = [...html.matchAll(/url\("(assets\/fonts\/[^"]+\.woff2)"\)/g)];
@@ -132,13 +143,17 @@ const redes = [...html.matchAll(/(?:src|href)\s*=\s*["']\s*(https?:)?\/\//gi),
                ...html.matchAll(/url\(\s*["']?\s*(?:https?:)?\/\//gi)];
 if (redes.length) fallos.push(`${redes.length} referencia(s) de red en src/href/url()`);
 if (html.includes('assets/fonts/')) fallos.push('alguna fuente quedó sin incrustar');
+// C7 · A1: el archivo no pide NADA de fuera: ni scripts, ni hojas, ni imágenes.
+const externos = [...html.matchAll(/<(?:script|link|img|iframe)\b[^>]*\b(?:src|href)\s*=\s*["'](?!data:|#)[^"']+["']/gi)];
+if (externos.length) fallos.push(`${externos.length} etiqueta(s) que cargan un archivo de fuera: ` +
+  externos.map(m => m[0].slice(0, 80)).join(' | '));
 
 await writeFile(r(SALIDA), html, 'utf8');
-const mb = (Buffer.byteLength(html, 'utf8') / 1048576).toFixed(2);
-console.log(`${SALIDA}  ${mb} MB  (paquete ${(paquete.length / 1048576).toFixed(2)} MB, ` +
+const mb = (Buffer.byteLength(html, 'utf8') / MIB).toFixed(2);
+console.log(`${SALIDA}  ${mb} MB  (paquete ${(paquete.length / MIB).toFixed(2)} MB, ` +
             `${fuentes.length} fuentes incrustadas)`);
 for (const m of motor) {
-  console.log(`  motor ${m.f.padEnd(20)} ${(m.txt.length / 1048576).toFixed(2)} MB  sha256 ${m.sha}`);
+  console.log(`  motor ${m.f.padEnd(20)} ${(m.txt.length / MIB).toFixed(2)} MB  sha256 ${m.sha}`);
 }
 if (fallos.length) {
   console.error('COMPROBACIONES FALLIDAS:');
