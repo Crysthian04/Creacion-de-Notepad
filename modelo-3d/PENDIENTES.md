@@ -168,3 +168,18 @@ mano.
    una huella de nombre en dos líneas. No se tocan: no es de este proyecto.
 3. **Un clon nuevo del repositorio no trae los ganchos activados**: hay que
    correr `git config core.hooksPath modelo-3d/.githooks` una vez.
+
+## 11. Después de C6 · puntos 5 y 6, y ajustes C
+
+1. **Carga: entre 2,9 y 3,5 s** en este contenedor según la pasada, con un
+   tope de 3 s. Hay que medirla en la laptop de la sustentación. Si no
+   alcanza, la portada puente ya tapa la espera.
+2. **El paso del COP no lleva el esquema como recuadro.** Era opcional; el
+   esquema sigue en la vista 2D.
+3. **Los ventiladores de EV-02 parados no se distinguen en el plano general
+   de la escena 3**, que tiene que enseñar también la banda y el
+   estacionamiento: se ve EV-02 en rojo, y el rótulo del minuto 0 lo dice. De
+   cerca se ven en las escenas 1 y 2.
+4. **Escena 4 sigue en 145 de 150 llamadas de dibujo.** El mobiliario (D) no
+   entra en el edificio de fondo de la escena 4.
+

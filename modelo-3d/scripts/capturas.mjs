@@ -413,7 +413,7 @@ const medirFps = async (pagina, ms = 2000) => pagina.evaluate(async d => {
 const navegador = await chromium.launch();
 await mkdir(r('capturas'), { recursive: true });
 /** Prefijo de las capturas: la compuerta que las genera. */
-const COMPUERTA = 'c5a';
+const COMPUERTA = 'c6';
 
 const informe = { pasos: [], fps: {}, carga: null, tamanos: [], errores: [] };
 

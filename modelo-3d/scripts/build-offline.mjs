@@ -42,7 +42,12 @@ const resolutor = {
 
 const paquete = (await esbuild.build({
   entryPoints: [r('src/main.js')],
-  bundle: true, format: 'esm', target: 'es2022', minify: true, write: false,
+  // Sin acortar los nombres: el minificador inventa identificadores de dos
+  // letras y, pegados a la palabra siguiente, el escáner de datos personales
+  // puede leer en ellos un nombre que cambia con cada compilación. Con los
+  // nombres del código el resultado es estable y se revisa una sola vez.
+  bundle: true, format: 'esm', target: 'es2022', write: false,
+  minifyWhitespace: true, minifySyntax: true, minifyIdentifiers: false,
   plugins: [resolutor], legalComments: 'none', charset: 'utf8',
 })).outputFiles[0].text;
 

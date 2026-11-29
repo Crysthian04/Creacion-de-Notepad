@@ -396,6 +396,18 @@ const EN_LA_NOCHE = (extra = {}) => ({
   local: { explosion: 1, sinAzotea: true, verDentro: true, alerta: ['EV-02'], parados: ['EV-02'] },
   ...extra,
 });
+/**
+ * El cierre: de frente, desde un poco más arriba que la fila de placas, para
+ * que la fachada entera quede por encima de ellas (escena 5).
+ */
+const cierreDeFrente = () => hacia('fila', [0, Math.tan(INCLINACION_CIERRE), -1], 8.0);
+/**
+ * Cuánto mira hacia abajo la cámara del cierre. Las placas se inclinan hacia
+ * atrás lo mismo (escena 5): quedan paralelas a la pantalla y sus letras no se
+ * tuercen. Derechas, las de los lados salían en cursiva por la perspectiva.
+ */
+export const INCLINACION_CIERRE = Math.atan(0.58);
+
 /** Desde el estacionamiento, de frente y un poco alto: fachada y banda. */
 // Función y no constante: `hacia` se define más abajo en el módulo.
 const nocheFrente = () => hacia('estacionamiento', [-0.12, 0.62, -1], 6.4);
@@ -522,7 +534,7 @@ function pasosCierre() {
         'Cada cifra en pantalla llevaba su sello de origen; lo que el informe no da decía «no disponible».',
       ],
       dice: ['Los sellos son placa, declarado, calculado, simulado, estimado, propuesta, ilustrativo y no disponible.'],
-      camara: 'cierre_general', sellos: ['placa', 'declarado', 'calculado', 'simulado'],
+      camara: cierreDeFrente(), sellos: ['placa', 'declarado', 'calculado', 'simulado'],
       muestra: { hasta: 4 },
       // Sin rótulos: cuatro tarjetas en fila no caben en la zona libre y se
       // apilaban encima de las placas. Las cuatro escenas las nombra el panel,
@@ -536,7 +548,7 @@ function pasosCierre() {
       ],
       dice: ['Es una propuesta del grupo, no un dato del sitio.',
              'El modelo no sustituye al plan: lo enseña.'],
-      camara: 'cierre_uso', sellos: ['propuesta'],
+      camara: cierreDeFrente(), sellos: ['propuesta'],
       muestra: { hasta: 4, foco: ['p1', 'p2', 'p3', 'p4'] },
       rotulos: [
         { id: 'uso', titulo: 'Uso del modelo',
@@ -827,8 +839,6 @@ export const CAMARAS = {
   // cámaras del cierre se corren con ellas. Se mira desde el estacionamiento,
   // igual que en el primer paso de la escena 2: por detrás, el edificio es un
   // paño gris; por delante tiene banda, entrada y esquina de vidrio.
-  cierre_general: { pos: [-6.4, 2.45, -14.6], mira: [-0.6, 1.25, -7.2] },
-  cierre_uso:     { pos: [-6.0, 2.35, -14.0], mira: [-0.6, 1.22, -7.2] },
 };
 
 /** Lista plana de pasos: [{escena, paso, iEscena, iPaso}] para → y ←. */

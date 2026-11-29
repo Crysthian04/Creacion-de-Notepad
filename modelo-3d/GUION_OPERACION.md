@@ -90,7 +90,7 @@ ajustan con los que mida el ensayo.
 ### 0:48 · Punto 3 · líquido  ·  11 s
 
 **En pantalla:**
-- El condensador de la azotea entrega el calor al aire exterior.
+- El condensador de RF-01, en la azotea, entrega el calor al aire exterior.
 - El refrigerante sale líquido y subenfriado, a 40,02 °C.
 - El condensador rechaza 139,76 kJ/kg.
 

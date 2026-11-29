@@ -8,6 +8,48 @@ nueva y la vieja se queda donde está.
 
 ---
 
+## C6 · puntos 5 y 6, y ajustes C
+
+Plazo: lunes 30, 10:00. Commits parciales `08489cf` (punto 5) y `42d3449`
+(punto 6); este cierra los ajustes C y la documentación.
+
+| # | qué se hizo |
+|---|---|
+| 5.1 | **Escena 1 sobre el recorrido real.** El esquema grande ya no se mete en la habitación. Los puntos 1 a 4 están en las máquinas: 1 y 2 en el compresor de RF-01 (azotea), 3 a la salida de su condensador y 4 tras la válvula, a la entrada de EV-02 en la cámara de congelados. Todo a tamaño real, con la escala del local |
+| 5.2 | **El refrigerante fluye.** Dos tubos (líquido en rojo, alta; succión en azul, baja) con una franja que corre en el sentido del flujo. La cámara de congelados se vuelve translúcida mientras se enseña el circuito |
+| 5.3 | **La cámara se acerca a cada punto** (pasos 3 a 6, cámaras colgadas de las anclas `p1` a `p4`). Los pasos 2 y 7 enseñan el circuito entero, de RF-01 a EV-02 (ancla `circuito`) |
+| 5.4 | **Sello del recorrido**: «Ilustrativo · el trazado real llega con el plano». El circuito es una zona protegida: ningún rótulo lo tapa. Las cifras de los puntos siguen siendo las de la tabla 5.2 |
+| 5.5 | El esquema del ciclo sigue en la vista 2D, sin cambios. **No** se metió como recuadro en el paso del COP: queda opcional |
+| 6.1 | **Escena 3 de noche, dentro del edificio** (pasos 1 a 5): local a oscuras, EV-02 en rojo y con sus **ventiladores parados**, cámara de congelados translúcida. Los evaporadores tienen ahora dos ventiladores genéricos que giran; los de EV-02 no |
+| 6.2 | **El aviso sale del local**: tres anillos que suben desde EV-02 (paso 3) |
+| 6.3 | **Llega un vehículo genérico del contratista** al estacionamiento (paso 4) y **el congelado se va en otro**, del portón a la calle (paso 5). Sin marcas ni letras; recorridos sacados de las anclas del edificio y del plano |
+| 6.4 | **La línea de tiempo es una banda** dentro del cuadro, en el estacionamiento, con los minutos y sus fuentes como antes. Lo animado lleva el sello «Ilustrativo» |
+| 6.5 | La vista 2D de esos pasos conserva la línea de tiempo |
+| C1 | **Cierre**: las cuatro placas en fila, bajas, en el borde del estacionamiento; cámara de frente y un poco más alta. La fachada entera queda por encima. Las placas se inclinan hacia atrás lo mismo que mira la cámara: derechas, las de los lados salían en cursiva por la perspectiva. Las cuatro salen del mismo tamaño |
+| C2 | **«Preguntas»**: encabezado con el estilo de la portada, debajo de la barra; detrás, el edificio entero girando muy despacio (una vuelta cada ~105 s); la barra sigue a la vista y cualquier botón lleva a su escena y cierra la tarjeta; ← la cierra |
+
+### Arreglos que salieron por el camino
+
+| qué | por qué |
+|---|---|
+| El flujo del circuito casi no se movía | `actualizar` recibe el tiempo en segundos y se dividía otra vez entre mil |
+| Un rótulo con la misma clave y otro texto conservaba el texto viejo | En la escena 3, «Cámara de congelados» del paso 1 seguía en el paso 2, que dice «Sin alarma». Ahora se rehace si cambia |
+| Un punto de anclaje cruzaba por debajo de la barra | Solo mientras la cámara viaja entre pasos. Un punto bajo la barra no señala nada: se esconde |
+| El panel FDD desbordaba ~20 px en un paso de tres lecturas | Cuando el reloj no resuelve una sola llamada sale la línea «media de 50 repeticiones», y eso depende de la máquina. Se recuperan 20 px (casillas de votos de 13 a 10 px y menos hueco). La línea se sigue viendo |
+| **El escáner saltó en el HTML** | Un identificador de dos letras inventado por el minificador, pegado a la palabra siguiente, daba la huella de un nombre. Un nombre no se exceptúa: el paquete se construye ahora **sin acortar identificadores** (espacios y sintaxis sí). El resultado ya no cambia de nombres con cada compilación. Cuesta 0,21 MB (9,41 → 9,62 MB) |
+| Tres excepciones de la constante de 1 MiB | `build-offline.mjs` creció cinco líneas: 132/133/136 pasan a 137/138/141, a mano porque son ambiguas |
+
+### Medido
+
+| | |
+|---|---|
+| Coste por escena (llamadas / triángulos) | e1 88 / 7 682 · e2 85 / 1 274 · e3 83 / 3 406 · e4 145 / 16 454 · e5 61 / 718 (tope 150 / 60 000) |
+| Texto más pequeño | 24,0 px |
+| Desbordes, choques, tapados por el panel | 0, 0, 0 |
+| Barra | 93 comprobaciones, todas pasan |
+| Carga | 2 915 a 3 501 ms según la pasada (tope 3 000): **no se cumple siempre**, ver PENDIENTES |
+| Datos personales | limpio |
+
 ## C6 · B — bloqueo de datos personales
 
 Va antes que cualquier otro commit. El escáner anterior no comprobaba nombres,

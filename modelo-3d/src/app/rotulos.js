@@ -97,8 +97,13 @@ export function crearRotulos(capa) {
         v.copy(a).project(camara);
         const px = (v.x * 0.5 + 0.5) * ancho;
         const py = (-v.y * 0.5 + 0.5) * alto;
+        // Un punto que cae debajo de la BARRA (la zona vedada pegada arriba)
+        // no señala nada visible: pasa solo mientras la cámara viaja entre
+        // pasos, y el punto quedaba encima de los botones. Se esconde.
+        const bajoLaBarra = VEDADAS.some(z => z.y <= 1 &&
+          px >= z.x && px <= z.x + z.w && py >= z.y && py <= z.y + z.h);
         const dentro = v.z < 1 && px > -260 && px < ancho + 260 &&
-                       py > -160 && py < alto + 160;
+                       py > -160 && py < alto + 160 && !bajoLaBarra;
         reg.el.style.display = dentro ? '' : 'none';
         if (!dentro) continue;
 

@@ -315,7 +315,12 @@
      clase, confianza y la línea de «media de 50 repeticiones»). */
   .escenario--fdd .fdd__h { margin-bottom: 4px; }
   .escenario--fdd .fdd__lista { gap: 5px; }
-  .escenario--fdd .fdd__votos { margin-bottom: 3px; }
+  .escenario--fdd .fdd__votos { margin-bottom: 3px; gap: 2px; }
+  /* C6: la línea de «media de 50 repeticiones» sale o no según el reloj de la
+     máquina; cuando salía en un paso de tres lecturas, el panel desbordaba
+     unos 20 px. Se recuperan aquí: casillas de 13 a 10 px y menos hueco. */
+  .escenario--fdd .fdd__voto { height: 10px; }
+  .escenario--fdd #fdd { gap: 8px; }
   .escenario--fdd #panel-frases { gap: 8px; }
   .escenario--fdd .frase { line-height: 1.12; }
   .escenario--fdd .fdd__tarjeta { padding: 5px 16px; }
@@ -393,6 +398,19 @@
     position: absolute; left: 120px; top: 200px;
     font-family: 'Manrope', system-ui, sans-serif; font-size: 28px; color: #52616A;
   }
+  /* «Preguntas»: sin fondo (detrás gira el edificio), el encabezado bajo la
+     barra sobre una banda clara, y sin panel, franja ni rótulos. */
+  .portada--preguntas .portada__fondo { display: none; }
+  .portada--preguntas .portada__encabezado {
+    height: 190px;
+    background: linear-gradient(to bottom, rgba(246,245,240,.94) 0,
+                rgba(246,245,240,.94) 150px, rgba(246,245,240,0) 190px);
+  }
+  .portada--preguntas .portada__seccion { top: 32px; }
+  .portada--preguntas .portada__titulo { top: 72px; }
+  body.en-preguntas #panel, body.en-preguntas #franja,
+  body.en-preguntas #rotulo-fijo, body.en-preguntas #capa-rotulos,
+  body.en-preguntas #ficha { visibility: hidden; }
   /* La barra entra mientras el encabezado se va. */
   #barra { transition: transform .45s ease, opacity .45s ease; }
   #barra.barra--fuera { transform: translateY(-110%); opacity: 0; }

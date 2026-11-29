@@ -381,6 +381,8 @@ function origenesDe(e = actual()) {
 }
 
 function irAPaso(i, { saltarCamara = false } = {}) {
+  // Saltar a un paso desde «Preguntas» (la barra, una tecla) la cierra.
+  if (enPreguntas) mostrarPreguntas(false, { repintar: false });
   const antes = estado.i;
   estado.i = Math.max(0, Math.min(i, lista.length - 1));
   // Al cambiar de paso se vuelve a «con ruido»: R es un apaño para enseñar una
@@ -594,14 +596,59 @@ function entrarDesdePresentacion() {
 }
 
 /** La tarjeta final, con el estilo de la portada. */
-function mostrarPreguntas(si) {
+/**
+ * «Preguntas»: el encabezado con el estilo de la portada, justo debajo de la
+ * barra; detrás, el edificio entero girando muy despacio; la barra sigue a la
+ * vista para saltar a cualquier escena (y al hacerlo se cierra). ← la cierra.
+ * `repintar: false` la cierra sin volver a pintar el paso: lo usa irAPaso,
+ * que va a pintar otro.
+ */
+function mostrarPreguntas(si, { repintar = true } = {}) {
   const p = $('#portada');
+  const estaba = enPreguntas;
   enPreguntas = si;
   $('#portada-seccion').textContent = TEXTOS_PORTADA.seccion;
   $('#portada-titulo').textContent = si ? 'Preguntas' : TEXTOS_PORTADA.titulo;
   $('#portada-pie').textContent = si ? '' : TEXTOS_PORTADA.pie;
   p.classList.remove('portada--abre', 'portada--cierra');
+  p.classList.toggle('portada--preguntas', si);
+  document.body.classList.toggle('en-preguntas', si);
+  // El encabezado baja lo que mide la barra (medido, no escrito).
+  p.querySelector('.portada__encabezado').style.top =
+    si ? `${($('#barra').offsetHeight || 0) + 12}px` : '';
   p.hidden = !si;
+  if (si) {
+    for (const n of [1, 2, 3, 4, 5]) { const m = moduloDe(n); if (m) m.raiz.visible = false; }
+    if (edificio) {
+      edificio.raiz.visible = true;
+      edificio.mostrar({ corte: 0, atenuado: false, torres: true });
+    }
+    rotulos.definir([]);
+    if (visor) {
+      visor.aplicarLuz('dia', tema());
+      visor.desplazar(0, 0, 1);       // sin panel: el edificio, centrado
+      orbitaPreguntas(0);
+    }
+  } else if (estaba && repintar) {
+    irAPaso(estado.i, { saltarCamara: true });
+  }
+}
+
+/**
+ * La cámara de «Preguntas»: da la vuelta al edificio, muy despacio. Radio y
+ * altura salen del tamaño del edificio en el plano; arranca de frente a la
+ * fachada (lado del estacionamiento, z negativo).
+ */
+let anguloPreguntas = 0;
+function orbitaPreguntas(dt) {
+  if (!visor || !edificio) return;
+  anguloPreguntas += dt * 0.06;          // una vuelta cada ~105 s
+  const U = PLANO.meta.unidadesPorMetro;
+  const R = PLANO.exterior.largo.m * U * 1.55;
+  const c = edificio.anclas.azoteaEdificio;
+  const a = anguloPreguntas;
+  visor.colocarYa({ pos: [c.x + Math.sin(a) * R, c.y + R * 0.42, c.z - Math.cos(a) * R],
+                    mira: [c.x, c.y * 0.4, c.z] });
 }
 
 /** ← en el primer paso vuelve a la presentación; si no, paso anterior. */
@@ -902,6 +949,8 @@ function bucle(ahora) {
     if (escena3 && escena3.raiz.visible) escena3.actualizar(t, estado.animar);
     if (escena5 && escena5.raiz.visible) escena5.actualizar(t, estado.animar);
     if (escena4 && escena4.raiz.visible) escena4.actualizar(t, estado.animar);
+    if (enPreguntas && estado.animar) orbitaPreguntas(Math.min(0.1, t - (bucle.tPrev ?? t)));
+    bucle.tPrev = t;
     dibujo = visor.dibujar(ahora, estado.animar);
     if (dibujo) {
       const c = $('#lienzo3d');

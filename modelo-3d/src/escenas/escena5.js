@@ -6,21 +6,32 @@
 // una propuesta nuestra y no un dato del sitio.
 
 import * as THREE from 'three';
-import { ESCENAS } from '../datos/guion.js';
+import { ESCENAS, INCLINACION_CIERRE } from '../datos/guion.js';
+import { PLANO } from '../datos/plano.js';
 
 /** Las cuatro escenas del recorrido, en orden. La palabra de cada placa sale
  *  del guion (`corto`), que es también la del botón de la barra: una sola. */
 const PLACAS = ESCENAS.filter(e => e.n <= 4)
   .map(e => ({ id: 'p' + e.n, n: e.n, palabra: e.corto }));
-const PASO = 2.05;
 /**
- * Dónde se plantan las placas: delante de la FACHADA, en el estacionamiento
- * (z negativo). Detrás del edificio solo se ve el muro del fondo, que es un
- * paño gris; por delante se ven la banda roja, la entrada y la esquina
- * acristalada, que es lo que hace reconocible el local.
+ * Dónde se plantan las placas: EN FILA SOBRE EL ESTACIONAMIENTO, bajas,
+ * delante de la fachada. La cámara del cierre mira de frente y desde un poco
+ * más arriba, así que la fachada entera queda por ENCIMA de la fila y las
+ * cuatro placas salen del mismo tamaño en pantalla. Antes iban en diagonal,
+ * altas y en la calle: tapaban el edificio y «1 Ciclo» y «2 Local» salían
+ * pequeñas y lejanas.
+ *
+ * La profundidad sale del plano (fondo del edificio y estacionamiento), no de
+ * un número escrito aquí: el 0,95 es «en el borde del estacionamiento que da
+ * a la acera, contando desde la fachada». Más cerca de la fachada, la fila
+ * tapaba la parte baja del local.
  */
-const DELANTE = -8.0;
-const ANCHO = 1.8, ALTO = 1.2;   // de cada placa, en unidades
+const U = PLANO.meta.unidadesPorMetro;
+const DELANTE = -(PLANO.exterior.fondo.m / 2 + PLANO.exterior.estacionamiento.m * 0.95) * U;
+const ANCHO = 1.6, ALTO = ANCHO / 1.5;   // de cada placa, en unidades (lienzo 3:2)
+const PASO = ANCHO + 0.15;
+/** Altura del centro de cada placa: la base (con su canto) toca el suelo. */
+const Y_PLACA = (ALTO / 2 + 0.16) * Math.cos(INCLINACION_CIERRE);
 
 export function crearEscena5() {
   const raiz = new THREE.Group();
@@ -54,23 +65,26 @@ export function crearEscena5() {
     g.fillRect(0, H - 54, W, 54);
     g.textAlign = 'center';
     g.fillStyle = tema.tarjetaTexto;
-    g.font = '700 300px Manrope, sans-serif';
+    g.font = '700 270px Manrope, sans-serif';
     g.textBaseline = 'alphabetic';
-    g.fillText(String(p.n), W / 2, 330);
-    // La palabra se encoge si no cabe: «Respuesta» es la más larga.
-    let cuerpo = 170;
+    g.fillText(String(p.n), W / 2, 290);
+    // La palabra se encoge si no cabe: «Respuesta» es la más larga. Empieza
+    // más grande que antes: con las placas más bajas, «Ciclo» salía chica.
+    let cuerpo = 230;
     g.font = `600 ${cuerpo}px Manrope, sans-serif`;
-    while (g.measureText(p.palabra).width > W - 80 && cuerpo > 90) {
+    while (g.measureText(p.palabra).width > W - 60 && cuerpo > 90) {
       cuerpo -= 6;
       g.font = `600 ${cuerpo}px Manrope, sans-serif`;
     }
-    g.fillText(p.palabra, W / 2, 520);
+    g.fillText(p.palabra, W / 2, 545);
   }
 
   const placas = {};
   PLACAS.forEach((p, i) => {
     const g = new THREE.Group();
-    g.position.set((i - (PLACAS.length - 1) / 2) * PASO, 1.6, 0);
+    g.position.set((i - (PLACAS.length - 1) / 2) * PASO, Y_PLACA, 0);
+    // Inclinada hacia atrás (hacia la fachada) lo mismo que mira la cámara.
+    g.rotation.x = -INCLINACION_CIERRE;
     const cuerpo = new THREE.Mesh(new THREE.BoxGeometry(ANCHO, ALTO, 0.22), mats.placa);
     cuerpo.castShadow = true;
     cuerpo.receiveShadow = true;
@@ -98,9 +112,13 @@ export function crearEscena5() {
     // Las anclas se proyectan en coordenadas de MUNDO: llevan el adelanto.
     // La media vuelta cambia el signo de x en coordenadas de mundo.
     anclas[p.id] = new THREE.Vector3(
-      -(i - (PLACAS.length - 1) / 2) * PASO, 1.6 + ALTO / 2 + 0.25, DELANTE);
+      -(i - (PLACAS.length - 1) / 2) * PASO, Y_PLACA + ALTO / 2 + 0.25, DELANTE);
   });
-  anclas.uso = new THREE.Vector3(0, 1.6 - ALTO / 2 - 0.35, DELANTE - 0.4);
+  // La línea del uso cuelga de debajo de la fila, en el borde del
+  // estacionamiento: su tarjeta abre hacia abajo, sin tapar la fachada.
+  anclas.uso = new THREE.Vector3(0, 0.1, DELANTE - 0.4);
+  // El centro de la fila: de él cuelga la cámara del cierre.
+  anclas.fila = new THREE.Vector3(0, Y_PLACA, DELANTE);
 
   let foco = new Set();
 

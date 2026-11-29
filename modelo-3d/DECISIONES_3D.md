@@ -614,3 +614,26 @@ modelo tarda unos tres segundos en cargar.
 
 **La presentación nunca entra aquí.** Lleva datos personales. El modelo solo
 sabe su nombre de archivo y su diapositiva, y `.gitignore` la deja fuera.
+
+### C6 · puntos 5 y 6, y ajustes C
+
+**El ciclo se cuenta sobre las máquinas, no sobre un esquema.** El esquema
+grande no cabe en una habitación sin mentir sobre la escala. Los puntos 1 a 4
+van donde están: RF-01 en la azotea, EV-02 en la cámara. El trazado de las
+líneas es ilustrativo hasta que llegue el plano, y el sello lo dice.
+
+**La escena 3 pasa de noche y en el sitio.** Lo que se mueve (el aviso, los
+dos vehículos) no es un dato: es ilustrativo y lleva el sello. Los minutos y
+sus fuentes siguen siendo los del informe. Los vehículos son cajas con ruedas,
+sin marcas, sin letras y sin copiar ninguno de las fotos.
+
+**Nada de coordenadas escritas a mano.** Los recorridos de los vehículos, la
+banda del tiempo y la fila de placas salen de las anclas del edificio y de las
+medidas del plano (fondo, estacionamiento, retiro). Las cámaras nuevas cuelgan
+de anclas (`circuito`, `p1`–`p4`, `estacionamiento`, `fila`).
+
+**El paquete no acorta los nombres.** El minificador inventa identificadores y,
+pegados a la palabra siguiente, pueden dar la huella de un nombre; el escáner no
+deja exceptuar nombres, y con razón. Construir sin acortar identificadores hace
+el resultado estable a cambio de 0,21 MB.
+

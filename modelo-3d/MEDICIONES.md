@@ -1,4 +1,4 @@
-# Mediciones — compuerta C5A
+# Mediciones — compuerta C6
 
 Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 `file://`, sin servidor y sin red. Lo genera `scripts/capturas.mjs`.
@@ -7,7 +7,7 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| `Modelo3D_KFC_GrupoA.html` | 9.867.383 bytes (9,41 MB) |
+| `Modelo3D_KFC_GrupoA.html` | 10.084.879 bytes (9,62 MB) |
 | three.js incrustado | r184, del proyecto de referencia |
 | Fuentes incrustadas | 5 archivos woff2, subconjunto latin (84 kB) |
 
@@ -15,7 +15,7 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| Tiempo hasta que la escena responde | **3371 ms** |
+| Tiempo hasta que la escena responde | **3501 ms** |
 | Presupuesto del prompt | menos de 3 000 ms |
 | Veredicto | **NO cumple** |
 
@@ -76,7 +76,7 @@ visible y se multiplica su `font-size` por la escala del escenario (y por la del
 
 | | |
 |---|---|
-| Textos medidos | 7184 en 147 pantallas |
+| Textos medidos | 7187 en 147 pantallas |
 | Texto más pequeño encontrado | **24,0 px** |
 | Por debajo de 24 px | **ninguno** |
 
@@ -167,44 +167,44 @@ Ninguno.
 38 pasos en tema claro, las escenas 1 y 4 también en oscuro, más la
 vista 2D de respaldo (2 temas) y la ayuda. Todas a 1280 × 720, en `capturas/`.
 
-- `c5a-e1p1-claro.png`
-- `c5a-e1p2-claro.png`
-- `c5a-e1p3-claro.png`
-- `c5a-e1p4-claro.png`
-- `c5a-e1p5-claro.png`
-- `c5a-e1p6-claro.png`
-- `c5a-e1p7-claro.png`
-- `c5a-e2p1-claro.png`
-- `c5a-e2p2-claro.png`
-- `c5a-e2p3-claro.png`
-- `c5a-e2p4-claro.png`
-- `c5a-e2p5-claro.png`
-- `c5a-e2p6-claro.png`
-- `c5a-e2p7-claro.png`
-- `c5a-e3p1-claro.png`
-- `c5a-e3p2-claro.png`
-- `c5a-e3p3-claro.png`
-- `c5a-e3p4-claro.png`
-- `c5a-e3p5-claro.png`
-- `c5a-e3p6-claro.png`
-- `c5a-e4p1-claro.png`
-- `c5a-e4p2-claro.png`
-- `c5a-e4p3-claro.png`
-- `c5a-e4p4-claro.png`
-- `c5a-e4p5-claro.png`
-- `c5a-e4p6-claro.png`
-- `c5a-e4p7-claro.png`
-- `c5a-e4p8-claro.png`
-- `c5a-e4p9-claro.png`
-- `c5a-e4p10-claro.png`
-- `c5a-e4p11-claro.png`
-- `c5a-e4p12-claro.png`
-- `c5a-e4p13-claro.png`
-- `c5a-e4p14-claro.png`
-- `c5a-e4p15-claro.png` (paso de reserva)
-- `c5a-e4p16-claro.png` (paso de reserva)
-- `c5a-e5p1-claro.png`
-- `c5a-e5p2-claro.png`
+- `c6-e1p1-claro.png`
+- `c6-e1p2-claro.png`
+- `c6-e1p3-claro.png`
+- `c6-e1p4-claro.png`
+- `c6-e1p5-claro.png`
+- `c6-e1p6-claro.png`
+- `c6-e1p7-claro.png`
+- `c6-e2p1-claro.png`
+- `c6-e2p2-claro.png`
+- `c6-e2p3-claro.png`
+- `c6-e2p4-claro.png`
+- `c6-e2p5-claro.png`
+- `c6-e2p6-claro.png`
+- `c6-e2p7-claro.png`
+- `c6-e3p1-claro.png`
+- `c6-e3p2-claro.png`
+- `c6-e3p3-claro.png`
+- `c6-e3p4-claro.png`
+- `c6-e3p5-claro.png`
+- `c6-e3p6-claro.png`
+- `c6-e4p1-claro.png`
+- `c6-e4p2-claro.png`
+- `c6-e4p3-claro.png`
+- `c6-e4p4-claro.png`
+- `c6-e4p5-claro.png`
+- `c6-e4p6-claro.png`
+- `c6-e4p7-claro.png`
+- `c6-e4p8-claro.png`
+- `c6-e4p9-claro.png`
+- `c6-e4p10-claro.png`
+- `c6-e4p11-claro.png`
+- `c6-e4p12-claro.png`
+- `c6-e4p13-claro.png`
+- `c6-e4p14-claro.png`
+- `c6-e4p15-claro.png` (paso de reserva)
+- `c6-e4p16-claro.png` (paso de reserva)
+- `c6-e5p1-claro.png`
+- `c6-e5p2-claro.png`
 - las escenas 1 y 4, además, en tema oscuro (`-oscuro.png`)
-- `c5a-respaldo2d-e1-claro.png` y las de las escenas 2, 3 y 4 (sin WebGL)
-- `c5a-ayuda-claro.png`
+- `c6-respaldo2d-e1-claro.png` y las de las escenas 2, 3 y 4 (sin WebGL)
+- `c6-ayuda-claro.png`
