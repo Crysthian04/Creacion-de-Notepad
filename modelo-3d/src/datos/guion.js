@@ -45,6 +45,34 @@ function rotuloPunto(i) {
  * El caso de carga 0,30 tiene un solo paso, porque no hay nada que leer: el
  * motor se niega antes.
  */
+/**
+ * El paso que ata la escena 4 con el sitio: qué propone medir el plan EN EL
+ * KFC, antes de enseñar la máquina simulada. La señal es la de la tabla 12.5
+ * (modo M16): corriente cero en los ventiladores de EV-02 con el compresor en
+ * marcha y fuera de deshielo. El rótulo fijo de la enfriadora NO va en este
+ * paso: aquí no se está enseñando la enfriadora, sino el local.
+ */
+function pasoQueMedirAqui() {
+  return {
+    titulo: 'Lo que el plan propone medir aquí',
+    ...DENTRO_DEL_LOCAL,
+    frases: [
+      'En el KFC el plan propone una señal: la corriente de los ventiladores de EV-02.',
+      'Corriente cero con el compresor en marcha y fuera de deshielo es el modo M16.',
+      'La máquina de los pasos siguientes NO es esta: es una enfriadora simulada.',
+    ],
+    dice: ['El aviso sale 30 minutos después, para no dispararse con cada apertura de puerta.'],
+    camara: 'local_lineas', sellos: ['propuesta'],
+    muestra: { edificio: true,
+               local: { explosion: 1, lineas: true, destacar: ['EV-02', 'RF-01'] } },
+    protege: ['EV-02', 'RF-01'],
+    rotulos: [
+      { id: 'EV-02', titulo: 'EV-02', lineas: ['Corriente de los ventiladores'],
+        origen: 'propuesta', fuente: 'tabla 12.5, modo M16', lado: 'der' },
+    ],
+  };
+}
+
 function pasosFDD() {
   const c = k => FDD_CIFRAS[k];
   const dec = (k, n = 4) => num(c(k).valor, n);
@@ -61,7 +89,8 @@ function pasosFDD() {
     ['Punto nominal: 30 °C de aire y 70 % de carga.',
      'No hay ninguna avería. El modelo no lo sabe: solo verá residuos.'],
     { camara: 'fdd_general',
-      dice: ['Los residuos de una máquina sana son ruido puro.'] });
+      dice: ['Está en un banco de pruebas simulado, no en el local: el rótulo lo dice.',
+             'Los residuos de una máquina sana son ruido puro.'] });
   mete('sano_nominal', 'lectura', 'Una lectura, y una avería que no existe',
     ['Cuatro residuos se salen de su banda solo por el ruido.',
      'El bosque los lee como una firma de avería.'],
@@ -281,11 +310,19 @@ function pasosLocal() {
       dice: ['Las líneas son el recorrido, no el trazado real: eso llega con el plano levantado.'],
       camara: 'local_lineas', sellos: ['placa', 'nd'],
       muestra: { explosion: 1, lineas: true, destacar: ['RF-01', 'EV-02'] },
-      protege: ['RF-01'],
+      // Las DOS PUNTAS de la línea tienen que verse: RF-01 arriba, en la
+      // azotea levantada, y EV-02 abajo, en su cámara. Sin esto la línea roja
+      // subía y se cortaba detrás de una tarjeta.
+      protege: ['RF-01', 'EV-02', 'congelados'],
+      // DOS rótulos, los de las dos puntas. Con los de EV-01 y EV-03 eran
+      // tres tarjetas de cuatro líneas, apiladas en medio de la pantalla, y
+      // tapaban justo el recorrido del que habla el paso. Lo que decían —que
+      // no se confirmó en qué cámara está cada uno— lo dice la segunda frase,
+      // y sus datos de placa están a un clic.
       rotulos: [
-        rotuloEquipo('EV-02', ['Cámara de congelados', 'placa no legible']),
-        rotuloEquipo('EV-01', ['cámara no confirmada']),
-        rotuloEquipo('EV-03', ['cámara no confirmada']),
+        rotuloEquipo('RF-01', ['Condensadora del congelador'], { lado: 'arriba' }),
+        rotuloEquipo('EV-02', ['Cámara de congelados', 'placa no legible'],
+                     { lado: 'der' }),
       ],
     },
     {
@@ -328,6 +365,26 @@ function pasosLocal() {
  * Escena 3: hoy y con monitoreo. Los tiempos son los del informe. El margen de
  * 4 horas es de las cámaras de MEDIA temperatura: el congelado se traslada.
  */
+/** El paso que sitúa la escena 3 en el sitio: las tres cámaras del local. */
+function pasoDondePasa() {
+  return {
+    titulo: 'Dónde pasa esto',
+    ...DENTRO_DEL_LOCAL,
+    frases: [
+      'El protocolo es de las tres cámaras del pasillo de servicio.',
+      'La de congelados es la crítica: su producto se traslada a otra sucursal.',
+    ],
+    dice: ['Las otras dos son las que aguantan cuatro horas con cama de hielo.'],
+    camara: 'local_camaras', sellos: ['declarado'],
+    muestra: { edificio: true, local: { explosion: 1, destacar: ['EV-02'] } },
+    protege: ['congelados'],
+    rotulos: [
+      { id: 'congelados', titulo: 'Cámara de congelados', lineas: ['F1 · RF-01 + EV-02'],
+        origen: 'declarado', fuente: 'tabla 3.1', lado: 'der' },
+    ],
+  };
+}
+
 function pasosRespuesta() {
   const h = DESPUES.hitos;
   return [
@@ -467,6 +524,22 @@ function pasosCierre() {
   ];
 }
 
+/**
+ * Un rótulo de equipo para los pasos que pasan DENTRO del local. El origen y
+ * la fuente salen de EQUIPOS, como en la escena 2: ningún paso los escribe.
+ */
+const rotuloDeEquipo = (cod, lineas, extra = {}) => ({
+  id: cod, titulo: cod, lineas,
+  origen: EQUIPOS[cod].origen, fuente: EQUIPOS[cod].fuente, ...extra,
+});
+
+/**
+ * Lo que comparten los pasos que sitúan una escena dentro del local: el
+ * edificio cortado, la disposición provisional dicha en la franja y el
+ * recordatorio de que esas medidas no son un levantamiento.
+ */
+const DENTRO_DEL_LOCAL = { usaPlano: true, rotuloFijo: null };
+
 export const ESCENAS = [
   {
     n: 1,
@@ -485,6 +558,28 @@ export const ESCENAS = [
       origen: 'calculado',
     },
     pasos: [
+      {
+        // Antes del esquema, el sitio. El ciclo que viene es el de UNA máquina
+        // concreta del local, y las dos puntas del circuito —la condensadora
+        // en la azotea y su evaporador dentro de la cámara— tienen que verse
+        // enteras: si una se sale del cuadro, la línea roja sube y se corta.
+        titulo: 'Dónde está este ciclo',
+        ...DENTRO_DEL_LOCAL,
+        frases: [
+          'El ciclo que viene es el de RF-01, la condensadora del congelador.',
+          'RF-01 está en la azotea; su evaporador, EV-02, dentro de la cámara.',
+          'Entre los dos van las líneas de refrigerante.',
+        ],
+        dice: ['Las líneas son el recorrido, no el trazado real.'],
+        camara: 'local_lineas', sellos: ['placa', 'nd'],
+        muestra: { edificio: true,
+                   local: { explosion: 1, lineas: true, destacar: ['RF-01', 'EV-02'] } },
+        protege: ['RF-01', 'EV-02'],
+        rotulos: [
+          rotuloDeEquipo('RF-01', ['Condensadora del congelador'], { lado: 'arriba' }),
+          rotuloDeEquipo('EV-02', ['Evaporador, en la cámara'], { lado: 'der' }),
+        ],
+      },
       {
         titulo: 'Cuatro componentes, un circuito cerrado',
         frases: [
@@ -580,17 +675,21 @@ export const ESCENAS = [
   },
   {
     n: 3, usaPlano: false, titulo: 'Antes y después', corto: 'Respuesta', duracion: '2:20', luz: 'dia',
-    pasos: pasosRespuesta(),
+    pasos: [pasoDondePasa(), ...pasosRespuesta()],
   },
   {
     n: 4, usaPlano: false, titulo: 'FDD en vivo', corto: 'FDD', duracion: '3:20', luz: 'dia',
     // OTRA MÁQUINA. El rótulo fijo lo dice en cada paso, sin excepción.
     rotuloFijo: { texto: AVISO_ENFRIADORA, origen: 'simulado' },
-    pasos: pasosFDD(),
+    pasos: [pasoQueMedirAqui(), ...pasosFDD()],
   },
   {
     n: 5, usaPlano: false, titulo: 'Cierre', corto: 'Cierre', duracion: '0:30', luz: 'dia',
-    pasos: pasosCierre(),
+    // El edificio se queda de fondo, cortado y atenuado: las cuatro placas
+    // resumen lo que se vio y conviene cerrar donde se empezó. No lleva
+    // `usaPlano`: aquí no se está enseñando la disposición, solo el volumen.
+    pasos: pasosCierre().map(p => ({
+      ...p, muestra: { ...p.muestra, edificio: { atenuado: true, corte: 0, torres: false } } })),
   },
 ];
 
@@ -642,7 +741,10 @@ export const CAMARAS = {
   // es la zona libre, que son 1 200 de los 1 920 del diseño. A 6,5 de distancia
   // caben 7,2 ahí dentro y los equipos de los bordes se salían; a 8,1 caben 9.
   local_azotea:   { pos: [1.8, 3.6, -7.6], mira: [0.3, 0.95, 0.2] },
-  local_lineas:   { pos: [1.4, 3.0, -8.2], mira: [1.9, 0.50, 0.40] },
+  // El objetivo sube a 0,66: así la azotea levantada baja lo justo en pantalla
+  // para que la tarjeta de RF-01 quepa entre la barra y su punto. Las dos
+  // puntas de la línea —RF-01 arriba, EV-02 en su cámara— entran en el cuadro.
+  local_lineas:   { pos: [1.4, 3.0, -8.2], mira: [1.9, 0.66, 0.40] },
   // Escena 3. La regla mide 6,4 unidades de largo y las cámaras están detrás.
   // La regla manda: va centrada en el encuadre, con las cámaras detrás.
   resp_antes:  { pos: [0.2, 3.2, 7.0], mira: [0.2, 1.9, -0.3] },

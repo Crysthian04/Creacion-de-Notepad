@@ -8,6 +8,47 @@ nueva y la vieja se queda donde está.
 
 ---
 
+## C5b — las escenas 1, 3, 4 y 5, y el guion
+
+Las otras cuatro escenas se atan al sitio, la enfriadora se ve montada en un
+banco de pruebas y el guion se regenera con los pasos nuevos.
+
+| # | qué se hizo |
+|---|---|
+| 1 | **El local es un escenario que cualquier escena puede pedir.** `muestra.local` dibuja la escena 2 dentro del edificio cortado, y `muestra.edificio` dice cómo se enseña el edificio (cortado, cerrado, atenuado). Ninguna escena copia una coordenada: todas salen de `plano.js` a través de la escena 2 |
+| 2 | **Escena 1, paso nuevo «Dónde está este ciclo».** Antes del esquema, el sitio: RF-01 en la azotea, EV-02 dentro de la cámara y la línea de refrigerante entre los dos, con **las dos puntas en el cuadro**. El esquema del lazo no se dibuja en ese paso: ahí lo que se enseña es la máquina de verdad |
+| 3 | **Escena 3, paso nuevo «Dónde pasa esto».** El protocolo es de las tres cámaras del pasillo de servicio, y se ven en el local antes de contar la línea de tiempo |
+| 4 | **Escena 4, paso nuevo «Lo que el plan propone medir aquí».** En el KFC el plan propone **una** señal: la corriente de los ventiladores de EV-02; corriente cero con el compresor en marcha y fuera de deshielo es el modo **M16** (tabla 12.5). Ese paso no enseña la enfriadora ni el panel del diagnóstico, y por eso no lleva el rótulo fijo de la enfriadora: lo que se ve es el local |
+| 5 | **La enfriadora, en un banco de pruebas.** Dos montantes y un travesaño detrás de la máquina. Se probó primero con un tablero por debajo y **no se veía**: el suelo del escenario tapa todo lo que queda por debajo de él, y la mitad baja de esta máquina ya está ahí. El bastidor sí se ve, y el primer paso lo dice de viva voz |
+| 6 | **Escena 5, el edificio de fondo**, cerrado y atenuado: el cierre vuelve al sitio donde empezó |
+| 7 | **El rótulo fijo y la nota del plano son del paso, no solo de la escena.** Un paso puede traer el suyo o quitarlo con `rotuloFijo: null`, y pedir la nota de la disposición provisional con `usaPlano: true`. Los pasos que pasan dentro del local la piden, porque ahí sí se está enseñando la disposición |
+| 8 | **La vista 2D de respaldo también.** Un paso con `muestra.local` se dibuja como el local, sea de la escena que sea: en 2D no hay enfriadora ni lazo que enseñar ahí |
+| 9 | **`GUION_OPERACION.md` regenerado**: 36 pasos y **9:30** en total. Cada paso nuevo toma su tiempo **de su propia escena**, que es lo que pedía la compuerta: las duraciones de las cinco escenas no cambian |
+| 10 | **Escena 2, paso 5** (de la auditoría): las dos puntas de la línea entran en el cuadro, con rótulo solo en ellas. Con los tres rótulos de EV-01, EV-02 y EV-03 eran tres tarjetas apiladas en medio de la pantalla que tapaban el recorrido; lo que decían lo dice la segunda frase |
+| 11 | **`lado: 'arriba'` admite bajar para salir de la barra.** Una caja de cielo que no cabe entre la barra y su punto baja lo justo: quedarse escondida debajo de la barra era peor |
+
+### Lo que la medición encontró, y que no estaba en la lista
+
+1. **La escena 3 también tiene una «congelados».** Al situar su primer paso
+   dentro del local, la zona protegida que se medía era la **suya**, con otras
+   coordenadas y sin dibujar en ese paso, y daba la cámara tapada al 45 % por
+   el panel. Cuando un paso pasa dentro del local, manda el local.
+2. **La escena 4 tenía un paso sin caso.** El primer paso ya no trae `caso`, y
+   el panel del FDD intentaba resolver un escenario `undefined`. Ahora la
+   pantalla de ese paso es la de cualquier otra escena.
+3. **El tiempo de carga se acerca al límite.** En este contenedor dio 2 534,
+   3 089 y 3 358 ms en tres corridas del mismo archivo, con el presupuesto en
+   3 000. El archivo no creció (9,39 MB); lo que cambia es lo cargado que esté
+   el contenedor. **Hay que medirlo en la laptop de la sustentación**, y está
+   anotado en PENDIENTES.
+
+Medición: texto mínimo **24,0 px**, 0 desbordes, 0 choques, 0 componentes
+tapados, **93 comprobaciones** de la barra. Coste del paso más caro de cada
+escena, con el edificio ya dentro: e1 102/20 666, e2 73/986, e3 70/866,
+e4 97/15 878, e5 61/718, con el presupuesto en 150 y 60 000.
+
+---
+
 ## C5a · correcciones de la auditoría
 
 La navegación pasó; el edificio no. Esto es lo que cambió, antes de C5b, porque

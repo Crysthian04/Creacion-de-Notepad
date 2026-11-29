@@ -137,9 +137,12 @@ export function crearRotulos(capa) {
             ...(c.lado === 'der' ? [] : [{ cx: z.x - c.w - 12, cy: c.cy }]),
             ...(c.lado === 'izq' ? [] : [{ cx: z.x + z.w + 12, cy: c.cy }]),
             { cx: c.cx, cy: z.y - c.h - 12 },
-            // Una caja que pidió cielo NO baja por debajo de su punto: si lo
-            // hace, el hilo cruza el edificio y deja de señalar nada.
-            ...(c.lado === 'arriba' ? [] : [{ cx: c.cx, cy: z.y + z.h + 12 }]),
+            // Bajar también vale para una caja de cielo: la barra de arriba es
+            // zona vedada y la única salida es hacia abajo. Quedarse escondida
+            // debajo de la barra es peor que bajar un poco. Lo que sí evita
+            // una caja de cielo es que la EMPUJE hacia abajo otra tarjeta: eso
+            // se decide en el despegue, que la aparta de lado.
+            { cx: c.cx, cy: z.y + z.h + 12 },
           ].filter(o => o.cx >= MARGEN && o.cx + c.w <= ancho - MARGEN &&
                         o.cy >= MARGEN && o.cy + c.h <= alto - MARGEN);
           if (!salidas.length) continue;

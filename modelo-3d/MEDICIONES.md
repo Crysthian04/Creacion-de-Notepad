@@ -7,7 +7,7 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| `Modelo3D_KFC_GrupoA.html` | 9.844.344 bytes (9,39 MB) |
+| `Modelo3D_KFC_GrupoA.html` | 9.847.612 bytes (9,39 MB) |
 | three.js incrustado | r184, del proyecto de referencia |
 | Fuentes incrustadas | 5 archivos woff2, subconjunto latin (84 kB) |
 
@@ -15,13 +15,13 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| Tiempo hasta que la escena responde | **2534 ms** |
+| Tiempo hasta que la escena responde | **3172 ms** |
 | Presupuesto del prompt | menos de 3 000 ms |
-| Veredicto | **cumple** |
+| Veredicto | **NO cumple** |
 
 ## La barra de navegación
 
-87 comprobaciones: se pulsan las cinco escenas, cada
+93 comprobaciones: se pulsan las cinco escenas, cada
 número de paso de cada escena, los cinco casos de la escena 4, ruido, N y las
 tres vistas de la escena 2, y se mira que el estado haya cambiado, que la marca
 quede en el botón que toca y que ningún botón se quede con el foco. Además se
@@ -44,18 +44,18 @@ Se mide el paso MÁS CARO de cada escena, con las animaciones encendidas.
 
 | escena | pasos | llamadas de dibujo | triángulos | geometrías | dentro del presupuesto |
 |---|---|---|---|---|---|
-| 1 | 6 | 102 | 20.666 | 246 | sí |
-| 2 | 7 | 73 | 986 | 246 | sí |
-| 3 | 5 | 27 | 2378 | 246 | sí |
-| 4 | 15 | 93 | 15.830 | 246 | sí |
-| 5 | 2 | 14 | 154 | 246 | sí |
+| 1 | 7 | 102 | 20.666 | 249 | sí |
+| 2 | 7 | 73 | 986 | 249 | sí |
+| 3 | 6 | 70 | 866 | 249 | sí |
+| 4 | 16 | 97 | 15.878 | 249 | sí |
+| 5 | 2 | 61 | 718 | 249 | sí |
 
 ## Fotogramas por segundo
 
 | resolución | fps |
 |---|---|
-| 1280 × 720 | **4** |
-| 1920 × 1080 | **4** |
+| 1280 × 720 | **3** |
+| 1920 × 1080 | **3** |
 
 Medidos durante 2 s con las animaciones encendidas, en el paso 1 de la escena 1.
 Chromium sin aceleración por hardware en este contenedor, así que en la laptop
@@ -76,7 +76,7 @@ visible y se multiplica su `font-size` por la escala del escenario (y por la del
 
 | | |
 |---|---|
-| Textos medidos | 6344 en 136 pantallas |
+| Textos medidos | 6954 en 147 pantallas |
 | Texto más pequeño encontrado | **24,0 px** |
 | Por debajo de 24 px | **ninguno** |
 
@@ -164,7 +164,7 @@ Ninguno.
 
 ## Capturas
 
-35 pasos en tema claro, las escenas 1 y 4 también en oscuro, más la
+38 pasos en tema claro, las escenas 1 y 4 también en oscuro, más la
 vista 2D de respaldo (2 temas) y la ayuda. Todas a 1280 × 720, en `capturas/`.
 
 - `c5a-e1p1-claro.png`
@@ -173,6 +173,7 @@ vista 2D de respaldo (2 temas) y la ayuda. Todas a 1280 × 720, en `capturas/`.
 - `c5a-e1p4-claro.png`
 - `c5a-e1p5-claro.png`
 - `c5a-e1p6-claro.png`
+- `c5a-e1p7-claro.png`
 - `c5a-e2p1-claro.png`
 - `c5a-e2p2-claro.png`
 - `c5a-e2p3-claro.png`
@@ -185,6 +186,7 @@ vista 2D de respaldo (2 temas) y la ayuda. Todas a 1280 × 720, en `capturas/`.
 - `c5a-e3p3-claro.png`
 - `c5a-e3p4-claro.png`
 - `c5a-e3p5-claro.png`
+- `c5a-e3p6-claro.png`
 - `c5a-e4p1-claro.png`
 - `c5a-e4p2-claro.png`
 - `c5a-e4p3-claro.png`
@@ -198,8 +200,9 @@ vista 2D de respaldo (2 temas) y la ayuda. Todas a 1280 × 720, en `capturas/`.
 - `c5a-e4p11-claro.png`
 - `c5a-e4p12-claro.png`
 - `c5a-e4p13-claro.png`
-- `c5a-e4p14-claro.png` (paso de reserva)
+- `c5a-e4p14-claro.png`
 - `c5a-e4p15-claro.png` (paso de reserva)
+- `c5a-e4p16-claro.png` (paso de reserva)
 - `c5a-e5p1-claro.png`
 - `c5a-e5p2-claro.png`
 - las escenas 1 y 4, además, en tema oscuro (`-oscuro.png`)

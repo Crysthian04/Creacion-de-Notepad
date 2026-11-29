@@ -158,16 +158,23 @@ export function crearUI(refs) {
       pintarFranja([
         { clase: 'franja__pos', html: posicionTexto },
         { clase: 'franja__sellos', html: sellosDe(origenesUsados || new Set()) },
+        // `usaPlano` es de la escena, pero un paso puede pedirlo: los pasos
+        // que sitúan una escena DENTRO del local enseñan la disposición
+        // provisional y tienen que decirlo.
         { clase: 'franja__plano',
-          html: escena.usaPlano ? rotuloPlano(undefined, paso?.rotuloPlano) : '' },
+          html: (paso && 'usaPlano' in paso ? paso.usaPlano : escena.usaPlano)
+            ? rotuloPlano(undefined, paso?.rotuloPlano) : '' },
         { clase: 'franja__modo', html: modos.join(' · ') },
       ]);
       // Se marca SI HAY rótulo fijo; quién lo enseña es `aplicarModo` en
       // main.js, porque en vista 2D el rótulo se dibuja dentro del SVG y el de
       // HTML sobra. Antes esta línea ponía `display` y deshacía lo que
       // `aplicarModo` acababa de decidir: sin WebGL salían los dos encima.
-      rotuloFijo.innerHTML = escena.rotuloFijo ? `${escena.rotuloFijo.texto}` : '';
-      rotuloFijo.dataset.hay = escena.rotuloFijo ? '1' : '';
+      // El rótulo fijo es de la escena, salvo que el paso diga otra cosa: un
+      // paso puede traer el suyo, o quitarlo con `rotuloFijo: null`.
+      const fijo = paso && 'rotuloFijo' in paso ? paso.rotuloFijo : escena.rotuloFijo;
+      rotuloFijo.innerHTML = fijo ? `${fijo.texto}` : '';
+      rotuloFijo.dataset.hay = fijo ? '1' : '';
     },
 
     mostrarAyuda(si) { ayuda.classList.toggle('abierta', si); },

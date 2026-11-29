@@ -554,3 +554,33 @@ datos es una trampa para el que lo compare a mano.
 **El CHANGELOG es acumulativo.** Se reescribió en C5a y se perdieron 516 líneas
 de historia. Se recuperaron de `daba1fb`. Lo que una compuerta contó se queda
 como lo contó; si deja de ser verdad, se dice en la compuerta nueva.
+
+## Decisiones de C5b
+
+**El local es un escenario, no una copia.** Cualquier escena puede pedirlo con
+`muestra.local` y lo que se dibuja es la escena 2 dentro del edificio cortado.
+Ninguna otra escena tiene coordenadas del local: si el plano real cambia,
+cambia `plano.js` y cambian todas a la vez.
+
+**Un esquema no se mete dentro de una habitación.** El lazo de la escena 1 mide
+4,15 unidades de alto y los muros del local, 0,82: dibujarlos juntos a la misma
+escala sería mentir sobre el tamaño. Lo que se hace es **anclar**: un paso que
+enseña el sitio de verdad, y después el esquema en su propio escenario.
+
+**La enfriadora se ve que está en un banco.** Es otra máquina y el rótulo fijo
+lo dice en cada paso, pero leerlo no es lo mismo que verlo. El bastidor del
+banco lo enseña. Un tablero por debajo no servía: el suelo del escenario tapa
+lo que queda por debajo de él.
+
+**Cuando un paso pasa dentro del local, manda el local.** Dos escenas pueden
+tener una pieza con el mismo nombre —«congelados» está en la 2 y en la 3— y la
+que vale es la que se está dibujando. Esto lo encontró la medición, no la
+lectura del código.
+
+**El rótulo fijo es del paso.** Un paso de la escena 4 que no enseña la
+enfriadora no puede llevar colgado «Enfriadora de 100 TR… no es el equipo del
+KFC» sobre una imagen del KFC: ahí el aviso no avisa de nada, confunde.
+
+**Los tiempos nuevos salen de su propia escena.** Un paso que se añade a la
+escena 3 se lo quita a los demás pasos de la escena 3. El total del guion sigue
+en 9:30 y las cinco duraciones no se tocan.

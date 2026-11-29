@@ -497,6 +497,12 @@ const W2 = PLANO.local.ancho * ESCALA_2D, H2 = PLANO.local.fondo * ESCALA_2D + 2
     /** Dibuja el paso. `fdd` es el estado de la escena 4, si toca. */
     pintar(entrada, tema, fdd) {
       const { paso, escena, pendiente } = entrada;
+      // Un paso que pasa DENTRO del local se dibuja como el local, sea de la
+      // escena que sea: en 2D no hay enfriadora ni lazo que enseñar ahí.
+      if (!pendiente && paso?.muestra?.local) {
+        pintar2(tema, paso.muestra.local === true ? {} : paso.muestra.local);
+        return;
+      }
       if (!pendiente && escena.n === 4) { pintar4(tema, fdd); return; }
       if (!pendiente && escena.n === 2) { pintar2(tema, paso.muestra || {}); return; }
       if (!pendiente && escena.n === 3) { pintar3(tema, paso.muestra || {}); return; }
@@ -523,7 +529,7 @@ const W2 = PLANO.local.ancho * ESCALA_2D, H2 = PLANO.local.fondo * ESCALA_2D + 2
         [`presiones absolutas · calculado · ${CICLO_RF01.fuente}`,
          'svg2d__fijo-s', 98, tema.tarjetaTenue],
       ];
-      const fijo = escena.rotuloFijo
+      const fijo = (paso && 'rotuloFijo' in paso ? paso.rotuloFijo : escena.rotuloFijo)
         ? `<rect class="svg2d__bloque" data-que="rótulo fijo" x="${FIJO.x}" y="${FIJO.y}"
              width="${FIJO.w}" height="${FIJO.h}" rx="12" fill="${tema.tarjeta}"/>` +
           lineas.map(([t, c, dy, col]) =>

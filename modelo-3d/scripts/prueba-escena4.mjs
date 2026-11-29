@@ -93,8 +93,11 @@ const conMs = await p.evaluate(() => {
 });
 comprobar('el tiempo no se muestra como «0,00 ms»', !/\b0,00 ms/.test(conMs), conMs);
 await irA('q', 3);
+// 14 y no 13: en C5b la escena 4 gana el paso que sitúa en el local lo que el
+// plan propone medir, antes de enseñar la máquina simulada. El paso de reserva
+// (el caso Y) sigue sin contar, que es lo que comprueba esta línea.
 comprobar('la cuenta de pasos no incluye los de reserva',
-          /paso 4 de 13/.test(await texto('#franja-partes')),
+          /paso 5 de 14/.test(await texto('#franja-partes')),
           await texto('#franja-partes'));
 await irA('y');
 comprobar('un paso de reserva se rotula como tal',

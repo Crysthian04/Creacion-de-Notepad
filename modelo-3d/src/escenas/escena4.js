@@ -64,7 +64,32 @@ export function crearEscena4() {
     // Aletas del condensador: se ensucian, no se pintan de alarma.
     aletasSucias: new THREE.MeshStandardMaterial({ metalness: 0.05, roughness: 0.95 }),
     gris: new THREE.MeshStandardMaterial({ metalness: 0, roughness: 1 }),
+    // El tablero del banco: tiene que distinguirse del fondo, o se lee como
+    // el piso del local y es justo lo que no es.
+    banco: new THREE.MeshStandardMaterial({ metalness: 0.1, roughness: 0.85 }),
   };
+
+  // --- BANCO DE PRUEBAS -----------------------------------------------
+  // La enfriadora NO está en el KFC: es una máquina simulada. Para que eso se
+  // vea y no solo se lea, va montada en un bastidor de banco de pruebas: dos
+  // montantes y un travesaño detrás de la máquina. Un tablero por debajo no
+  // servía: el suelo del escenario tapa todo lo que queda por debajo de él y
+  // la mitad baja de esta máquina ya está ahí.
+  const banco = new THREE.Group();
+  raiz.add(banco);
+  const geoMontante = new THREE.BoxGeometry(0.22, 3.1, 0.22);
+  for (const dx of [-3.9, 3.9]) {
+    const montante = new THREE.Mesh(geoMontante, mats.banco);
+    montante.position.set(dx, 1.5, -1.6);
+    montante.castShadow = true;
+    banco.add(montante);
+  }
+  const travesano = new THREE.Mesh(new THREE.BoxGeometry(8.0, 0.22, 0.22), mats.banco);
+  travesano.position.set(0, 2.94, -1.6);
+  banco.add(travesano);
+  const riostra = new THREE.Mesh(new THREE.BoxGeometry(8.0, 0.16, 0.16), mats.banco);
+  riostra.position.set(0, 0.1, -1.6);
+  banco.add(riostra);
 
   const piso = new THREE.Mesh(new THREE.CircleGeometry(6.8, 48), mats.suelo);
   piso.rotation.x = -Math.PI / 2;
@@ -251,6 +276,7 @@ export function crearEscena4() {
     evaporador:  new THREE.Vector3(0.0, -2.3, 0),
     valvula:     new THREE.Vector3(2.7, 0.62, 0),
     agua:        new THREE.Vector3(2.9, -2.75, 0),
+    banco:       new THREE.Vector3(-3.9, 3.1, -1.6),
   };
 
   const _v = new THREE.Vector3(), _d = new THREE.Vector3();
@@ -286,6 +312,7 @@ export function crearEscena4() {
       mats.agua.color.set(tema.baja);
       mats.suelo.color.set(tema.suelo);
       mats.gris.color.set(tema.textoTenue);
+      mats.banco.color.set(tema.metalOscuro);
       for (const k of Object.keys(sensores)) {
         const m = sensores[k];
         m.material.color.set(m.userData.encendido ? tema.alarma : tema.textoTenue);

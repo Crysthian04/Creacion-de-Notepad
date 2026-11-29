@@ -324,10 +324,28 @@ function pintarFDD(paso) {
 }
 
 /** Deja visible solo la escena del paso: antes cada rama lo hacía a mano. */
-const ESCENAS_DENTRO = new Set([2]);     // las que pasan dentro del edificio
+/**
+ * Cómo se ve el edificio en este paso. Lo decide el GUION, no la escena:
+ *   `edificio: true`            el corte de maqueta, como en la escena 2;
+ *   `edificio: { ... }`         lo mismo con cambios (cerrado, atenuado…);
+ *   sin `edificio`              no se enseña.
+ * La escena 2 es la excepción: todos sus pasos están dentro, así que si no
+ * dicen nada se asume el corte.
+ */
+const EDIFICIO_DENTRO = { corte: 1, torres: false };
+
+function pintarEdificio(e) {
+  if (!edificio) return;
+  const pedido = e.pendiente ? undefined : e.paso?.muestra?.edificio;
+  const cfg = pedido !== undefined ? pedido
+            : (!e.pendiente && e.escena.n === 2 ? true : undefined);
+  edificio.raiz.visible = cfg !== undefined && cfg !== false;
+  if (edificio.raiz.visible) {
+    edificio.mostrar({ ...EDIFICIO_DENTRO, ...(cfg === true ? {} : cfg) });
+  }
+}
 
 function soloVisible(n) {
-  if (edificio) edificio.raiz.visible = ESCENAS_DENTRO.has(n);
   if (escena1) escena1.raiz.visible = n === 1;
   if (escena2) escena2.raiz.visible = n === 2;
   if (escena3) escena3.raiz.visible = n === 3;
@@ -355,7 +373,8 @@ function origenesDe(e = actual()) {
   const origenes = new Set();
   for (const r of (e.paso?.rotulos || [])) if (r.origen) origenes.add(r.origen);
   for (const k of (e.paso?.sellos || [])) origenes.add(k);
-  if (e.escena.rotuloFijo?.origen) origenes.add(e.escena.rotuloFijo.origen);
+  const fijo = e.paso && 'rotuloFijo' in e.paso ? e.paso.rotuloFijo : e.escena.rotuloFijo;
+  if (fijo?.origen) origenes.add(fijo.origen);
   const cod = equipoActivo();
   if (cod && e.escena.n === 2 && EQUIPOS[cod]) origenes.add(EQUIPOS[cod].origen);
   return origenes;
@@ -373,25 +392,37 @@ function irAPaso(i, { saltarCamara = false } = {}) {
                 { N: estado.N, ruido: estado.ruido });
   pintarBarra();
 
-  const esFDD = e.escena.n === 4 && !e.pendiente;
+  // El paso que sitúa la escena 4 en el local no enseña la enfriadora ni el
+  // panel del diagnóstico: no tiene caso, así que la pantalla es la de
+  // cualquier otra escena.
+  const esFDD = e.escena.n === 4 && !e.pendiente && !!e.paso.caso;
   $('#zona3d').classList.toggle('zona3d--fdd', esFDD);
   escenario.classList.toggle('escenario--fdd', esFDD);
-  if (e.escena.n !== 4 || e.pendiente) panelFDD.limpiar();
+  if (!esFDD) panelFDD.limpiar();
 
   soloVisible(e.pendiente ? 0 : e.escena.n);
+  pintarEdificio(e);
+  pintarLocal(e);
   // Fuera de la escena 2 no hay equipo seleccionado ni ficha que enseñar.
   if (e.escena.n !== 2 || e.pendiente) { estado.verEquipo = false; ficha.cerrar(); aplicarVelos(); }
   if (e.pendiente) {
     rotulos.definir([]);
-  } else if (e.escena.n === 4) {
+  } else if (e.escena.n === 4 && e.paso.caso) {
     rotulos.definir([]);
     if (visor) visor.invalidar();
     pintarFDD(e.paso);
+  } else if (e.escena.n === 4) {
+    // El paso de «qué medir aquí»: la enfriadora no se enseña.
+    if (escena4) escena4.raiz.visible = false;
+    if (visor) visor.invalidar();
+    rotulos.definir(e.paso.rotulos || []);
   } else if (e.escena.n === 1) {
     if (visor) visor.invalidar();
     if (escena1) {
-      escena1.raiz.visible = true;
-      escena1.mostrar(e.paso.muestra || {});
+      // El paso que sitúa el ciclo en el local no dibuja el lazo: el lazo es
+      // el esquema, y ahí lo que se enseña es la máquina de verdad.
+      escena1.raiz.visible = !e.paso.muestra?.local;
+      if (escena1.raiz.visible) escena1.mostrar(e.paso.muestra || {});
     }
     rotulos.definir(e.paso.rotulos || []);
   } else if (e.escena.n === 2) {
@@ -401,8 +432,8 @@ function irAPaso(i, { saltarCamara = false } = {}) {
   } else if (e.escena.n === 3) {
     if (visor) visor.invalidar();
     if (escena3) {
-      escena3.raiz.visible = true;
-      escena3.mostrar(e.paso.muestra || {});
+      escena3.raiz.visible = !e.paso.muestra?.local;
+      if (escena3.raiz.visible) escena3.mostrar(e.paso.muestra || {});
     }
     rotulos.definir(e.paso.rotulos || []);
   } else if (e.escena.n === 5) {
@@ -545,28 +576,40 @@ function pintarEscena2() {
   escena2.vista(estado.vista2);
   escena2.mostrar({ ...base,
     destacar: cod ? [...(base.destacar || []), cod] : (base.destacar || []) });
-  if (edificio) {
-    edificio.raiz.visible = true;
-    // CORTE DE MAQUETA: el fondo y los costados se quedan a altura completa y
-    // lo que da a la fachada se baja a la altura de un antepecho. Las cámaras
-    // de dentro miran desde el estacionamiento, que es de donde se viene en el
-    // paso 1, así que se entra por encima de la fachada cortada y los muros
-    // del fondo hacen de pared: en cada paso se reconoce que estamos dentro.
-    // Las torres se apagan: translúcidas y detrás, dejaban el local en bruma.
-    // El suelo se queda: da el asfalto que recibe la sombra del edificio.
-    const dentro = { corte: 1, torres: false };
-    edificio.mostrar({ ...dentro, ...(base.edificio || {}) });
-  }
+  pintarEdificio(e);
   if (visor) visor.invalidar();
 }
 
 /** Las anclas de la escena que se está viendo. */
+/** El módulo que dibuja una escena. */
+function moduloDe(n) {
+  return n === 1 ? escena1 : n === 2 ? escena2 : n === 3 ? escena3
+       : n === 4 ? escena4 : n === 5 ? escena5 : null;
+}
+
+/**
+ * De dónde salen las anclas y las zonas de un paso, en orden de prioridad: su
+ * escena primero, y después lo que esté enseñando ADEMÁS —el local y el
+ * edificio—, que es lo que hace posible un paso de la escena 1 situado dentro
+ * del local sin copiar ni una coordenada.
+ */
+function fuentesDe(e) {
+  // Cuando el paso pasa DENTRO del local, manda el local: la escena 3 también
+  // tiene una cámara que se llama «congelados», con otras coordenadas y sin
+  // dibujar en ese paso, y era la suya la que se estaba midiendo.
+  const dentro = !!e.paso?.muestra?.local;
+  const lista = dentro && escena2 ? [escena2, moduloDe(e.escena.n)]
+                                  : [moduloDe(e.escena.n)];
+  if (edificio && edificio.raiz.visible) lista.push(edificio);
+  return lista.filter(Boolean);
+}
+
 function anclasActuales() {
-  const n = actual().escena.n;
-  const de = n === 1 ? escena1 : n === 2 ? escena2 : n === 3 ? escena3
-           : n === 4 ? escena4 : n === 5 ? escena5 : null;
-  const fuera = edificio && ESCENAS_DENTRO.has(n) ? edificio.anclas : {};
-  return { ...fuera, ...(de ? de.anclas : {}) };
+  const e = actual();
+  const fuentes = fuentesDe(e);
+  const todo = {};
+  for (const f of fuentes.slice().reverse()) Object.assign(todo, f.anclas || {});
+  return todo;
 }
 
 function zonasProtegidas() {
@@ -574,15 +617,26 @@ function zonasProtegidas() {
   const c = $('#lienzo3d');
   const a = c.clientWidth, h = c.clientHeight;
   const e = actual();
-  const de = e.escena.n === 4 ? escena4 : e.escena.n === 3 ? escena3
-           : e.escena.n === 2 ? escena2 : e.escena.n === 1 ? escena1
-           : e.escena.n === 5 ? escena5 : null;
-  if (!de || !de.zona) return [];
-  const fuera = edificio && ESCENAS_DENTRO.has(e.escena.n) ? edificio : null;
+  const fuentes = fuentesDe(e).filter(f => f.zona);
+  if (!fuentes.length) return [];
   return (e.paso?.protege || [])
-    .map(id => de.zona(id, visor.camara, a, h)
-             || (fuera ? fuera.zona(id, visor.camara, a, h) : null))
+    .map(id => { for (const f of fuentes) { const z = f.zona(id, visor.camara, a, h); if (z) return z; } return null; })
     .filter(Boolean);
+}
+
+/**
+ * Un paso de otra escena puede pedir el LOCAL de la escena 2 como escenario:
+ * `muestra.local` con lo que la escena 2 entiende. Sirve para situar un ciclo,
+ * un protocolo o una propuesta de medición en el sitio donde pasan, sin copiar
+ * la disposición en ninguna otra escena.
+ */
+function pintarLocal(e) {
+  if (!escena2) return;
+  const cfg = e.pendiente ? null : e.paso?.muestra?.local;
+  if (!cfg || e.escena.n === 2) return;
+  escena2.raiz.visible = true;
+  escena2.vista('ambas');
+  escena2.mostrar(cfg === true ? { explosion: 1 } : cfg);
 }
 
 /** El siguiente paso que no sea de reserva, en la dirección dada. */

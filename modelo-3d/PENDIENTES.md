@@ -129,3 +129,17 @@ mano.
    en `edificio.js`, que es donde están, y no hace falta tocar nada más.
 3. **Las torres de contexto** tienen medidas inventadas y ahora van a dos
    tercios de su altura y 18 m más lejos. No son un dato y no se citan.
+
+## 8. Después de C5b
+
+1. **El tiempo de carga hay que medirlo en la laptop.** En este contenedor dio
+   2 534, 3 089 y 3 358 ms en tres corridas del **mismo archivo**, con el
+   presupuesto en 3 000 ms. El archivo no creció. Si en la laptop pasa de 3 s,
+   lo que más pesa es el motor FDD incrustado (8,58 MB de los 9,39).
+2. **Los tiempos del guion siguen siendo propuestos**: 36 pasos, 9:30. Se
+   ajustan con los que mida el ensayo de Cristian.
+3. **El plano real.** `PLANO.meta.estado` sigue en `'provisional'`. Cuando
+   llegue, se cambia **solo** `src/datos/plano.js`: ni las escenas nuevas ni el
+   edificio tienen una coordenada del local escrita a mano.
+4. **La altura del edificio sigue sin medir** (4,2 m hasta el pretil, 0,60 m de
+   pretil).
