@@ -56,7 +56,7 @@ for (const e of ESCENAS) {
   const pesos = delRecorrido.map(peso);
   const suma = pesos.reduce((a, b) => a + b, 0) || 1;
   const segundos = pesos.map(w => aSeg(e.duracion) * w / suma);
-  bloques.push(`\n## Escena ${e.n} · ${e.titulo}\n\n` +
+  bloques.push(`\n## ${e.n === 0 ? e.titulo : `Escena ${e.n} · ${e.titulo}`}\n\n` +
     `**Desde ${aMin(reloj)}**, ${e.duracion} en total, ${delRecorrido.length} ` +
     `paso${delRecorrido.length === 1 ? '' : 's'}` +
     `${reserva.length ? ` (y ${reserva.length} de reserva)` : ''}.` +
@@ -65,7 +65,8 @@ for (const e of ESCENAS) {
   delRecorrido.forEach((p, i) => {
     const t0 = reloj + segundos.slice(0, i).reduce((a, b) => a + b, 0);
     const teclas = [];
-    if (i === 0 && e.n !== 1) teclas.push(`**${e.n}** para entrar en la escena`);
+    if (i === 0 && e.n === 0) teclas.push('Se llega desde la portada puente; **0** o «Inicio» vuelven aquí; cada placa se puede clicar');
+    else if (i === 0) teclas.push(`**${e.n}** o la placa «${e.n} ${e.corto}» para entrar en la escena`);
     else if (i > 0) teclas.push('**→**');
     if (p.ruidoAlterna) teclas.push('**R** para quitar y poner el ruido');
     if (p.N) teclas.push('**N** para pasar de tres lecturas a cinco');
@@ -120,15 +121,18 @@ ajustan con los que mida el ensayo.
 
 - **Desde la presentación**, el enlace abre el modelo con \`#desde-presentacion\`:
   primero se ve la diapositiva puente —la misma que la de la presentación— y en
-  0,8 s se funde a la escena 1, paso 1, mientras baja la barra. La portada se
+  0,8 s se funde a la Apertura, mientras baja la barra. La portada se
   pinta antes de que el modelo termine de cargar, así que no hay pantalla en
   blanco.
-- **De vuelta**, el botón «Presentación» de la barra, o **←** en la escena 1,
-  paso 1, funden al color de fondo y abren la presentación en la diapositiva 22.
+- **De vuelta**, el botón «Presentación» de la barra, o **←** en la Apertura,
+  funden al color de fondo y abren la presentación en la diapositiva 22.
   La presentación tiene que estar en la **misma carpeta** que el modelo, con el
   nombre \`Presentacion_Final_KFC_GrupoA.html\`.
-- **Al final**, **→** en el último paso del cierre enseña la tarjeta
-  «Preguntas», con el estilo de la portada. **←** la cierra.
+- **Al final**, **→** en el último paso de la escena 4 (o el botón «Preguntas»)
+  enseña la tarjeta «Preguntas», con el estilo de la portada, el edificio
+  girando detrás y lo que antes decía el cierre. **←** la cierra.
+- **Dentro de la presentación** (iframe), el modelo espera a \`activar\`; el
+  botón ⛶ o **F** piden la pantalla completa a la presentación.
 
 ## El recorrido
 

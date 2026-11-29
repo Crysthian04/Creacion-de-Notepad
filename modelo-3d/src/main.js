@@ -2,7 +2,7 @@
 
 import { TEMAS, ORIGENES } from './datos/tema.js';
 import { PLANO, validarPlano } from './datos/plano.js';
-import { ESCENAS, CAMARAS, pasosPlanos } from './datos/guion.js';
+import { ESCENAS, CAMARAS, pasosPlanos, CIERRE_EN_PREGUNTAS } from './datos/guion.js';
 import { montarEscalado, DISENO } from './app/escalado.js';
 import { crearVisor, hayWebGL } from './app/visor3d.js';
 import { crearRotulos } from './app/rotulos.js';
@@ -12,7 +12,7 @@ import { crearEscena1 } from './escenas/escena1.js';
 import { crearEscena2 } from './escenas/escena2.js';
 import { crearEdificio } from './escenas/edificio.js';
 import { crearEscena3 } from './escenas/escena3.js';
-import { crearEscena5 } from './escenas/escena5.js';
+import { crearApertura } from './escenas/apertura.js';
 import { crearEscena4 } from './escenas/escena4.js';
 import { crearPanelFDD } from './app/panelfdd.js';
 import { crearFicha } from './app/ficha.js';
@@ -74,7 +74,7 @@ console.info('[plano]', chequeo.ok ? 'consistente' : 'INCONSISTENTE',
 
 // --- 3D, si se puede -------------------------------------------------------
 let visor = null, escena1 = null, escena2 = null, escena3 = null,
-    escena4 = null, escena5 = null;
+    escena4 = null, apertura = null;
 // El edificio es UNO solo, compartido: las escenas que pasan dentro lo
 // encienden y le dicen qué muros quitar. Así no hay dos edificios a dos
 // escalas, que es lo que pasaría si cada escena levantara el suyo.
@@ -101,8 +101,15 @@ if (!puedeWebGL) {
   visor.escena.add(escena2.raiz);
   escena3 = crearEscena3();
   visor.escena.add(escena3.raiz);
-  escena5 = crearEscena5();
-  visor.escena.add(escena5.raiz);
+  apertura = crearApertura();
+  visor.escena.add(apertura.raiz);
+  // C7 · C1: el ciclo de día y noche de la Apertura mueve la luz del visor y
+  // enciende farolas, vidrio y ventanas.
+  apertura.alCiclo(f => {
+    const n = visor.cicloLuz(f, tema());
+    if (edificio) edificio.luces(n, tema());
+    return n;
+  });
   escena4 = crearEscena4();
   visor.escena.add(escena4.raiz);
 }
@@ -120,7 +127,7 @@ function aplicarTema() {
   if (edificio) edificio.aplicarTema(t);
   if (escena2) escena2.aplicarTema(t);
   if (escena3) escena3.aplicarTema(t);
-  if (escena5) escena5.aplicarTema(t);
+  if (apertura) apertura.aplicarTema(t);
   if (escena4) escena4.aplicarTema(t);
   if (visor) { visor.aplicarLuz(actual().paso?.luz || actual().escena.luz || 'dia', t); visor.invalidar(); }
   vista2d.zonaLibre(zonaLibre());
@@ -164,8 +171,8 @@ function desplazamientoCamara() {
   const z = zonaLibre();
   // `z` (el aumento) abre la ventana lo justo para que lo que antes llenaba la
   // pantalla entera quepa en la zona libre, y el desplazamiento lleva el centro
-  // de la cámara al centro de esa zona. La apertura es la mitad de lo que haría
-  // falta para encoger en proporción exacta: con la apertura entera la máquina
+  // de la cámara al centro de esa zona. La abertura es la mitad de lo que haría
+  // falta para encoger en proporción exacta: con la abertura entera la máquina
   // quedaba diminuta, y lo que importa es que no la tape el panel.
   const aumento = 1 + (DISENO.ancho / z.w - 1) * 0.5;
   const cx = z.x + z.w / 2, cy = z.y + z.h / 2;
@@ -409,7 +416,7 @@ function soloVisible(n) {
   if (escena1) escena1.raiz.visible = n === 1;
   if (escena2) escena2.raiz.visible = n === 2;
   if (escena3) escena3.raiz.visible = n === 3;
-  if (escena5) escena5.raiz.visible = n === 5;
+  if (apertura) apertura.raiz.visible = n === 0;
   if (escena4) escena4.raiz.visible = n === 4;
 }
 
@@ -506,11 +513,11 @@ function irAPaso(i, { saltarCamara = false } = {}) {
       if (escena3.raiz.visible) escena3.mostrar(m);
     }
     rotulos.definir(e.paso.rotulos || []);
-  } else if (e.escena.n === 5) {
+  } else if (e.escena.n === 0) {
     if (visor) visor.invalidar();
-    if (escena5) {
-      escena5.raiz.visible = true;
-      escena5.mostrar(e.paso.muestra || {});
+    if (apertura) {
+      apertura.raiz.visible = true;
+      apertura.mostrar(e.paso.muestra || {});
     }
     rotulos.definir(e.paso.rotulos || []);
   } else {
@@ -521,6 +528,10 @@ function irAPaso(i, { saltarCamara = false } = {}) {
     const destino = resolverCamara(e);
     if (saltarCamara) visor.colocarYa(destino); else visor.irA(destino);
     visor.aplicarLuz(e.paso?.luz || e.escena.luz || 'dia', tema());
+    // Farolas y vidrio: encendidos en los pasos de noche, apagados de día. En
+    // la Apertura los lleva el ciclo, que arranca a mediodía al entrar.
+    if (edificio) edificio.luces((e.paso?.luz || e.escena.luz) === 'noche' ? 1 : 0, tema());
+    if (apertura && e.escena.n === 0 && antes !== estado.i) apertura.reiniciarCiclo();
     const d = desplazamientoCamara();
     visor.desplazar(d.x, d.y, d.z);
   }
@@ -548,6 +559,11 @@ function accionBarra(a, v) {
       break;
     case 'escena':
       irAEscena(Number(v));
+      break;
+    case 'preguntas':
+      // C7 · C: «Preguntas» es el último botón de la barra; otro clic la cierra.
+      mostrarPreguntas(!enPreguntas);
+      pintarBarra();
       break;
     case 'paso': {
       // El número que se ve es el del RECORRIDO: los pasos de reserva no
@@ -617,6 +633,7 @@ function pintarBarra() {
     ruido: estado.ruido, ruidoVale: !!e.paso?.ruidoAlterna,
     N: estado.N, Nvale: !!e.paso?.N,
     vista2: estado.vista2, vistaVale: enLocal(),
+    preguntas: enPreguntas,
   });
 }
 
@@ -667,6 +684,7 @@ function activar() {
   $('#portada-titulo').textContent = TEXTOS_PORTADA.titulo;
   $('#portada-pie').textContent = TEXTOS_PORTADA.pie;
   p.classList.remove('portada--abre', 'portada--cierra', 'portada--preguntas');
+  $('#portada-notas').hidden = true;
   p.hidden = false;
   $('#barra').classList.add('barra--fuera');
   if (!bucleActivo) { bucleActivo = true; requestAnimationFrame(bucle); }
@@ -724,6 +742,15 @@ function mostrarPreguntas(si, { repintar = true } = {}) {
   $('#portada-seccion').textContent = TEXTOS_PORTADA.seccion;
   $('#portada-titulo').textContent = si ? 'Preguntas' : TEXTOS_PORTADA.titulo;
   $('#portada-pie').textContent = si ? '' : TEXTOS_PORTADA.pie;
+  // C7 · C3: lo que decía el cierre, con el sello de la propuesta.
+  const notas = $('#portada-notas');
+  notas.hidden = !si;
+  const o = ORIGENES[CIERRE_EN_PREGUNTAS.usoOrigen];
+  notas.innerHTML = si
+    ? `<p>${CIERRE_EN_PREGUNTAS.sellos}</p>` +
+      `<p>${CIERRE_EN_PREGUNTAS.uso}<span class="sello" title="${o.ayuda}">` +
+      `${o.etiqueta} · ${CIERRE_EN_PREGUNTAS.usoFuente}</span></p>`
+    : '';
   p.classList.remove('portada--abre', 'portada--cierra');
   p.classList.toggle('portada--preguntas', si);
   document.body.classList.toggle('en-preguntas', si);
@@ -732,7 +759,7 @@ function mostrarPreguntas(si, { repintar = true } = {}) {
     si ? `${($('#barra').offsetHeight || 0) + 12}px` : '';
   p.hidden = !si;
   if (si) {
-    for (const n of [1, 2, 3, 4, 5]) { const m = moduloDe(n); if (m) m.raiz.visible = false; }
+    for (const n of [0, 1, 2, 3, 4]) { const m = moduloDe(n); if (m) m.raiz.visible = false; }
     if (edificio) {
       edificio.raiz.visible = true;
       edificio.mostrar({ corte: 0, atenuado: false, torres: true });
@@ -776,7 +803,8 @@ function atras() {
 function adelante() {
   if (enPreguntas) return;
   const j = siguienteVisible(estado.i, +1);
-  if (j === estado.i && actual().escena.n === 5) { mostrarPreguntas(true); return; }
+  // C7 · C: «Preguntas» va después del ÚLTIMO paso del recorrido (escena 4).
+  if (j === estado.i) { mostrarPreguntas(true); return; }
   irAPaso(j);
 }
 
@@ -841,7 +869,7 @@ function resolverCamara(e) {
 /** El módulo que dibuja una escena. */
 function moduloDe(n) {
   return n === 1 ? escena1 : n === 2 ? escena2 : n === 3 ? escena3
-       : n === 4 ? escena4 : n === 5 ? escena5 : null;
+       : n === 4 ? escena4 : n === 0 ? apertura : null;
 }
 
 /**
@@ -920,6 +948,24 @@ let bajada = null;
 $('#lienzo3d').addEventListener('pointerdown', ev => {
   bajada = { x: ev.clientX, y: ev.clientY };
 });
+// C7 · C2: en la Apertura, las placas se clican (llevan a su escena) y se
+// resaltan al pasar el ratón.
+const ndc = ev => {
+  const c = $('#lienzo3d').getBoundingClientRect();
+  return [((ev.clientX - c.left) / c.width) * 2 - 1, -((ev.clientY - c.top) / c.height) * 2 + 1];
+};
+$('#lienzo3d').addEventListener('pointermove', ev => {
+  if (!visor || !apertura || actual().escena.n !== 0 || enPreguntas) return;
+  const n = apertura.placaEn(...ndc(ev), visor.camara);
+  $('#lienzo3d').style.cursor = n ? 'pointer' : '';
+  if (apertura.resaltar(n)) visor.invalidar();
+});
+$('#lienzo3d').addEventListener('pointerup', ev => {
+  if (!bajada || !visor || !apertura || actual().escena.n !== 0 || enPreguntas) return;
+  if (Math.hypot(ev.clientX - bajada.x, ev.clientY - bajada.y) > 5) return;
+  const n = apertura.placaEn(...ndc(ev), visor.camara);
+  if (n) { $('#lienzo3d').style.cursor = ''; irAEscena(n); }
+});
 $('#lienzo3d').addEventListener('pointerup', ev => {
   const d = bajada; bajada = null;
   if (!d || !visor || !escena2 || !enLocal()) return;
@@ -996,7 +1042,8 @@ window.addEventListener('keydown', ev => {
   // para el recorrido. Y a ellos se llega con su tecla.
   if (SIGUIENTE.includes(k)) { adelante(); ev.preventDefault(); return; }
   if (ANTERIOR.includes(k)) { atras(); ev.preventDefault(); return; }
-  if (/^[1-5]$/.test(k)) { irAEscena(Number(k)); ev.preventDefault(); return; }
+  // 0 es la Apertura («Inicio»); 1 a 4, las cuatro escenas.
+  if (/^[0-4]$/.test(k)) { irAEscena(Number(k)); ev.preventDefault(); return; }
   // Q W E T Y saltan a un caso de la escena 4; R y N son sus modificadores.
   const caso = CASOS.find(c => c.tecla === k.toUpperCase());
   if (caso) {
@@ -1062,7 +1109,7 @@ function bucle(ahora) {
     if (escena1 && escena1.raiz.visible) escena1.actualizar(t, estado.animar);
     if (escena2 && escena2.raiz.visible) escena2.actualizar(t, estado.animar);
     if (escena3 && escena3.raiz.visible) escena3.actualizar(t, estado.animar);
-    if (escena5 && escena5.raiz.visible) escena5.actualizar(t, estado.animar);
+    if (apertura && apertura.raiz.visible) apertura.actualizar(t, estado.animar);
     if (escena4 && escena4.raiz.visible) escena4.actualizar(t, estado.animar);
     if (enPreguntas && estado.animar) orbitaPreguntas(Math.min(0.1, t - (bucle.tPrev ?? t)));
     bucle.tPrev = t;
@@ -1110,6 +1157,10 @@ window.__modelo = {
   animar: si => { estado.animar = si; },
   chequeoPlano: chequeo,
   /** Lo que la escena 4 está marcando ahora, para poder comprobarlo. */
+  /** C7 · C: fija la hora del ciclo de la Apertura (0,25 mediodía, 0,75 medianoche). */
+  fase: f => { if (apertura) { apertura.fijarFase(f); if (visor) visor.invalidar(); } },
+  /** C7 · C: qué escena abre la placa que hay en (x, y) de la pantalla, en -1 a 1. */
+  placaEn: (x, y) => (apertura && visor ? apertura.placaEn(x, y, visor.camara) : null),
   /** C7 · E: el color de cada árbol y la altura de cada barra, para las pruebas. */
   bosque: () => (escena4 ? escena4.bosque.info() : null),
   /** Los colores de las clases y el gris de «sin lectura» del tema actual. */
@@ -1124,6 +1175,19 @@ window.__modelo = {
   }),
   diseno: DISENO,
   listo: true,
+  /** Cuándo quedó listo el modelo (para comprobar que la portada fue antes). */
+  listoEn: performance.now(),
+  /** Para medir la portada sin carreras: la enseña quieta, como al llegar. */
+  verPortada: () => {
+    const p = $('#portada');
+    p.classList.remove('portada--abre', 'portada--cierra', 'portada--preguntas');
+    $('#portada-seccion').textContent = TEXTOS_PORTADA.seccion;
+    $('#portada-titulo').textContent = TEXTOS_PORTADA.titulo;
+    $('#portada-pie').textContent = TEXTOS_PORTADA.pie;
+    $('#portada-notas').hidden = true;
+    p.querySelector('.portada__encabezado').style.top = '';
+    p.hidden = false;
+  },
   /** Para las comprobaciones: el destino del botón «Presentación». */
   presentacion: PRESENTACION,
   preguntas: () => enPreguntas,

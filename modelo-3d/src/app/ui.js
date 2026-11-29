@@ -22,7 +22,7 @@ import { duro } from '../datos/cifras.js';
 const TECLAS_AYUDA = [
   ['→ · Espacio · AvPág', 'paso siguiente'],
   ['← · RePág', 'paso anterior'],
-  ['1 – 5', 'ir a una escena'],
+  ['0 – 4', 'Inicio y las cuatro escenas'],
   ['H', 'esta ayuda'],
   ['A', 'animaciones sí/no'],
   ['F', 'pantalla completa'],
@@ -132,7 +132,7 @@ export function crearUI(refs) {
       const sinRuido = paso && paso.ruidoAlterna && est.ruido === false;
       let posicionTexto = '';
       if (pendiente) {
-        titulo.textContent = `Escena ${escena.n} · ${escena.titulo}`;
+        titulo.textContent = escena.n === 0 ? escena.titulo : `Escena ${escena.n} · ${escena.titulo}`;
         titulo.classList.add('largo');
         frases.innerHTML = `<li class="frase frase--pendiente">${escena.pendiente}</li>`;
         posicionTexto = `Escena ${escena.n} · pendiente`;
@@ -144,9 +144,11 @@ export function crearUI(refs) {
         frases.innerHTML = fr.map(f => `<li class="frase">${duro(conN(f, N))}</li>`).join('');
         // Los pasos de reserva no entran en la cuenta del recorrido: están ahí
         // para las preguntas y → los salta.
+        // La Apertura (escena 0) se nombra por su nombre: «Escena 0» no dice nada.
+        const quien = escena.n === 0 ? escena.titulo : `Escena ${escena.n}`;
         posicionTexto = reserva
-          ? `Escena ${escena.n} · paso de reserva`
-          : `Escena ${escena.n} · paso ${iPaso + 1} de ${nPasos}`;
+          ? `${quien} · paso de reserva`
+          : `${quien} · paso ${iPaso + 1} de ${nPasos}`;
       }
       // Los sellos de las cifras que aparecen en las FRASES del panel van bajo
       // ellas: el número y su origen tienen que verse juntos.

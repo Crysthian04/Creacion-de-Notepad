@@ -488,7 +488,7 @@ const MOBILIARIO = { llamadas: 25, triangulos: 15000 };
 // La auditoría pide comparar cada escena con la 1. Se mide en el primer paso
 // de cada escena que dibuje algo en 3D.
 informe.coste = [];
-for (const esc of [1, 2, 3, 4, 5]) {
+for (const esc of [0, 1, 2, 3, 4]) {
   // TODOS los pasos de la escena, no solo el primero: el del exterior de la
   // escena 2 esconde el interior y daba 39 llamadas, que no es lo que cuesta
   // la escena. Se guarda el paso más caro, que es el que tiene que caber en
@@ -648,7 +648,7 @@ const anotar = (que, cond, detalle) => {
   if (!cond) informe.barra.fallos.push(`${que}: ${detalle}`);
 };
 // 1. Las cinco escenas.
-for (const n of [1, 2, 3, 4, 5]) {
+for (const n of [0, 1, 2, 3, 4]) {
   await pulsar(`#barra-escenas button[data-valor="${n}"]`);
   const d = await donde();
   anotar(`botón de la escena ${n}`, d.escena === n, `quedó en la escena ${d.escena}`);
@@ -658,7 +658,7 @@ for (const n of [1, 2, 3, 4, 5]) {
   anotar(`foco tras pulsar la escena ${n}`, foco !== 'BUTTON', `foco en ${foco}`);
 }
 // 2. Cada número de paso de cada escena.
-for (const n of [1, 2, 3, 4, 5]) {
+for (const n of [0, 1, 2, 3, 4]) {
   await pulsar(`#barra-escenas button[data-valor="${n}"]`);
   const cuantos = await pagina.$$eval('#barra-pasos button', bs => bs.length);
   for (let i = 0; i < cuantos; i++) {
@@ -678,6 +678,45 @@ for (const n of [1, 2, 3, 4, 5]) {
                          ...(await pagina.evaluate(medirTextos)),
                          desbordes: de, choques: ch });
 }
+// 2b. C7 · C2: las placas de la Apertura se resaltan con el ratón y llevan a
+// su escena con un clic. Se busca cada placa en la pantalla con el mismo
+// rayo que usa el modelo, y se pulsa ahí con el ratón de verdad.
+for (const n of [1, 2, 3, 4]) {
+  await pulsar('#barra-escenas button[data-valor="0"]');
+  // La cámara viaja 0,9 s hasta la Apertura: se busca la placa cuando llega.
+  await pagina.waitForTimeout(1100);
+  const sitio = await pagina.evaluate(n => {
+    // El CENTRO de la zona de la placa, no el primer punto que da: en el
+    // borde, el redondeo del ratón a píxeles enteros lo sacaba de la placa.
+    const c = document.getElementById('lienzo3d').getBoundingClientRect();
+    let sx = 0, sy = 0, k = 0;
+    for (let y = 0.95; y > -0.95; y -= 0.02) {
+      for (let x = -0.95; x < 0.95; x += 0.02) {
+        if (window.__modelo.placaEn(x, y) === n) { sx += x; sy += y; k++; }
+      }
+    }
+    if (!k) return null;
+    const x = sx / k, y = sy / k;
+    return { x: c.left + (x + 1) / 2 * c.width, y: c.top + (1 - y) / 2 * c.height };
+  }, n);
+  anotar(`la placa ${n} de la Apertura está en pantalla`, !!sitio, 'no se encontró');
+  if (!sitio) continue;
+  await pagina.mouse.move(sitio.x, sitio.y);
+  await pagina.waitForTimeout(150);
+  const cursor = await pagina.evaluate(() => document.getElementById('lienzo3d').style.cursor);
+  anotar(`la placa ${n} se señala al pasar el ratón`, cursor === 'pointer', `cursor «${cursor}»`);
+  await pagina.mouse.click(sitio.x, sitio.y);
+  await pagina.waitForTimeout(200);
+  const d = await donde();
+  anotar(`clic en la placa ${n} lleva a la escena ${n}`, d.escena === n, `quedó en la escena ${d.escena}`);
+  await pagina.mouse.move(2, 700);
+}
+// 2c. «Preguntas» desde la barra, y otra vez para cerrarla.
+await pulsar('#barra-escenas button[data-accion="preguntas"]');
+anotar('el botón «Preguntas» la abre', await pagina.evaluate(() => window.__modelo.preguntas()), 'no se abrió');
+await pulsar('#barra-escenas button[data-accion="preguntas"]');
+anotar('otro clic en «Preguntas» la cierra', !(await pagina.evaluate(() => window.__modelo.preguntas())), 'no se cerró');
+
 // 3. Los cinco casos de la escena 4, con sus modificadores.
 await pulsar('#barra-escenas button[data-valor="4"]');
 const casos = await pagina.$$eval('#barra-extra button[data-accion="caso"]',
@@ -735,7 +774,8 @@ await pagina.waitForTimeout(150);
 informe.franja = [];
 for (const vista of ['ambas', 'planta', 'azotea']) {
   await pagina.evaluate(() => window.__modelo.irAEscena(2));
-  await pagina.waitForTimeout(120);
+  // Desde la Apertura (C7 · C) la cámara viaja de lejos: se mide al llegar.
+  await pagina.waitForTimeout(1100);
   await pagina.evaluate(v => { window.__modelo.elegirEquipo('AA-01'); window.__modelo.vista2(v); }, vista);
   await pagina.waitForTimeout(180);
   const d = await pagina.evaluate(medirDesbordes);
@@ -806,7 +846,7 @@ if (!await destino(pg => pg.click('#barra button[data-accion="presentacion"]')))
   fallaP('el botón «Presentación» no lleva a Presentacion_Final_KFC_GrupoA.html#22');
 }
 if (!await destino(pg => pg.keyboard.press('ArrowLeft'))) {
-  fallaP('← en la escena 1, paso 1, no lleva a la presentación');
+  fallaP('← en la Apertura (primer paso) no lleva a la presentación');
 }
 {
   // → en el último paso de la escena 5 enseña «Preguntas», y ← la cierra.
@@ -834,11 +874,25 @@ if (!await destino(pg => pg.keyboard.press('ArrowLeft'))) {
   // La portada puente: se pinta ANTES de que cargue el modelo, con las
   // medidas de la diapositiva, y en 0,8 s deja la escena 1, paso 1.
   const pg = await nuevaPagina({ viewport: { width: 1280, height: 720 } });
+  // Mientras el navegador procesa el archivo grande, la prueba no puede
+  // ejecutar nada: mirarlo «en vivo» era una carrera que a veces llegaba con
+  // la portada ya fundida. El script de la portada apunta cuándo la pintó y
+  // el modelo, cuándo quedó listo: se comparan esas dos marcas.
   await pg.goto(ARCHIVO + '#desde-presentacion', { waitUntil: 'commit' });
-  await pg.waitForSelector('#portada:not([hidden])', { timeout: 10000 });
-  const antes = await pg.evaluate(() => !(window.__modelo && window.__modelo.listo));
-  if (!antes) fallaP('la portada no se pintó antes de que el modelo cargara');
+  await pg.waitForFunction(() => window.__modelo && window.__modelo.listo, null, { timeout: 60000 });
+  const marcas = await pg.evaluate(() => ({ portada: window.__portadaEn, listo: window.__modelo.listoEn }));
+  if (!(marcas.portada < marcas.listo)) {
+    fallaP('la portada no se pintó antes de que el modelo cargara: ' + JSON.stringify(marcas));
+  }
+  await pg.waitForFunction(() => document.querySelector('#portada').hidden, null, { timeout: 5000 })
+    .catch(() => fallaP('la portada no se fue después de cargar'));
+  const final = await pg.evaluate(() => ({ i: window.__modelo.estado.i,
+    barra: !document.querySelector('#barra').classList.contains('barra--fuera') }));
+  if (final.i !== 0 || !final.barra) fallaP('después de la portada no queda la Apertura con la barra: ' + JSON.stringify(final));
+  // Las posiciones se miden con la portada quieta (mismo HTML y CSS).
+  await pg.evaluate(() => { window.__modelo.animar(false); window.__modelo.verPortada(); });
   await pg.evaluate(() => document.fonts.ready);
+  await pg.waitForTimeout(150);
   await pg.screenshot({ path: r(`capturas/${COMPUERTA}-portada.png`) });
   const medidas = await pg.evaluate(() => {
     const hoja = document.querySelector('.portada__hoja').getBoundingClientRect();
@@ -854,12 +908,6 @@ if (!await destino(pg => pg.keyboard.press('ArrowLeft'))) {
       fallaP(`portada: ${k} en ${medidas[k]} y no en ${v}`);
     }
   }
-  await pg.waitForFunction(() => window.__modelo && window.__modelo.listo, null, { timeout: 30000 });
-  await pg.waitForFunction(() => document.querySelector('#portada').hidden, null, { timeout: 5000 })
-    .catch(() => fallaP('la portada no se fue después de cargar'));
-  const final = await pg.evaluate(() => ({ i: window.__modelo.estado.i,
-    barra: !document.querySelector('#barra').classList.contains('barra--fuera') }));
-  if (final.i !== 0 || !final.barra) fallaP('después de la portada no queda la escena 1, paso 1, con la barra: ' + JSON.stringify(final));
   informe.presentacion.medidas = medidas;
   await pg.close();
 }

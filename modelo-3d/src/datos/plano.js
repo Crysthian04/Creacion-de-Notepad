@@ -28,6 +28,8 @@ export const PLANO = {
       exterior: 'KFC San Francisco · volumen estimado',
       // C6 · D: en cada paso en que se ve el interior amueblado.
       mobiliario: 'Ilustrativo · mobiliario genérico',
+      // C7 · C: la ciudad de la Apertura.
+      entorno: 'Entorno ilustrativo · volúmenes aproximados (Google Maps, mar. 2023)',
     },
   },
 

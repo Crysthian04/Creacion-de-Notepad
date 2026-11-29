@@ -8,10 +8,12 @@
 import * as THREE from 'three';
 import { ESCENAS, INCLINACION_CIERRE } from '../datos/guion.js';
 import { PLANO } from '../datos/plano.js';
+import { ENTORNO } from '../datos/entorno.js';
+import { crearCiudad } from './ciudad.js';
 
 /** Las cuatro escenas del recorrido, en orden. La palabra de cada placa sale
  *  del guion (`corto`), que es también la del botón de la barra: una sola. */
-const PLACAS = ESCENAS.filter(e => e.n <= 4)
+const PLACAS = ESCENAS.filter(e => e.n >= 1 && e.n <= 4)
   .map(e => ({ id: 'p' + e.n, n: e.n, palabra: e.corto }));
 /**
  * Dónde se plantan las placas: EN FILA SOBRE EL ESTACIONAMIENTO, bajas,
@@ -33,15 +35,21 @@ const PASO = ANCHO + 0.15;
 /** Altura del centro de cada placa: la base (con su canto) toca el suelo. */
 const Y_PLACA = (ALTO / 2 + 0.16) * Math.cos(INCLINACION_CIERRE);
 
-export function crearEscena5() {
+export function crearApertura() {
+  // `raiz` lleva la fila de placas (girada y adelantada) y la ciudad (sin
+  // transformar: sus medidas son relativas al edificio).
   const raiz = new THREE.Group();
+  raiz.name = 'apertura';
+  const fila = new THREE.Group();
+  raiz.add(fila);
+  const ciudad = crearCiudad();
+  raiz.add(ciudad.raiz);
   // Las placas van DELANTE del edificio, no encima: el cierre vuelve al sitio
   // donde se empezó y el local tiene que verse entero detrás.
-  raiz.position.z = DELANTE;
+  fila.position.z = DELANTE;
   // Y media vuelta: las caras con el número miran al estacionamiento, que es
   // de donde mira la cámara del cierre.
-  raiz.rotation.y = Math.PI;
-  raiz.name = 'escena5';
+  fila.rotation.y = Math.PI;
 
   const mats = {
     placa: new THREE.MeshStandardMaterial({ roughness: 0.75, metalness: 0.05 }),
@@ -103,7 +111,8 @@ export function crearEscena5() {
     const canto = new THREE.Mesh(new THREE.BoxGeometry(ANCHO, 0.14, 0.24), mats.canto);
     canto.position.y = -ALTO / 2 - 0.06;
     g.add(canto);
-    raiz.add(g);
+    g.userData.n = p.n;
+    fila.add(g);
     placas[p.id] = { grupo: g, cuerpo, lienzo, textura, datos: p };
   });
 
@@ -119,11 +128,63 @@ export function crearEscena5() {
   anclas.uso = new THREE.Vector3(0, 0.1, DELANTE - 0.4);
   // El centro de la fila: de él cuelga la cámara del cierre.
   anclas.fila = new THREE.Vector3(0, Y_PLACA, DELANTE);
+  // Lo que mira la cámara de la Apertura: un poco detrás de la fila, hacia la
+  // fachada. Con la misma dirección (la de la inclinación de las placas), el
+  // cuadro sube: más edificio y ciudad, menos avenida.
+  anclas.vista = new THREE.Vector3(0, Y_PLACA, DELANTE + (PLANO.exterior.estacionamiento.m * 0.45) * U);
+
+  // Las anclas de la ciudad (los nombres de las calles).
+  Object.assign(anclas, ciudad.anclas);
 
   let foco = new Set();
+  let encima = null;          // la placa bajo el ratón (C7 · C2)
+  let temaActual = null;
+  const rayo = new THREE.Raycaster();
+  const punto = new THREE.Vector2();
+  const cuerpos = () => PLACAS.map(p => placas[p.id]).filter(p => p.grupo.visible);
+
+  function pintarFoco() {
+    for (const [id, p] of Object.entries(placas)) {
+      const on = foco.has(id) || encima === p.datos.n;
+      p.cuerpo.material = on ? mats.placaFoco : mats.placa;
+      p.grupo.scale.setScalar(encima === p.datos.n ? 1.06 : 1);
+    }
+  }
+
+  // --- el ciclo de día y noche (C7 · C1) --------------------------------
+  // Arranca a mediodía; da la vuelta en ENTORNO.cicloSegundos. Con la tecla A
+  // (animaciones en pausa) se queda donde esté.
+  let reloj = 0, ultimo = null, faseAplicada = null;
+  const CICLO = ENTORNO.cicloSegundos;
+  let alCambiarLuz = null;
 
   return {
     raiz, anclas,
+
+    /** Qué escena abre la placa que hay bajo el punto (x, y de -1 a 1), o null. */
+    placaEn(x, y, camara) {
+      punto.set(x, y);
+      rayo.setFromCamera(punto, camara);
+      for (const p of cuerpos()) {
+        if (rayo.intersectObject(p.grupo, true).length) return p.datos.n;
+      }
+      return null;
+    },
+    /** La placa bajo el ratón se resalta. */
+    resaltar(n) {
+      if (n === encima) return false;
+      encima = n; pintarFoco();
+      return true;
+    },
+    /**
+     * Quién aplica la luz del ciclo: main.js da una función que recibe la fase
+     * (0 a 1, con 0,25 el mediodía) y devuelve cuánto es de noche (0 a 1).
+     */
+    alCiclo(f) { alCambiarLuz = f; },
+    /** Para las capturas: pone el ciclo en una fase (0,25 mediodía, 0,75 medianoche). */
+    fijarFase(f) { reloj = ((f - 0.25 + 1) % 1) * CICLO; faseAplicada = null; },
+    /** Vuelve a mediodía (al entrar en la Apertura). */
+    reiniciarCiclo() { reloj = 0; ultimo = null; faseAplicada = null; },
 
     zona(id, camara, ancho, alto) {
       const p = placas[id];
@@ -142,11 +203,12 @@ export function crearEscena5() {
     },
 
     aplicarTema(tema) {
+      temaActual = tema;
+      ciudad.aplicarTema(tema);
       mats.placa.color.set(tema.aislante);
       mats.placaFoco.color.set(tema.foco);
       mats.canto.color.set(tema.baja);
       for (const [id, p] of Object.entries(placas)) {
-        p.cuerpo.material = foco.has(id) ? mats.placaFoco : mats.placa;
         pintarCara(p.lienzo, p.datos, tema);
         p.textura.needsUpdate = true;
       }
@@ -165,13 +227,27 @@ export function crearEscena5() {
     mostrar(muestra = {}) {
       foco = new Set(muestra.foco || []);
       const hasta = muestra.hasta == null ? PLACAS.length : muestra.hasta;
-      PLACAS.forEach((p, i) => {
-        placas[p.id].grupo.visible = i < hasta;
-        placas[p.id].cuerpo.material = foco.has(p.id) ? mats.placaFoco : mats.placa;
-      });
+      PLACAS.forEach((p, i) => { placas[p.id].grupo.visible = i < hasta; });
+      ciudad.raiz.visible = !!muestra.ciudad;
+      faseAplicada = null;      // la luz del ciclo se vuelve a aplicar
+      encima = null;
+      pintarFoco();
     },
 
-    actualizar() { /* el cierre no se mueve */ },
+    /** Los autos se mueven y el día da la vuelta; con A, todo quieto. */
+    actualizar(t, animar) {
+      if (!ciudad.raiz.visible) return;
+      const dt = ultimo == null ? 0 : Math.min(0.1, t - ultimo);
+      ultimo = t;
+      if (animar) reloj += dt;
+      const fase = (0.25 + reloj / CICLO) % 1;
+      // Solo si algo cambió: con A en pausa no se redibuja cada fotograma.
+      if (fase === faseAplicada) return;
+      faseAplicada = fase;
+      ciudad.mover(reloj);
+      const n = alCambiarLuz ? alCambiarLuz(fase) : 0;
+      ciudad.noche(n);
+    },
 
     dispose() {
       raiz.traverse(o => {

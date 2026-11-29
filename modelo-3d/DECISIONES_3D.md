@@ -673,3 +673,19 @@ una sola geometría.
 **La oficina no está en el informe.** El puesto del supervisor va donde hay
 sitio, y se dice que es una ubicación ilustrativa.
 
+### C7 · C — la Apertura
+
+**La Apertura es la escena 0.** Va primera y se llama «Inicio» en la barra;
+las cuatro escenas conservan sus números, que son los de sus placas.
+
+**La ciudad es decorado y se dice.** Volúmenes genéricos y calles con un
+trazado aproximado: el sello lo dice en el rótulo fijo. Ninguna medida sale en
+pantalla. Las oficinas de enfrente van a los costados porque justo enfrente
+está la cámara.
+
+**Las ventanas no se modelan.** Un material las pinta a partir de la posición:
+un solo material para todos los edificios y una sola llamada por grupo.
+
+**La noche de la Apertura es un ciclo; la de la escena 3, un hecho del guion.**
+La Apertura enseña el sitio a cualquier hora; la escena 3 ocurre de noche.
+

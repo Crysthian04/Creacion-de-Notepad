@@ -65,9 +65,14 @@ export function crearBarra(raiz, hacer) {
      *                      ruido, ruidoVale, N, Nvale, vista2, vistaVale }
      */
     pintar(d) {
-      poner(grupoEscenas, d.escenas.map(e =>
-        boton(`${e.n} ${e.corto}`, 'escena', e.n,
-              { titulo: `Escena ${e.n}: ${e.titulo}`, marcado: e.n === d.escena })));
+      // C7 · C: «Inicio» (la Apertura, escena 0), las cuatro escenas y, al
+      // final, «Preguntas».
+      poner(grupoEscenas, [...d.escenas.map(e =>
+        boton(e.n === 0 ? e.corto : `${e.n} ${e.corto}`, 'escena', e.n,
+              { titulo: e.n === 0 ? `${e.titulo} (0)` : `Escena ${e.n}: ${e.titulo}`,
+                marcado: !d.preguntas && e.n === d.escena })),
+        boton('Preguntas', 'preguntas', 1,
+              { titulo: 'Preguntas (→ en el último paso)', marcado: !!d.preguntas })]);
 
       // Los pasos del RECORRIDO. Los de reserva no llevan número porque no
       // cuentan en «paso i de n»; se llega a ellos con su tecla o, en la

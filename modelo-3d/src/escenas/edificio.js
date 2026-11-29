@@ -105,6 +105,7 @@ export function crearEdificio() {
   suelo.add(costado);
 
   // Aceras y calzadas. Anchos genéricos: no están medidos y no se enseñan.
+  const calzadas = [];
   for (const [an, fo, cx, cz, mat] of [
     [LARGO + RET + 8, 2.4, RET / 2 - 4, z0 - EST - 1.2, mats.acera],
     [LARGO + RET + 8, 9.0, RET / 2 - 4, z0 - EST - 2.4 - 4.5, mats.asfalto],
@@ -115,6 +116,8 @@ export function crearEdificio() {
     p.position.set(m(cx), m(-0.05), m(cz));
     p.receiveShadow = true;
     suelo.add(p);
+    // Las dos calzadas: la Apertura las esconde y dibuja las suyas (C7 · C1).
+    if (mat === mats.asfalto) calzadas.push(p);
   }
 
   // Plazas del estacionamiento: líneas blancas, genéricas. Sin vehículos.
@@ -390,6 +393,17 @@ export function crearEdificio() {
     /** Las farolas, para medir su coste aparte (C6 · D). */
     farolas,
 
+    /**
+     * C7 · C1: de noche se encienden las farolas y se ve luz tras el vidrio
+     * (las luminarias del local). `n` de 0 (día) a 1 (noche).
+     */
+    luces(n, tema) {
+      if (!tema) return;
+      mats.farol.color.set(tema.metal).lerp(new THREE.Color(tema.luminaria), n);
+      mats.vidrio.emissive.set(tema.luminaria);
+      mats.vidrio.emissiveIntensity = 0.75 * n;
+    },
+
     aplicarTema(tema) {
       mats.poste.color.set(tema.metalOscuro);
       mats.farol.color.set(tema.luminaria);
@@ -418,6 +432,8 @@ export function crearEdificio() {
       // Con el edificio atenuado de fondo (escena 4) no hay farolas: esa
       // escena va a 145 de 150 llamadas de dibujo.
       farolas.visible = !atenuado;
+      // `calles: false` (Apertura): las calzadas las pone la ciudad.
+      for (const c of calzadas) c.visible = muestra.calles !== false;
       aplicarCorte();
     },
 

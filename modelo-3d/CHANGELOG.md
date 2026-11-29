@@ -8,6 +8,38 @@ nueva y la vieja se queda donde está.
 
 ---
 
+## C7 · C — la Apertura con ciudad
+
+Plazo: lunes 30, 10:00. Orden nuevo: **Apertura → 1 Ciclo → 2 Local → 3
+Respuesta → 4 FDD → Preguntas**. Barra: «Inicio», «1 Ciclo», «2 Local», «3
+Respuesta», «4 FDD», «Preguntas». La portada puente (y `activar` dentro de la
+presentación) se funde a la Apertura.
+
+| # | qué se hizo |
+|---|---|
+| C0 | La escena 5 (cierre) pasa a ser la **Apertura, escena 0**, y va primera. Teclas **0 a 4**; la franja dice «Apertura · paso 1 de 1». → en el último paso de la escena 4 abre «Preguntas»; el botón «Preguntas» la abre y la cierra |
+| C1 | **La ciudad**, solo en la Apertura (`src/escenas/ciudad.js`, datos en `src/datos/entorno.js`, en metros relativos al edificio): Av. Nicanor de Obarrio con tres carriles por sentido, separador y dos pasos peatonales; Calle Benito Reyes Tejada con un carril por sentido y su paso peatonal; aceras y bordillos; nombres de las dos calles como rótulos ilustrativos. Torres altas detrás (una cilíndrica), oficinas al otro lado de la avenida (a los costados: enfrente está la cámara) y casas bajas con techo rojizo. Sin nombres, letreros ni logotipos |
+| C1 | **14 autos genéricos** (10 en la avenida, 4 en la calle) en sus carriles, con instancias; aparecen y se van encogiendo en los extremos |
+| C1 | **Día y noche en 40 s**: cielo, sol, sombras y niebla se mezclan entre la luz de día y la de noche. De noche se encienden las **farolas**, la luz tras el **vidrio** del local y **algunas ventanas** de los edificios (pintadas en el sombreado con una rejilla fija, sin azar). La tecla **A** lo detiene |
+| C1 | Sello en el rótulo fijo: **«Entorno ilustrativo · volúmenes aproximados (Google Maps, mar. 2023)»** (en la franja no cabía entero) |
+| C2 | Las cuatro placas, en fila sobre el estacionamiento, **se clican** y llevan a su escena; al pasar el ratón se resaltan y el cursor cambia |
+| C3 | Un paso, 0:30. Panel: qué se va a ver, en dos frases. Lo que decía el cierre pasa a **«Preguntas»**: «Cada cifra en pantalla llevaba su sello de origen…» y «Uso del modelo: ver antes de intervenir…» con su sello **«Propuesta · del grupo»** |
+| C4 | Apertura: **73 llamadas y 3 586 triángulos** (tope 150 / 60 000). Calles, aceras y marcas, edificios, casas, techos y autos: nueve llamadas con instancias y geometrías fusionadas |
+| — | Vista 2D de la Apertura: el exterior con las cuatro placas, de dos en dos |
+| — | `GUION_OPERACION.md` regenerado: **9:30** en total, con la Apertura al principio |
+
+### Pruebas nuevas
+
+- `capturas.mjs` recorre las escenas 0 a 4; busca cada placa en pantalla, le pasa el ratón (el cursor cambia) y la pulsa: lleva a su escena. Prueba también el botón «Preguntas». **105 comprobaciones** en la barra, todas pasan.
+- La prueba de la portada ya no depende de llegar a tiempo: el script de la portada apunta cuándo la pintó y el modelo cuándo quedó listo, y las posiciones se miden con la portada quieta. Antes, a veces, la prueba solo podía mirar cuando la portada ya se había fundido.
+
+### Arreglos
+
+| qué | por qué |
+|---|---|
+| La leyenda del bosque seguía a la vista en «Preguntas» | Se esconde como el resto del panel |
+| «media de 50 repeticiones» se montaba sobre el encabezado del panel FDD y lo desbordaba 11 px | Aparece según el reloj de la máquina. Sin margen negativo; casillas de 10 a 8 px y la clase de 38 a 36 px |
+
 ## C7 · A, B, D y E — defectos de la auditoría, pantalla completa, la visita y la escena 4
 
 Plazo: domingo 29, 20:00. C6 (`528083f`) pasó y queda de respaldo. Commits

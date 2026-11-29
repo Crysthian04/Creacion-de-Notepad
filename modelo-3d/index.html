@@ -344,13 +344,16 @@
   /* C6: la línea de «media de 50 repeticiones» sale o no según el reloj de la
      máquina; cuando salía en un paso de tres lecturas, el panel desbordaba
      unos 20 px. Se recuperan aquí: casillas de 13 a 10 px y menos hueco. */
-  .escenario--fdd .fdd__voto { height: 10px; }
+  .escenario--fdd .fdd__voto { height: 8px; }
+  /* El margen negativo de «media de 50 repeticiones» la montaba sobre el
+     encabezado cuando este solo deja 4 px debajo (aparece según el reloj). */
+  .escenario--fdd .fdd__repeticiones { margin-top: -2px; }
   .escenario--fdd #fdd { gap: 8px; }
   .escenario--fdd #panel-frases { gap: 8px; }
   .escenario--fdd .frase { line-height: 1.12; }
   .escenario--fdd .fdd__tarjeta { padding: 5px 16px; }
   .escenario--fdd #panel-titulo { font-size: 42px; line-height: 1.02; }
-  .escenario--fdd .fdd__clase { font-size: 38px; }
+  .escenario--fdd .fdd__clase { font-size: 36px; }
   .panel__sellos-t { font-size: var(--t-min); color: var(--textoTenue); }
   .panel__sellos-f { display: flex; flex-wrap: wrap; gap: 10px; }
   .sello--panel { background: var(--sello); color: var(--selloTexto); margin: 0; }
@@ -438,9 +441,20 @@
   }
   .portada--preguntas .portada__seccion { top: 32px; }
   .portada--preguntas .portada__titulo { top: 72px; }
+  /* C7 · C: lo que decía el cierre, debajo de «Preguntas». */
+  .portada--preguntas .portada__encabezado { height: 330px;
+    background: linear-gradient(to bottom, rgba(246,245,240,.95) 0,
+                rgba(246,245,240,.95) 290px, rgba(246,245,240,0) 330px); }
+  .portada__notas { position: absolute; left: 120px; top: 150px; width: 1500px;
+    font-family: 'Manrope', system-ui, sans-serif; font-size: 34px; line-height: 1.25;
+    color: #192E3C; }
+  .portada__notas[hidden] { display: none; }
+  .portada__notas p { margin: 0 0 10px 0; }
+  .portada__notas .sello { font-size: 26px; margin: 0 0 0 12px; vertical-align: 3px;
+    background: #E8E5DA; color: #4A5A66; }
   body.en-preguntas #panel, body.en-preguntas #franja,
   body.en-preguntas #rotulo-fijo, body.en-preguntas #capa-rotulos,
-  body.en-preguntas #ficha { visibility: hidden; }
+  body.en-preguntas #ficha, body.en-preguntas #leyenda-bosque { visibility: hidden; }
   /* La barra entra mientras el encabezado se va. */
   #barra { transition: transform .45s ease, opacity .45s ease; }
   #barra.barra--fuera { transform: translateY(-110%); opacity: 0; }
@@ -524,6 +538,7 @@
       <p class="portada__seccion" id="portada-seccion">3D · GEMELO DIGITAL DEL SISTEMA</p>
       <h1 class="portada__titulo" id="portada-titulo">El sistema del KFC, en tres dimensiones</h1>
       <p class="portada__pie" id="portada-pie">Archivo aparte · unos 10 minutos · las preguntas, al final del modelo</p>
+      <div class="portada__notas" id="portada-notas" hidden></div>
     </div>
   </div>
 </div>
@@ -538,7 +553,9 @@
   }
   escalar();
   addEventListener('resize', escalar);
-  if (location.hash === '#desde-presentacion') p.hidden = false;
+  if (location.hash === '#desde-presentacion') {
+    p.hidden = false; window.__portadaEn = performance.now();
+  }
 })();
 </script>
 <div id="fundido"></div>

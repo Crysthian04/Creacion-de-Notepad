@@ -23,6 +23,7 @@
 import { ORIGENES } from '../datos/tema.js';
 import { PLANO } from '../datos/plano.js';
 import { DESPUES } from '../datos/respuesta.js';
+import { ESCENAS } from '../datos/guion.js';
 import { CICLO_RF01, COMPONENTES_RF01, AVISO_ENFRIADORA, num, numMil } from '../datos/cifras.js';
 
 // La ficha mide 360 de ancho porque la entalpía más larga, «353,825 kJ/kg»,
@@ -263,7 +264,7 @@ const W2 = PLANO.local.ancho * ESCALA_2D, H2 = PLANO.local.fondo * ESCALA_2D + 2
    * logotipo, sin letras de la marca, sin letreros y sin vehículos. Ninguna
    * medida sale escrita: el sello dice que son estimadas.
    */
-  function pintarExterior(tema) {
+  function pintarExterior(tema, { placas = null } = {}) {
     const E = PLANO.exterior;
     const LARGO = E.largo.m, FONDO = E.fondo.m;
     const EST = E.estacionamiento.m, RET = E.retiroCalle.m;
@@ -308,8 +309,21 @@ const W2 = PLANO.local.ancho * ESCALA_2D, H2 = PLANO.local.fondo * ESCALA_2D + 2
       `<rect class="svg2d__bloque" data-que="portón"
         x="${ue(1.2)}" y="${yPuerta}" width="${ue(4.0)}" height="26"
         fill="${tema.edificioOscuro}"/>` +
-      `<text class="svg2d__nombre" x="${ue(LARGO / 2)}" y="${(yF - HUECO) / 2 + 14}"
-        text-anchor="middle" fill="${tema.texto}">Estacionamiento</text>` +
+      // En la Apertura (C7 · C), las cuatro placas en fila sobre el
+      // estacionamiento, como en el 3D; si no, el nombre del estacionamiento.
+      (placas
+        // De dos en dos: en una sola fila, «Respuesta» no cabía en su placa.
+        ? placas.map((pl, i) => {
+            const an = (ue(LARGO + RET) - 3 * 30) / 2;
+            const al = (yF - HUECO - 3 * 24) / 2;
+            const x = 30 + (i % 2) * (an + 30), y = 24 + Math.floor(i / 2) * (al + 24);
+            return `<rect class="svg2d__forma" data-que="placa ${pl.n}" x="${x}" y="${y}"
+                width="${an}" height="${al}" rx="12" fill="${tema.tarjeta}"/>` +
+              `<text class="svg2d__nombre" x="${x + an / 2}" y="${y + al / 2 + 15}"
+                text-anchor="middle" fill="${tema.tarjetaTexto}">${pl.n} ${esc(pl.corto)}</text>`;
+          }).join('')
+        : `<text class="svg2d__nombre" x="${ue(LARGO / 2)}" y="${(yF - HUECO) / 2 + 14}"
+            text-anchor="middle" fill="${tema.texto}">Estacionamiento</text>`) +
       `<text class="svg2d__sello" x="${ue(LARGO / 2)}" y="${yPuerta + 110}"
         text-anchor="middle" fill="${tema.texto}">Entrada</text>` +
       `<text class="svg2d__sello" x="${ue(1.2)}" y="${yPuerta + 110}"
@@ -508,6 +522,12 @@ const W2 = PLANO.local.ancho * ESCALA_2D, H2 = PLANO.local.fondo * ESCALA_2D + 2
         return;
       }
       if (!pendiente && escena.n === 4) { pintar4(tema, fdd); return; }
+      // C7 · C: la Apertura, en 2D, es el exterior con las cuatro placas.
+      if (!pendiente && escena.n === 0) {
+        pintarExterior(tema, { placas: ESCENAS.filter(x => x.n >= 1 && x.n <= 4)
+          .map(x => ({ n: x.n, corto: x.corto })) });
+        return;
+      }
       if (!pendiente && escena.n === 2) { pintar2(tema, paso.muestra || {}); return; }
       if (!pendiente && escena.n === 3) { pintar3(tema, paso.muestra || {}); return; }
       if (pendiente) {

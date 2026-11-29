@@ -23,32 +23,52 @@ ajustan con los que mida el ensayo.
 
 - **Desde la presentación**, el enlace abre el modelo con `#desde-presentacion`:
   primero se ve la diapositiva puente —la misma que la de la presentación— y en
-  0,8 s se funde a la escena 1, paso 1, mientras baja la barra. La portada se
+  0,8 s se funde a la Apertura, mientras baja la barra. La portada se
   pinta antes de que el modelo termine de cargar, así que no hay pantalla en
   blanco.
-- **De vuelta**, el botón «Presentación» de la barra, o **←** en la escena 1,
-  paso 1, funden al color de fondo y abren la presentación en la diapositiva 22.
+- **De vuelta**, el botón «Presentación» de la barra, o **←** en la Apertura,
+  funden al color de fondo y abren la presentación en la diapositiva 22.
   La presentación tiene que estar en la **misma carpeta** que el modelo, con el
   nombre `Presentacion_Final_KFC_GrupoA.html`.
-- **Al final**, **→** en el último paso del cierre enseña la tarjeta
-  «Preguntas», con el estilo de la portada. **←** la cierra.
+- **Al final**, **→** en el último paso de la escena 4 (o el botón «Preguntas»)
+  enseña la tarjeta «Preguntas», con el estilo de la portada, el edificio
+  girando detrás y lo que antes decía el cierre. **←** la cierra.
+- **Dentro de la presentación** (iframe), el modelo espera a `activar`; el
+  botón ⛶ o **F** piden la pantalla completa a la presentación.
 
 ## El recorrido
 
 | escena | título | duración | pasos |
 |---|---|---|---|
+| 0 | Apertura | 0:30 | 1 |
 | 1 | El ciclo de compresión de vapor | 1:25 | 7 |
 | 2 | El sistema del KFC | 1:55 | 7 |
 | 3 | Antes y después | 2:20 | 6 |
 | 4 | FDD en vivo | 3:20 | 14 |
-| 5 | Cierre | 0:30 | 2 |
-| | **total** | **9:30** | **36** |
+| | **total** | **9:30** | **35** |
+
+## Apertura
+
+**Desde 0:00**, 0:30 en total, 1 paso.
+
+### 0:00 · El KFC de San Francisco, en tres dimensiones  ·  30 s
+
+**En pantalla:**
+- Primero, el ciclo del congelador y el local con sus equipos.
+- Después, la respuesta a una desviación nocturna y el diagnóstico automático de una enfriadora simulada.
+
+**Se dice:**
+- Cada placa lleva a su escena: un clic, o las teclas 1 a 4.
+- La ciudad es ilustrativa: volúmenes aproximados, sin nombres ni letreros.
+
+**Teclas:** Se llega desde la portada puente; **0** o «Inicio» vuelven aquí; cada placa se puede clicar
+
 
 ## Escena 1 · El ciclo de compresión de vapor
 
-**Desde 0:00**, 1:25 en total, 7 pasos.
+**Desde 0:30**, 1:25 en total, 7 pasos.
 
-### 0:00 · Dónde está este ciclo  ·  14 s
+### 0:30 · Dónde está este ciclo  ·  14 s
 
 **En pantalla:**
 - El ciclo que viene es el de RF-01, la condensadora del congelador.
@@ -58,9 +78,9 @@ ajustan con los que mida el ensayo.
 **Se dice:**
 - Las líneas son el recorrido, no el trazado real.
 
-**Teclas:** **→**
+**Teclas:** **1** o la placa «1 Ciclo» para entrar en la escena
 
-### 0:14 · Cuatro componentes, un circuito cerrado  ·  11 s
+### 0:44 · Cuatro componentes, un circuito cerrado  ·  11 s
 
 **En pantalla:**
 - El refrigerante recorre siempre el mismo lazo: compresor, condensador, válvula de expansión y evaporador.
@@ -69,7 +89,7 @@ ajustan con los que mida el ensayo.
 
 **Teclas:** **→**
 
-### 0:26 · Punto 1 · succión  ·  11 s
+### 0:56 · Punto 1 · succión  ·  11 s
 
 **En pantalla:**
 - Vapor que sale del evaporador y entra al compresor.
@@ -78,7 +98,7 @@ ajustan con los que mida el ensayo.
 
 **Teclas:** **→**
 
-### 0:37 · Punto 2 · descarga  ·  11 s
+### 1:07 · Punto 2 · descarga  ·  11 s
 
 **En pantalla:**
 - El compresor sube la presión de 211,7 a 1 965,8 kPa: una relación de 9,29.
@@ -87,7 +107,7 @@ ajustan con los que mida el ensayo.
 
 **Teclas:** **→**
 
-### 0:48 · Punto 3 · líquido  ·  11 s
+### 1:18 · Punto 3 · líquido  ·  11 s
 
 **En pantalla:**
 - El condensador de RF-01, en la azotea, entrega el calor al aire exterior.
@@ -96,7 +116,7 @@ ajustan con los que mida el ensayo.
 
 **Teclas:** **→**
 
-### 0:60 · Punto 4 · tras la válvula  ·  11 s
+### 1:30 · Punto 4 · tras la válvula  ·  11 s
 
 **En pantalla:**
 - La válvula estrangula el líquido hasta la presión baja.
@@ -105,7 +125,7 @@ ajustan con los que mida el ensayo.
 
 **Teclas:** **→**
 
-### 1:11 · El balance y el COP  ·  14 s
+### 1:41 · El balance y el COP  ·  14 s
 
 **En pantalla:**
 - El evaporador absorbe 93,809 kJ/kg; el compresor gasta 45,950 kJ/kg.
@@ -118,18 +138,18 @@ ajustan con los que mida el ensayo.
 
 ## Escena 2 · El sistema del KFC
 
-**Desde 1:25**, 1:55 en total, 7 pasos. La franja avisa de que la disposición es provisional.
+**Desde 1:55**, 1:55 en total, 7 pasos. La franja avisa de que la disposición es provisional.
 
-### 1:25 · El edificio  ·  16 s
+### 1:55 · El edificio  ·  16 s
 
 **En pantalla:**
 - El local hace esquina entre la Av. Nicanor de Obarrio y la Calle Benito Reyes Tejada.
 - Una planta con pretil: el estacionamiento delante y el portón de servicio al otro extremo.
 - El volumen es estimado: sirve para la proporción, no para medir.
 
-**Teclas:** **2** para entrar en la escena · **Tab** elige equipo y **Enter** abre su ficha; **P** cambia de vista
+**Teclas:** **2** o la placa «2 Local» para entrar en la escena · **Tab** elige equipo y **Enter** abre su ficha; **P** cambia de vista
 
-### 1:41 · El local  ·  16 s
+### 2:11 · El local  ·  16 s
 
 **En pantalla:**
 - Comedor, área de juegos, mostrador, cocina y pasillo de servicio.
@@ -138,7 +158,7 @@ ajustan con los que mida el ensayo.
 
 **Teclas:** **→**
 
-### 1:56 · Las tres cámaras  ·  16 s
+### 2:26 · Las tres cámaras  ·  16 s
 
 **En pantalla:**
 - Congelados, vegetales y pollo: las tres operan las 24 horas.
@@ -149,7 +169,7 @@ ajustan con los que mida el ensayo.
 
 **Teclas:** **→**
 
-### 2:12 · La azotea  ·  16 s
+### 2:42 · La azotea  ·  16 s
 
 **En pantalla:**
 - Arriba están las tres condensadoras, los tres aires y el extractor.
@@ -158,7 +178,7 @@ ajustan con los que mida el ensayo.
 
 **Teclas:** **→**
 
-### 2:28 · Cada condensadora con su cámara  ·  16 s
+### 2:58 · Cada condensadora con su cámara  ·  16 s
 
 **En pantalla:**
 - RF-01 alimenta a EV-02, en el congelador.
@@ -169,7 +189,7 @@ ajustan con los que mida el ensayo.
 
 **Teclas:** **→**
 
-### 2:44 · Criticidad por función  ·  20 s
+### 3:14 · Criticidad por función  ·  20 s
 
 **En pantalla:**
 - F1, el congelador, da 57: crítico, y va a RCM completo.
@@ -181,7 +201,7 @@ ajustan con los que mida el ensayo.
 
 **Teclas:** **→**
 
-### 3:04 · Los modos que vigila el plan  ·  16 s
+### 3:34 · Los modos que vigila el plan  ·  16 s
 
 **En pantalla:**
 - De los 35 modos del congelador, M12 y M26 son los de mayor NPR: 486.
@@ -195,9 +215,9 @@ ajustan con los que mida el ensayo.
 
 ## Escena 3 · Antes y después
 
-**Desde 3:20**, 2:20 en total, 6 pasos.
+**Desde 3:50**, 2:20 en total, 6 pasos.
 
-### 3:20 · Dónde pasa esto  ·  21 s
+### 3:50 · Dónde pasa esto  ·  21 s
 
 **En pantalla:**
 - El protocolo es de las tres cámaras del pasillo de servicio.
@@ -206,9 +226,9 @@ ajustan con los que mida el ensayo.
 **Se dice:**
 - Las otras dos son las que aguantan cuatro horas con cama de hielo.
 
-**Teclas:** **3** para entrar en la escena
+**Teclas:** **3** o la placa «3 Respuesta» para entrar en la escena
 
-### 3:41 · Hoy, de noche  ·  26 s
+### 4:11 · Hoy, de noche  ·  26 s
 
 **En pantalla:**
 - La temperatura solo se lee en un indicador exterior, sin registro ni alarma.
@@ -220,7 +240,7 @@ ajustan con los que mida el ensayo.
 
 **Teclas:** **→**
 
-### 4:07 · Con monitoreo: salta el aviso  ·  26 s
+### 4:37 · Con monitoreo: salta el aviso  ·  26 s
 
 **En pantalla:**
 - Los ventiladores de EV-02 se detienen: corriente cero con el compresor en marcha y fuera de deshielo.
@@ -232,7 +252,7 @@ ajustan con los que mida el ensayo.
 
 **Teclas:** **→**
 
-### 4:33 · La respuesta cabe en hora y media  ·  21 s
+### 5:03 · La respuesta cabe en hora y media  ·  21 s
 
 **En pantalla:**
 - Meta de respuesta: 60 minutos desde el aviso.
@@ -243,7 +263,7 @@ ajustan con los que mida el ensayo.
 
 **Teclas:** **→**
 
-### 4:54 · El margen de cuatro horas  ·  21 s
+### 5:24 · El margen de cuatro horas  ·  21 s
 
 **En pantalla:**
 - Las 4 horas del protocolo con cama de hielo son de las cámaras de vegetales y pollo.
@@ -254,7 +274,7 @@ ajustan con los que mida el ensayo.
 
 **Teclas:** **→**
 
-### 5:15 · Y la visita deja rastro  ·  25 s
+### 5:45 · Y la visita deja rastro  ·  25 s
 
 **En pantalla:**
 - El contratista deja una orden de trabajo por equipo intervenido, con sus lecturas.
@@ -269,9 +289,9 @@ ajustan con los que mida el ensayo.
 
 ## Escena 4 · FDD en vivo
 
-**Desde 5:40**, 3:20 en total, 14 pasos (y 2 de reserva).
+**Desde 6:10**, 3:20 en total, 14 pasos (y 2 de reserva).
 
-### 5:40 · Lo que el plan propone medir aquí  ·  14 s
+### 6:10 · Lo que el plan propone medir aquí  ·  14 s
 
 **En pantalla:**
 - Entre las señales que propone el plan (tabla 12.5), la corriente de los ventiladores de EV-02 detecta el modo M16.
@@ -281,9 +301,9 @@ ajustan con los que mida el ensayo.
 **Se dice:**
 - El aviso sale 30 minutos después, para no dispararse con cada apertura de puerta.
 
-**Teclas:** **4** para entrar en la escena
+**Teclas:** **4** o la placa «4 FDD» para entrar en la escena
 
-### 5:54 · La máquina está sana  ·  16 s
+### 6:24 · La máquina está sana  ·  16 s
 
 **En pantalla:**
 - Punto nominal: 30 °C de aire y 70 % de carga.
@@ -296,7 +316,7 @@ ajustan con los que mida el ensayo.
 
 **Teclas:** **→**
 
-### 6:10 · Una lectura, y una avería que no existe  ·  12 s
+### 6:40 · Una lectura, y una avería que no existe  ·  12 s
 
 **En pantalla:**
 - Cuatro residuos se salen de su banda solo por el ruido.
@@ -307,7 +327,7 @@ ajustan con los que mida el ensayo.
 
 **Teclas:** **→**
 
-### 6:22 · tres (cinco con N) lecturas no se ponen de acuerdo  ·  17 s
+### 6:52 · tres (cinco con N) lecturas no se ponen de acuerdo  ·  17 s
 
 **En pantalla:**
 - Las tres (cinco con N) lecturas discrepan, así que no se emite diagnóstico.
@@ -319,7 +339,7 @@ ajustan con los que mida el ensayo.
 
 **Teclas:** **→** · **N** para pasar de tres lecturas a cinco
 
-### 6:39 · Callar es la respuesta correcta  ·  12 s
+### 7:09 · Callar es la respuesta correcta  ·  12 s
 
 **En pantalla:**
 - Una sola lectura habría mandado a alguien a la azotea sin motivo.
@@ -330,7 +350,7 @@ ajustan con los que mida el ensayo.
 
 **Teclas:** **→**
 
-### 6:51 · Condensador sucio  ·  12 s
+### 7:21 · Condensador sucio  ·  12 s
 
 **En pantalla:**
 - El serpentín está sucio y los ventiladores mueven menos aire.
@@ -341,7 +361,7 @@ ajustan con los que mida el ensayo.
 
 **Teclas:** **→**
 
-### 7:03 · La primera lectura  ·  12 s
+### 7:33 · La primera lectura  ·  12 s
 
 **En pantalla:**
 - Los residuos del lado de alta se mueven a la vez.
@@ -352,7 +372,7 @@ ajustan con los que mida el ensayo.
 
 **Teclas:** **→**
 
-### 7:15 · Las tres (cinco con N) coinciden  ·  12 s
+### 7:45 · Las tres (cinco con N) coinciden  ·  12 s
 
 **En pantalla:**
 - Las tres (cinco con N) lecturas dicen lo mismo, así que se emite la orden.
@@ -362,7 +382,7 @@ ajustan con los que mida el ensayo.
 
 **Teclas:** **→** · **N** para pasar de tres lecturas a cinco
 
-### 7:26 · Acertó  ·  12 s
+### 7:56 · Acertó  ·  12 s
 
 **En pantalla:**
 - El anillo verde señala el condensador: ahí hay que ir.
@@ -373,7 +393,7 @@ ajustan con los que mida el ensayo.
 
 **Teclas:** **→**
 
-### 7:39 · El mismo defecto, recién empezado  ·  12 s
+### 8:09 · El mismo defecto, recién empezado  ·  12 s
 
 **En pantalla:**
 - Mismo condensador sucio, severidad 0,15.
@@ -384,7 +404,7 @@ ajustan con los que mida el ensayo.
 
 **Teclas:** **→**
 
-### 7:50 · El modelo dice que está sana  ·  31 s
+### 8:20 · El modelo dice que está sana  ·  31 s
 
 **En pantalla:**
 - De los tres, solo la relación de presiones es de la firma del condensador.
@@ -404,7 +424,7 @@ ajustan con los que mida el ensayo.
 
 **Teclas:** **→** · **R** para quitar y poner el ruido
 
-### 8:22 · Ni repitiendo  ·  12 s
+### 8:52 · Ni repitiendo  ·  12 s
 
 **En pantalla:**
 - Las lecturas discrepan: no se emite nada y el defecto pasa inadvertido.
@@ -414,7 +434,7 @@ ajustan con los que mida el ensayo.
 
 **Teclas:** **→** · **N** para pasar de tres lecturas a cinco
 
-### 8:34 · Lo que cuesta el ruido  ·  12 s
+### 9:04 · Lo que cuesta el ruido  ·  12 s
 
 **En pantalla:**
 - En la malla, con ruido se acierta 0,7156 y sin ruido 0,7920.
@@ -425,7 +445,7 @@ ajustan con los que mida el ensayo.
 
 **Teclas:** **→**
 
-### 8:46 · Carga 0,30: no diagnostica  ·  14 s
+### 9:16 · Carga 0,30: no diagnostica  ·  14 s
 
 **En pantalla:**
 - El clasificador nunca vio cargas por debajo de 0,40.
@@ -440,33 +460,6 @@ ajustan con los que mida el ensayo.
 **De reserva** (no van en el recorrido; se llega con su tecla, para preguntas):
 - Lecturas que discrepan — tecla **Y**
 - Por eso no se emite — tecla **Y**
-
-
-## Escena 5 · Cierre
-
-**Desde 9:00**, 0:30 en total, 2 pasos.
-
-### 9:00 · Lo que acaba de ver  ·  15 s
-
-**En pantalla:**
-- Cuatro escenas: el ciclo del congelador, el local con sus equipos, la respuesta a una desviación y el diagnóstico automático.
-- Cada cifra en pantalla llevaba su sello de origen; lo que el informe no da decía «no disponible».
-
-**Se dice:**
-- Los sellos son placa, declarado, calculado, simulado, estimado, propuesta, ilustrativo y no disponible.
-
-**Teclas:** **5** para entrar en la escena
-
-### 9:15 · Para qué sirve  ·  15 s
-
-**En pantalla:**
-- Uso del modelo: ver antes de intervenir, para planificar la visita del contratista y capacitar al personal nuevo.
-
-**Se dice:**
-- Es una propuesta del grupo, no un dato del sitio.
-- El modelo no sustituye al plan: lo enseña.
-
-**Teclas:** **→**
 
 ## Errores que no se deben cometer
 

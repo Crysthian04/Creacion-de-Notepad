@@ -208,3 +208,15 @@ mano.
 5. **Pantalla completa abierta solo**: el navegador puede pedir permiso la
    primera vez; dentro de la presentación la pone ella.
 
+## 14. Después de C7 · C (la Apertura)
+
+1. **El ciclo de día y noche corre al ritmo de los fotogramas** (cada salto se
+   limita a 0,1 s): en una máquina que dibuje menos de 10 fotogramas por
+   segundo, el día dura más de 40 s.
+2. **Las placas de la Apertura son más pequeñas que las del cierre** (la cámara
+   está más lejos para que se vea la ciudad). Se leen; si en el proyector no,
+   la cámara se acerca cambiando una sola distancia en `guion.js`.
+3. **La disposición de la ciudad es aproximada**: la auditoría puede querer
+   mover algún volumen con las capturas aéreas a la vista. Está toda en
+   `src/datos/entorno.js`.
+

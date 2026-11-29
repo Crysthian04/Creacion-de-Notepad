@@ -7,7 +7,7 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| `Modelo3D_KFC_GrupoA.html` | 10.113.869 bytes (9,65 MB) |
+| `Modelo3D_KFC_GrupoA.html` | 10.130.067 bytes (9,66 MB) |
 | three.js incrustado | r184, del proyecto de referencia |
 | Fuentes incrustadas | 5 archivos woff2, subconjunto latin (84 kB) |
 
@@ -15,13 +15,13 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| Tiempo hasta que la escena responde | **2357 ms** |
+| Tiempo hasta que la escena responde | **2728 ms** |
 | Presupuesto del prompt | menos de 3 000 ms |
 | Veredicto | **cumple** |
 
 ## La barra de navegación
 
-93 comprobaciones: se pulsan las cinco escenas, cada
+105 comprobaciones: se pulsan las cinco escenas, cada
 número de paso de cada escena, los cinco casos de la escena 4, ruido, N y las
 tres vistas de la escena 2, y se mira que el estado haya cambiado, que la marca
 quede en el botón que toca y que ningún botón se quede con el foco. Además se
@@ -44,11 +44,11 @@ Se mide el paso MÁS CARO de cada escena, con las animaciones encendidas.
 
 | escena | pasos | llamadas de dibujo | triángulos | geometrías | dentro del presupuesto |
 |---|---|---|---|---|---|
-| 1 | 7 | 104 | 10.914 | 203 | sí |
-| 2 | 7 | 101 | 4506 | 201 | sí |
-| 3 | 6 | 99 | 6638 | 200 | sí |
-| 4 | 16 | 138 | 20.838 | 200 | sí |
-| 5 | 2 | 67 | 810 | 200 | sí |
+| 0 | 1 | 73 | 3586 | 208 | sí |
+| 1 | 7 | 104 | 10.914 | 210 | sí |
+| 2 | 7 | 101 | 4506 | 208 | sí |
+| 3 | 6 | 99 | 6638 | 207 | sí |
+| 4 | 16 | 138 | 20.838 | 207 | sí |
 
 ## Coste del mobiliario (C6 · D)
 
@@ -59,11 +59,11 @@ mobiliario en el edificio de fondo.
 
 | escena | llamadas del mobiliario | triángulos del mobiliario | dentro del tope |
 |---|---|---|---|
+| 0 | 2 | 48 | sí |
 | 1 | 12 | 3176 | sí |
 | 2 | 12 | 3176 | sí |
 | 3 | 12 | 3176 | sí |
 | 4 | 0 | 0 | sí |
-| 5 | 2 | 48 | sí |
 
 ## Fotogramas por segundo
 
@@ -91,7 +91,7 @@ visible y se multiplica su `font-size` por la escala del escenario (y por la del
 
 | | |
 |---|---|
-| Textos medidos | 7623 en 147 pantallas |
+| Textos medidos | 7669 en 144 pantallas |
 | Texto más pequeño encontrado | **24,0 px** |
 | Por debajo de 24 px | **ninguno** |
 
@@ -179,9 +179,10 @@ Ninguno.
 
 ## Capturas
 
-38 pasos en tema claro, las escenas 1 y 4 también en oscuro, más la
+37 pasos en tema claro, las escenas 1 y 4 también en oscuro, más la
 vista 2D de respaldo (2 temas) y la ayuda. Todas a 1280 × 720, en `capturas/`.
 
+- `c7-e0p1-claro.png`
 - `c7-e1p1-claro.png`
 - `c7-e1p2-claro.png`
 - `c7-e1p3-claro.png`
@@ -218,8 +219,6 @@ vista 2D de respaldo (2 temas) y la ayuda. Todas a 1280 × 720, en `capturas/`.
 - `c7-e4p14-claro.png`
 - `c7-e4p15-claro.png` (paso de reserva)
 - `c7-e4p16-claro.png` (paso de reserva)
-- `c7-e5p1-claro.png`
-- `c7-e5p2-claro.png`
 - las escenas 1 y 4, además, en tema oscuro (`-oscuro.png`)
 - `c7-respaldo2d-e1-claro.png` y las de las escenas 2, 3 y 4 (sin WebGL)
 - `c7-ayuda-claro.png`

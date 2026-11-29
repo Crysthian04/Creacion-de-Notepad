@@ -412,7 +412,7 @@ const cercaDeEV02 = () => hacia('EV-02', [-0.25, 0.45, -1], 1.15);
  * El cierre: de frente, desde un poco más arriba que la fila de placas, para
  * que la fachada entera quede por encima de ellas (escena 5).
  */
-const cierreDeFrente = () => hacia('fila', [0, Math.tan(INCLINACION_CIERRE), -1], 8.0);
+const aperturaDeFrente = () => hacia('vista', [0, Math.tan(INCLINACION_CIERRE), -1], 13.0);
 /**
  * Cuánto mira hacia abajo la cámara del cierre. Las placas se inclinan hacia
  * atrás lo mismo (escena 5): quedan paralelas a la pantalla y sus letras no se
@@ -553,39 +553,47 @@ function pasosRespuesta() {
  * Escena 5: el cierre. Sin cifras nuevas: se recuerda de dónde salió cada cosa
  * y para qué sirve el modelo. La línea del uso es una PROPUESTA del grupo.
  */
-function pasosCierre() {
+/**
+ * C7 · C: la APERTURA (antes, el cierre). Un solo paso, 0:30: el local en su
+ * ciudad, con las cuatro placas delante, que se pueden clicar. El texto del
+ * antiguo cierre pasa a la tarjeta «Preguntas» (CIERRE_EN_PREGUNTAS).
+ */
+function pasosApertura() {
   return [
     {
-      titulo: 'Lo que acaba de ver',
+      titulo: 'El KFC de San Francisco, en tres dimensiones',
       frases: [
-        'Cuatro escenas: el ciclo del congelador, el local con sus equipos, la respuesta a una desviación y el diagnóstico automático.',
-        'Cada cifra en pantalla llevaba su sello de origen; lo que el informe no da decía «no disponible».',
+        'Primero, el ciclo del congelador y el local con sus equipos.',
+        'Después, la respuesta a una desviación nocturna y el diagnóstico automático de una enfriadora simulada.',
       ],
-      dice: ['Los sellos son placa, declarado, calculado, simulado, estimado, propuesta, ilustrativo y no disponible.'],
-      camara: cierreDeFrente(), sellos: ['placa', 'declarado', 'calculado', 'simulado'],
-      muestra: { hasta: 4 },
-      // Sin rótulos: cuatro tarjetas en fila no caben en la zona libre y se
-      // apilaban encima de las placas. Las cuatro escenas las nombra el panel,
-      // en el mismo orden en que están las placas.
-      rotulos: [],
-    },
-    {
-      titulo: 'Para qué sirve',
-      frases: [
-        'Uso del modelo: ver antes de intervenir, para planificar la visita del contratista y capacitar al personal nuevo.',
-      ],
-      dice: ['Es una propuesta del grupo, no un dato del sitio.',
-             'El modelo no sustituye al plan: lo enseña.'],
-      camara: cierreDeFrente(), sellos: ['propuesta'],
-      muestra: { hasta: 4, foco: ['p1', 'p2', 'p3', 'p4'] },
+      dice: ['Cada placa lleva a su escena: un clic, o las teclas 1 a 4.',
+             'La ciudad es ilustrativa: volúmenes aproximados, sin nombres ni letreros.'],
+      camara: aperturaDeFrente(), sellos: ['estimado', 'ilustrativo'],
+      // El sello del entorno va en el rótulo fijo, con su texto entero: en la
+      // franja no cabía junto a la posición, los sellos y el modo.
+      usaPlano: false,
+      rotuloFijo: { texto: 'Entorno ilustrativo · volúmenes aproximados (Google Maps, mar. 2023)',
+                    origen: 'ilustrativo' },
+      muestra: { hasta: 4, ciudad: true },
       rotulos: [
-        { id: 'uso', titulo: 'Uso del modelo',
-          lineas: ['ver antes de intervenir, para planificar la visita del contratista y capacitar al personal nuevo'],
-          origen: 'propuesta', fuente: 'del grupo' },
+        { id: 'obarrio', titulo: 'Av. Nicanor de Obarrio', lineas: [],
+          origen: 'ilustrativo', fuente: 'trazado aproximado', lado: 'izq' },
+        { id: 'benito', titulo: 'Calle Benito Reyes Tejada', lineas: [],
+          origen: 'ilustrativo', fuente: 'trazado aproximado', lado: 'arriba' },
       ],
     },
   ];
 }
+
+/**
+ * Lo que decía el cierre, ahora en «Preguntas» (C7 · C3): el recordatorio de
+ * los sellos y el uso del modelo, con su sello de propuesta.
+ */
+export const CIERRE_EN_PREGUNTAS = {
+  sellos: 'Cada cifra en pantalla llevaba su sello de origen; lo que el informe no da decía «no disponible».',
+  uso: 'Uso del modelo: ver antes de intervenir, para planificar la visita del contratista y capacitar al personal nuevo.',
+  usoOrigen: 'propuesta', usoFuente: 'del grupo',
+};
 
 /**
  * Un rótulo de equipo para los pasos que pasan DENTRO del local. El origen y
@@ -627,6 +635,13 @@ const hacia = (ancla, desde, distancia) => ({ ancla, desde, distancia });
 const CIRCUITO_ENTERO = hacia('circuito', [0.35, 0.3, -1], 5.4);
 
 export const ESCENAS = [
+  {
+    // C7 · C: la Apertura va PRIMERO y es la escena 0 («Inicio»). El edificio
+    // entero, sin atenuar, en su ciudad; las cuatro placas delante.
+    n: 0, usaPlano: false, titulo: 'Apertura', corto: 'Inicio', duracion: '0:30', luz: 'dia',
+    pasos: pasosApertura().map(p => ({
+      ...p, muestra: { ...p.muestra, edificio: { corte: 0, torres: false, calles: false } } })),
+  },
   {
     n: 1,
     titulo: 'El ciclo de compresión de vapor',
@@ -785,14 +800,6 @@ export const ESCENAS = [
     // enfriadora: el banco está a su lado, fuera, separado por un bordillo.
     pasos: [pasoQueMedirAqui(), ...pasosFDD().map(p => ({
       ...p, muestra: { ...p.muestra, edificio: { corte: 0, atenuado: true, torres: false } } }))],
-  },
-  {
-    n: 5, usaPlano: false, titulo: 'Cierre', corto: 'Cierre', duracion: '0:30', luz: 'dia',
-    // El edificio, ENTERO y sin atenuar, con las placas delante: el cierre
-    // vuelve al sitio donde se empezó y el local se ve, no se adivina. No
-    // lleva `usaPlano`: aquí no se enseña la disposición, solo el volumen.
-    pasos: pasosCierre().map(p => ({
-      ...p, muestra: { ...p.muestra, edificio: { corte: 0, torres: false } } })),
   },
 ];
 

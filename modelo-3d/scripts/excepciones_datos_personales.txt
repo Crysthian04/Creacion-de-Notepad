@@ -14,7 +14,7 @@
 #     solo hereda las de las fuentes de las que sale.
 #
 # ruta | línea | tipo | huella de la coincidencia | motivo
-modelo-3d/CHANGELOG.md | 792 | telefono | bf6f0a64541bfe50 | huella SHA-256 del motor FDD
+modelo-3d/CHANGELOG.md | 824 | telefono | bf6f0a64541bfe50 | huella SHA-256 del motor FDD
 modelo-3d/assets/fonts/LICENCIAS.txt | 5 | telefono | 78868e405a314f40 | años del copyright de la fuente (licencia OFL)
 modelo-3d/assets/fonts/source-serif-4-latin-400-normal.woff2 | 77 | ruta | 4ca7f2a86775b5b3 | fuente woff2 comprimida: bytes que parecen texto
 modelo-3d/scripts/capturas.mjs | 14 | ruta | e11641cc2e348643 | ruta de la herramienta Playwright del contenedor de pruebas, no un documento

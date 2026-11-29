@@ -93,6 +93,7 @@ export function crearVisor(lienzo, { alPerderContexto } = {}) {
   let momento = 'dia';
   function aplicarLuz(nombre, tema) {
     momento = nombre;
+    ultimaNoche = -1;      // el ciclo de la Apertura vuelve a pintar su cielo
     const L = LUZ[nombre] || LUZ.dia;
     hemi.color.set(L.cielo);
     hemi.groundColor.set(L.suelo);
@@ -106,6 +107,43 @@ export function crearVisor(lienzo, { alPerderContexto } = {}) {
     matSueloGrande.color.set(horizonte);
     escena.fog = new THREE.FogExp2(horizonte, L.niebla);
     pendiente = true;
+  }
+
+  /**
+   * C7 · C1: el ciclo de día y noche de la Apertura. `fase` de 0 a 1 (0,25 es
+   * mediodía, 0,75 medianoche). Mezcla las dos luces del tema (día y noche),
+   * mueve el sol por su arco y repinta el cielo solo cuando cambia de verdad.
+   * Devuelve cuánto es de noche, de 0 a 1.
+   */
+  let ultimaNoche = -1;
+  const _c1 = new THREE.Color(), _c2 = new THREE.Color();
+  function cicloLuz(fase, tema) {
+    const D = LUZ.dia, N = LUZ.noche;
+    const alto = Math.sin(fase * Math.PI * 2);              // altura del sol
+    const n = Math.max(0, Math.min(1, (0.18 - alto) / 0.36));
+    const mezcla = (a, b) => _c1.set(a).lerp(_c2.set(b), n);
+    hemi.color.copy(mezcla(D.cielo, N.cielo));
+    hemi.groundColor.copy(mezcla(D.suelo, N.suelo));
+    hemi.intensity = D.hemi + (N.hemi - D.hemi) * n;
+    sol.color.copy(mezcla(D.solColor, N.solColor));
+    sol.intensity = D.sol + (N.sol - D.sol) * n;
+    // El sol (o la luna) da la vuelta de este a oeste; nunca baja del todo,
+    // para que las sombras no se estiren hasta el infinito.
+    const ang = fase * Math.PI * 2;
+    sol.position.set(Math.cos(ang) * 22, 6 + Math.abs(alto) * 16, 10);
+    if (Math.abs(n - ultimaNoche) > 0.02) {
+      ultimaNoche = n;
+      const arriba = mezcla(tema.fondo3dAlto || tema.fondo3d, N.cielo).getStyle();
+      const abajo = _c1.set(tema.fondo3dBajo || tema.fondo3d).lerp(_c2.set(N.suelo), n);
+      const abajoCss = abajo.getStyle();
+      pintarFondo(tema, { nocturna: true, cielo: arriba, suelo: abajoCss });
+      escena.background = texturaFondo;
+      matSueloGrande.color.copy(abajo);
+      escena.fog = new THREE.FogExp2(abajo.getHex(), D.niebla + (N.niebla - D.niebla) * n);
+    }
+    momento = n > 0.5 ? 'noche' : 'dia';
+    pendiente = true;
+    return n;
   }
 
   // --- pérdida de contexto ----------------------------------------------
@@ -188,7 +226,7 @@ export function crearVisor(lienzo, { alPerderContexto } = {}) {
   const api = {
     escalaDibujo: 1,
     escena, camara, controles, renderizador,
-    aplicarLuz, irA, colocarYa, medir, desplazar,
+    aplicarLuz, cicloLuz, irA, colocarYa, medir, desplazar,
     /** Pide un redibujado: hay algo nuevo que mostrar. */
     invalidar() { pendiente = true; },
     get momento() { return momento; },
