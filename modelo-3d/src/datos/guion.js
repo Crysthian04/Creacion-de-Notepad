@@ -522,12 +522,21 @@ function pasosRespuesta() {
       // anexos F y H) va en el panel; las figuras, el puesto y la línea que
       // lleva la orden son ilustrativos y así se rotulan.
       frases: [
-        'El contratista deja una orden de trabajo por equipo intervenido, con sus lecturas.',
-        'El supervisor de mantenimiento la recibe, archiva las lecturas en la hoja de vida del equipo y compara cada lectura con la anterior.',
-        'La visita sin orden completa no se recibe.',
+        'El contratista deja una orden de trabajo por equipo, con sus lecturas (anexo F).',
+        'El supervisor de mantenimiento la archiva en la hoja de vida (anexo H) y compara cada lectura con la anterior.',
+        'Sin orden completa, la visita no se recibe. Meta: 100 % (tabla 12.6).',
       ],
       dice: [TRAZABILIDAD.hoy.texto],
-      camara: hacia('visita', [0.3, 0.65, -1], 2.7), luz: 'dia',
+      // C8 · D: plano corto. La cámara empieza en el técnico, con la tableta
+      // junto a EV-02, y a los 3 s viaja al puesto del supervisor siguiendo
+      // la línea de la orden. Con A (en pausa) se queda en el técnico.
+      camara: hacia('tecnicoCuerpo', [-0.15, 0.45, -1], 1.4), luz: 'dia',
+      camaraRuta: { pausa: 3, ms: 2600, camara: hacia('pantallaCentro', [-0.3, 0.12, -1], 0.58),
+        // En el puesto, otros dos rótulos (nunca más de dos a la vez).
+        rotulos: [
+          { id: 'pantalla', titulo: 'Puesto del supervisor de mantenimiento', lineas: [],
+            origen: 'ilustrativo', fuente: 'ubicación ilustrativa', lado: 'arriba' },
+        ] },
       sellos: ['propuesta', 'ilustrativo'],
       ...DENTRO_DEL_LOCAL,
       // El informe no dice dónde está la oficina: el puesto es una ubicación
@@ -539,11 +548,7 @@ function pasosRespuesta() {
       protege: ['EV-02'],
       rotulos: [
         { id: 'tecnico', titulo: 'Técnico del contratista', lineas: ['llena la orden en la tableta'],
-          origen: 'ilustrativo', fuente: 'figura y animación', lado: 'arriba' },
-        { id: 'pantalla', titulo: 'Puesto del supervisor', lineas: ['Orden de trabajo · anexo F', 'Hoja de vida · anexo H'],
-          origen: 'propuesta', fuente: 'anexos F y H', lado: 'arriba' },
-        { id: 'meta', titulo: 'Visitas con orden completa', lineas: ['meta 100 %'],
-          origen: 'propuesta', fuente: 'tabla 12.6', lado: 'izq' },
+          origen: 'ilustrativo', fuente: 'figura y animación', lado: 'der' },
       ],
     },
   ];

@@ -911,6 +911,22 @@ if (!await destino(pg => pg.keyboard.press('ArrowLeft'))) {
   informe.presentacion.medidas = medidas;
   await pg.close();
 }
+// C8 · D: el segundo plano de la visita (el puesto del supervisor). Con las
+// animaciones en pausa la cámara se queda en el técnico; aquí se lanza el viaje.
+{
+  const pg = await nuevaPagina({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+  await pg.goto(ARCHIVO);
+  await pg.waitForFunction(() => window.__modelo && window.__modelo.listo, null, { timeout: 60000 });
+  await pg.evaluate(() => { const M = window.__modelo; M.animar(false);
+    M.irAPaso(M.lista.findIndex(x => x.paso && x.paso.camaraRuta)); });
+  await pg.waitForTimeout(600);
+  await pg.evaluate(() => window.__modelo.seguirRuta());
+  await pg.waitForTimeout(3300);
+  await pg.screenshot({ path: r(`capturas/${COMPUERTA}-e3p6-puesto.png`) });
+  const n = await pg.evaluate(() => document.querySelectorAll('#capa-rotulos .rotulo:not([style*="display: none"])').length);
+  if (n > 2) informe.presentacion.fallos.push(`visita: ${n} rótulos a la vez en el puesto (máximo 2)`);
+  await pg.close();
+}
 await navegador.close();
 
 // --- informe ---------------------------------------------------------------

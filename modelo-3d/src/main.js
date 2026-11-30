@@ -554,6 +554,7 @@ function irAPaso(i, { saltarCamara = false } = {}) {
   if (visor) {
     const destino = resolverCamara(e);
     if (saltarCamara) visor.colocarYa(destino); else visor.irA(destino);
+    rutaCamara = e.paso?.camaraRuta ? { def: e.paso.camaraRuta, t0: performance.now(), hecho: false } : null;
     visor.aplicarLuz(e.paso?.luz || e.escena.luz || 'dia', tema());
     // Farolas y vidrio: encendidos en los pasos de noche, apagados de día. En
     // la Apertura los lleva el ciclo, que arranca a mediodía al entrar.
@@ -879,6 +880,21 @@ function pintarEscena2() {
  * forma no lleva coordenadas: sigue al ancla, que sale del plano, así que si
  * el plano cambia la cámara sigue mirando al mismo sitio.
  */
+/**
+ * C8 · D: un paso puede llevar `camaraRuta`: tras `pausa` segundos, la cámara
+ * viaja a otra (en `ms`) y los rótulos cambian. Solo con las animaciones
+ * encendidas; en pausa se queda en el primer plano.
+ */
+let rutaCamara = null;
+function seguirRutaCamara(ahora) {
+  const r = rutaCamara;
+  if (!r || r.hecho || !visor || !estado.animar || enPreguntas) return;
+  if (ahora - r.t0 < r.def.pausa * 1000) return;
+  r.hecho = true;
+  visor.irA(resolverCamara({ paso: { camara: r.def.camara } }), r.def.ms);
+  if (r.def.rotulos) rotulos.definir(r.def.rotulos);
+}
+
 function resolverCamara(e) {
   const c = e.paso?.camara;
   if (c && typeof c === 'object' && c.ancla) {
@@ -1138,6 +1154,7 @@ function bucle(ahora) {
     if (escena3 && escena3.raiz.visible) escena3.actualizar(t, estado.animar);
     if (apertura && apertura.raiz.visible) apertura.actualizar(t, estado.animar);
     if (escena4 && escena4.raiz.visible) escena4.actualizar(t, estado.animar);
+    seguirRutaCamara(ahora);
     // C8 · C1: el bosque cambia de opinión, lectura a lectura, cada 2 s.
     if (recorridoBosque && recorridoBosque.lecturas.length > 1 && !fijaLectura) {
       verLecturaBosque(estado.animar ? Math.floor(t / 2) % recorridoBosque.lecturas.length : 0);
@@ -1194,6 +1211,9 @@ window.__modelo = {
   fase: f => { if (apertura) { apertura.fijarFase(f); if (visor) visor.invalidar(); } },
   /** C7 · C: qué escena abre la placa que hay en (x, y) de la pantalla, en -1 a 1. */
   placaEn: (x, y) => (apertura && visor ? apertura.placaEn(x, y, visor.camara) : null),
+  /** C8 · D: lanza ya el viaje de la cámara del paso (para las capturas). */
+  seguirRuta: () => { if (rutaCamara) { rutaCamara.t0 = -1e9; const a = estado.animar; estado.animar = true;
+    seguirRutaCamara(performance.now()); estado.animar = a; } },
   /** C8 · C4: enseña una lectura concreta del recorrido (null lo suelta). */
   verLectura: k => {
     fijaLectura = k != null;

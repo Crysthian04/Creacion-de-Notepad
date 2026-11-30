@@ -50,6 +50,14 @@ vistas aéreas; falta confirmarla con las fotos que pase el expositor.
 
 Escena 4: 138 llamadas, 21 274 triángulos.
 
+### D · Escena 3, paso 6: que se vea la persona trabajando
+
+- **Plano corto en dos tiempos**: la cámara empieza en el técnico, con la tableta junto a EV-02, y a los 3 s viaja (2,6 s) al puesto del supervisor siguiendo la línea de la orden. Con **A** en pausa se queda en el técnico. Lo hace una `camaraRuta` del paso, que también cambia los rótulos.
+- **Figuras a escala humana** (1,7 m) y visibles: el supervisor, de pie al costado de la mesa y del lado de la pantalla (detrás del monitor no se le veía).
+- **Pantalla legible**: monitor de 1,0 × 0,56 m, cuatro renglones al mismo cuerpo, sin cifras inventadas. La línea de la orden llega por arriba del monitor: atravesándolo, tapaba los renglones.
+- **Como mucho dos rótulos a la vez** (en cada plano, uno, además del rótulo fijo de la ubicación ilustrativa). El resto va al panel: anexo F, anexo H y la meta de la tabla 12.6.
+- `capturas.mjs` hace también la captura del puesto (`c8-e3p6-puesto.png`) y falla si allí hay más de dos rótulos.
+
 ## C7 · C — la Apertura con ciudad
 
 Plazo: lunes 30, 10:00. Orden nuevo: **Apertura → 1 Ciclo → 2 Local → 3

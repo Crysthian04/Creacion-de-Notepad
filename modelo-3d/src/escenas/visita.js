@@ -26,7 +26,8 @@ const mv = v => v * U;         // tamaños reales y alturas
 export const RENGLONES_PANTALLA = [
   'Orden de trabajo · anexo F',
   'Hoja de vida · anexo H',
-  'Visitas con orden completa · meta 100 % (tabla 12.6)',
+  'Visitas con orden completa',
+  'meta 100 % (tabla 12.6)',
 ];
 
 export function crearVisita() {
@@ -65,11 +66,13 @@ export function crearVisita() {
   const mueble = new THREE.InstancedMesh(CAJA, mats.mueble, 5);
   raiz.add(mueble);
   const lienzo = document.createElement('canvas');
-  lienzo.width = 1024; lienzo.height = 512;
+  lienzo.width = 1024; lienzo.height = 576;
   const texPantalla = new THREE.CanvasTexture(lienzo);
   texPantalla.colorSpace = THREE.SRGBColorSpace;
   mats.pantalla.map = texPantalla;
-  const pantalla = new THREE.Mesh(new THREE.PlaneGeometry(mv(0.62), mv(0.34)), mats.pantalla);
+  // C8 · D: un monitor grande (1,0 × 0,56 m), para que la pantalla se lea en
+  // el plano corto.
+  const pantalla = new THREE.Mesh(new THREE.PlaneGeometry(mv(1.0), mv(0.56)), mats.pantalla);
   raiz.add(pantalla);
   // La tableta del técnico.
   const tableta = new THREE.Mesh(new THREE.BoxGeometry(mv(0.26), mv(0.18), mv(0.02)), mats.tableta);
@@ -107,8 +110,10 @@ export function crearVisita() {
 
     cuerpos.setMatrixAt(0, m4.makeTranslation(tx, 0, tz));
     cabezas.setMatrixAt(0, m4.makeTranslation(tx, 0, tz));
-    cuerpos.setMatrixAt(1, m4.makeTranslation(px, 0, pz + mv(0.75)));
-    cabezas.setMatrixAt(1, m4.makeTranslation(px, 0, pz + mv(0.75)));
+    // El supervisor, de pie al costado de la mesa y del lado de la pantalla:
+    // detrás del monitor no se le veía.
+    cuerpos.setMatrixAt(1, m4.makeTranslation(px + mv(0.95), 0, pz - mv(0.35)));
+    cabezas.setMatrixAt(1, m4.makeTranslation(px + mv(0.95), 0, pz - mv(0.35)));
     cuerpos.instanceMatrix.needsUpdate = true;
     cabezas.instanceMatrix.needsUpdate = true;
 
@@ -121,17 +126,19 @@ export function crearVisita() {
     pieza(1, px - mv(0.56), 0, pz, mv(0.05), mv(0.72), mv(0.58));        // lateral
     pieza(2, px + mv(0.56), 0, pz, mv(0.05), mv(0.72), mv(0.58));        // lateral
     pieza(3, px, mv(0.76), pz + mv(0.1), mv(0.06), mv(0.2), mv(0.06));   // pie del monitor
-    pieza(4, px, mv(0.94), pz + mv(0.1), mv(0.66), mv(0.38), mv(0.04));  // monitor
+    pieza(4, px, mv(0.94), pz + mv(0.1), mv(1.06), mv(0.62), mv(0.04));  // monitor
     mueble.instanceMatrix.needsUpdate = true;
     // La pantalla mira al pasillo (z negativo), por delante del monitor.
-    pantalla.position.set(px, mv(1.13), pz + mv(0.1) - mv(0.025));
+    pantalla.position.set(px, mv(1.25), pz + mv(0.1) - mv(0.025));
     pantalla.rotation.y = Math.PI;
 
     tableta.position.set(tx, mv(1.18), tz - mv(0.3));
     tableta.rotation.x = -0.5;
 
     // La línea: un arco de la tableta a la pantalla, por encima de los dos.
-    const a = tableta.position.clone(), b = pantalla.position.clone();
+    // La orden llega por ARRIBA del monitor: atravesando la pantalla, tapaba
+    // sus renglones.
+    const a = tableta.position.clone(), b = pantalla.position.clone().add(new THREE.Vector3(0, mv(0.4), mv(0.05)));
     const medio = a.clone().lerp(b, 0.5).add(new THREE.Vector3(0, mv(1.4), 0));
     curva = new THREE.QuadraticBezierCurve3(a, medio, b);
     if (tubo) { raiz.remove(tubo); tubo.geometry.dispose(); }
@@ -140,8 +147,13 @@ export function crearVisita() {
     raiz.add(tubo);
 
     anclas.tecnico = new THREE.Vector3(tx, mv(1.95), tz);
+    // El centro del cuerpo del técnico: de él cuelga la cámara del plano corto.
+    anclas.tecnicoCuerpo = new THREE.Vector3(tx, mv(1.1), tz);
     anclas.puesto = new THREE.Vector3(px + mv(0.75), mv(1.1), pz);
-    anclas.pantalla = pantalla.position.clone().add(new THREE.Vector3(0, mv(0.12), 0));
+    // El rótulo del puesto cuelga de la esquina de la pantalla que da al
+    // pasillo y abre hacia fuera: centrado, tapaba los renglones.
+    anclas.pantalla = pantalla.position.clone().add(new THREE.Vector3(-mv(0.55), mv(0.3), 0));
+    anclas.pantallaCentro = pantalla.position.clone();
     anclas.meta = pantalla.position.clone().add(new THREE.Vector3(0, mv(-0.12), 0));
     anclas.visita = a.clone().lerp(b, 0.5);
     ponerOrden(0.5);
@@ -158,13 +170,15 @@ export function crearVisita() {
     g.fillStyle = tema.tarjeta; g.fillRect(0, 0, W, H);
     g.fillStyle = tema.tarjetaTexto;
     g.textBaseline = 'middle';
+    // Todos los renglones al MISMO cuerpo (el que quepa para el más largo).
+    let cuerpo = 74;
+    g.font = `600 ${cuerpo}px Manrope, sans-serif`;
+    while (Math.max(...RENGLONES_PANTALLA.map(r => g.measureText(r).width)) > W - 60 && cuerpo > 24) {
+      cuerpo -= 2; g.font = `600 ${cuerpo}px Manrope, sans-serif`;
+    }
     RENGLONES_PANTALLA.forEach((r, i) => {
-      let cuerpo = 64;
       g.font = `600 ${cuerpo}px Manrope, sans-serif`;
-      while (g.measureText(r).width > W - 60 && cuerpo > 24) {
-        cuerpo -= 2; g.font = `600 ${cuerpo}px Manrope, sans-serif`;
-      }
-      g.fillText(r, 30, H * (i + 1) / 4);
+      g.fillText(r, 30, H * (i + 0.62) / RENGLONES_PANTALLA.length);
     });
     texPantalla.needsUpdate = true;
   }

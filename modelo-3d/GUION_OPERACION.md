@@ -277,9 +277,9 @@ ajustan con los que mida el ensayo.
 ### 5:45 · Y la visita deja rastro  ·  25 s
 
 **En pantalla:**
-- El contratista deja una orden de trabajo por equipo intervenido, con sus lecturas.
-- El supervisor de mantenimiento la recibe, archiva las lecturas en la hoja de vida del equipo y compara cada lectura con la anterior.
-- La visita sin orden completa no se recibe.
+- El contratista deja una orden de trabajo por equipo, con sus lecturas (anexo F).
+- El supervisor de mantenimiento la archiva en la hoja de vida (anexo H) y compara cada lectura con la anterior.
+- Sin orden completa, la visita no se recibe. Meta: 100 % (tabla 12.6).
 
 **Se dice:**
 - Hoy la empresa externa no entrega informes técnicos: no deja mediciones, hallazgos ni registro de lo que hizo.
