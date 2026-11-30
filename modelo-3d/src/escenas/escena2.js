@@ -234,7 +234,9 @@ export function crearEscena2() {
     for (const t of tramos) {
       const p = t.userData.par;
       const rf = equipos[p.rf], ev = evaporadores[p.ev];
-      if (!rf || !ev) { t.visible = false; continue; }
+      // RF-01 → EV-02 va por SU recorrido (el circuito), no en línea recta:
+      // un solo trazado para todas las escenas (C8 · A).
+      if (!rf || !ev || p.rf === PLANO.recorrido.equipo) { t.visible = false; continue; }
       rf.getWorldPosition(_a);
       ev.getWorldPosition(_b);
       centrar.worldToLocal(_a);
@@ -271,7 +273,11 @@ export function crearEscena2() {
     return tx;
   }
   const matAlta = new THREE.MeshBasicMaterial({ map: texturaFlujo() });
+  // El tramo corto de la válvula a EV-02: baja presión, sin aislamiento.
   const matBaja = new THREE.MeshBasicMaterial({ map: texturaFlujo() });
+  // La succión, más gruesa y mate: se lee como tubería aislada (C8 · A).
+  const matAislada = new THREE.MeshStandardMaterial({ map: texturaFlujo(), roughness: 1, metalness: 0 });
+  const matValvula = new THREE.MeshStandardMaterial({ roughness: 0.4, metalness: 0.5 });
   const matPunto = new THREE.MeshBasicMaterial();
   const geoPunto = new THREE.SphereGeometry(mv(0.32), 16, 12);
   const marcas = [0, 1, 2, 3].map(() => {
@@ -279,7 +285,11 @@ export function crearEscena2() {
     circuito.add(s);
     return s;
   });
-  let tuboAlta = null, tuboBaja = null;
+  let tubos = [];
+  let pedidoCircuito = false;
+  let infoCircuito = null;
+  const valvula = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), matValvula);
+  circuito.add(valvula);
   let puntosVisibles = new Set();
   let verDentro = false;
 
@@ -309,29 +319,71 @@ export function crearEscena2() {
     const cEv = local(ev);
     const P4 = new THREE.Vector3(cEv.x - mv(v.ancho) / 2 - mv(0.1), cEv.y, cEv.z);   // entrada
     const S = new THREE.Vector3(cEv.x + mv(v.ancho) / 2 + mv(0.1), cEv.y, cEv.z);    // salida
-    const camaraCong = PLANO.camaras.find(c => c.id === 'congelados');
-    const yPaso = mv(camaraCong.alto + 0.5);         // por encima del techo de la cámara
-    const fuera = mv(0.45);                          // sale de la cara antes de bajar
-    const alta = [P3, P3.clone().setZ(P3.z - fuera),
-                  new THREE.Vector3(P3.x, yPaso, P3.z - fuera),
-                  new THREE.Vector3(P4.x, yPaso, P4.z), P4];
-    const baja = [S, new THREE.Vector3(S.x, yPaso + mv(0.35), S.z),
-                  new THREE.Vector3(P1.x, yPaso + mv(0.35), P1.z - fuera * 1.6),
-                  P1.clone().setZ(P1.z - fuera * 1.6), P1];
-    for (const t of [tuboAlta, tuboBaja]) {
-      if (t) { circuito.remove(t); t.geometry.dispose(); }
+    // C8 · A: el recorrido de PLANO.recorrido. Una línea central ortogonal y
+    // las dos tuberías a cada lado, paralelas, sin cruzarse nunca.
+    const R = PLANO.recorrido;
+    const s = mv(R.separacion), h = s / 2;
+    const yR = P1.y;                                  // tendido por la azotea
+    const zc = caraZ - mv(R.salida) - h;              // eje del par, delante de RF-01
+    const xRun = base.x - mv(e.ancho) / 2 - mv(R.costado);   // por el costado de RF-01
+    const zPase = mp(R.pase.z);                       // el pase de la losa
+    const yT = mv(R.techo);                           // pegadas al techo del pasillo
+    const xIn = P4.x - mv(R.entrada);                 // dentro de la cámara
+    const xOut = S.x + mv(0.35);
+    const V = (x, y, z) => new THREE.Vector3(x, y, z);
+    const C = [V(P1.x, yR, zc), V(xRun, yR, zc), V(xRun, yR, zPase),
+               V(xRun, yT, zPase), V(xRun, yT, cEv.z), V(xIn, yT, cEv.z)];
+    // Normal en planta de cada tramo (a la izquierda del avance); los tramos
+    // verticales heredan la del anterior. En las esquinas, inglete a 90°.
+    const nTramo = [];
+    for (let i = 0; i + 1 < C.length; i++) {
+      const dx = C[i + 1].x - C[i].x, dz = C[i + 1].z - C[i].z, l = Math.hypot(dx, dz);
+      nTramo.push(l > 1e-9 ? V(dz / l, 0, -dx / l) : nTramo[i - 1].clone());
     }
-    const tubo = (pts, mat) => {
+    const nVert = C.map((_, i) => {
+      const a = nTramo[i - 1], b = nTramo[i];
+      if (!a) return b.clone();
+      if (!b) return a.clone();
+      return a.distanceTo(b) > 1e-6 ? a.clone().add(b) : a.clone();
+    });
+    const succComp = C.map((c, i) => c.clone().addScaledVector(nVert[i], h));
+    const liqComp = C.map((c, i) => c.clone().addScaledVector(nVert[i], -h));
+    const yEv = cEv.y, zEv = cEv.z;
+    const xValv = P4.x - mv(R.valvula);
+    const lLiq = liqComp[liqComp.length - 1];
+    // Líquido (rojo): de P3 a la válvula.
+    const alta = [P3, V(P3.x, yR, liqComp[0].z), ...liqComp,
+                  V(lLiq.x, yEv, lLiq.z), V(xValv, yEv, lLiq.z)];
+    // De la válvula a la entrada de EV-02 (azul: ya es baja presión).
+    const valvEv = [V(xValv, yEv, lLiq.z), V(P4.x - mv(0.06), yEv, lLiq.z),
+                    V(P4.x - mv(0.06), yEv, zEv), P4];
+    // Succión (azul, aislada): de la salida de EV-02 a P1.
+    const sUlt = succComp[succComp.length - 1];
+    const baja = [S, V(S.x + mv(0.06), yEv, zEv), V(S.x + mv(0.06), yEv, sUlt.z),
+                  V(xOut, yEv, sUlt.z), V(xOut, yT, sUlt.z),
+                  ...succComp.slice().reverse(), V(P1.x, yR, succComp[0].z), P1];
+    for (const tb of tubos) { circuito.remove(tb); tb.geometry.dispose(); }
+    const tubo = (pts, mat, radio) => {
       const camino = recorrido(pts);
-      const m = new THREE.Mesh(new THREE.TubeGeometry(camino, 160, mv(0.12), 8, false), mat);
+      const m = new THREE.Mesh(new THREE.TubeGeometry(camino, 200, radio, 10, false), mat);
       // Una franja cada 1,5 m de tubería: el paso del flujo se ve igual en
-      // los dos tubos, sea cual sea su largo.
+      // todos los tubos, sea cual sea su largo.
       mat.map.repeat.set(Math.max(1, camino.getLength() / mv(1.5)), 1);
       circuito.add(m);
       return m;
     };
-    tuboAlta = tubo(alta, matAlta);
-    tuboBaja = tubo(baja, matBaja);
+    tubos = [tubo(alta, matAlta, mv(R.radioLiquido)),
+             tubo(valvEv, matBaja, mv(R.radioLiquido)),
+             tubo(baja, matAislada, mv(R.radioSuccion))];
+    valvula.position.set(xValv, yEv, lLiq.z);
+    valvula.scale.set(mv(0.14), mv(0.16), mv(0.14));
+    // Para la prueba de no cruce (en metros de la planta).
+    const enM = q => [q.x / U, q.y / U, q.z / U];
+    infoCircuito = {
+      liquido: [...alta, ...valvEv.slice(1)].map(enM), succion: baja.map(enM),
+      liquidoComun: liqComp.map(enM), succionComun: succComp.map(enM),
+      separacion: R.separacion,
+    };
     [P1, P2, P3, P4].forEach((pt, i) => marcas[i].position.copy(pt));
     circuito.updateWorldMatrix(true, true);
     // Las anclas de los rótulos de los puntos, un poco por encima de la marca.
@@ -392,6 +444,9 @@ export function crearEscena2() {
     base.visible = vista !== 'azotea';
     azotea.visible = vista !== 'planta';
     lineas.visible = verLineas && vista === 'ambas';
+    // El circuito de RF-01 se ve cuando lo pide la escena 1 y también cuando
+    // la escena 2 enseña las líneas: es la misma tubería.
+    circuito.visible = (pedidoCircuito || verLineas) && vista === 'ambas';
   }
 
   function aplicarExplosion() {
@@ -410,6 +465,8 @@ export function crearEscena2() {
 
   return {
     raiz, anclas, equipos, camaras, mobiliario,
+    /** C8 · A: las dos tuberías en metros, para la prueba de no cruce. */
+    circuitoInfo: () => infoCircuito,
 
     /**
      * Qué equipo hay bajo el ratón, o null. `x` e `y` van de -1 a 1, como los
@@ -473,6 +530,8 @@ export function crearEscena2() {
       mats.aspas.color.set(tema.metal);
       matAlta.color.set(tema.alta);
       matBaja.color.set(tema.baja);
+      matAislada.color.set(tema.baja);
+      matValvula.color.set(tema.metalOscuro);
       matPunto.color.set(tema.texto);
       for (const [cod, g] of Object.entries(equipos)) {
         const pintar = destacados.has(cod) ? tema.senalado : tema.metal;
@@ -496,7 +555,7 @@ export function crearEscena2() {
       explosion = muestra.explosion ? 1 : 0;
       // `circuito: { puntos: [0, 1, …] }` enseña el ciclo de RF-01 sobre el
       // recorrido real; las líneas genéricas de las tres parejas se apagan.
-      circuito.visible = !!muestra.circuito;
+      pedidoCircuito = !!muestra.circuito;
       puntosVisibles = new Set(muestra.circuito?.puntos || []);
       lineas.visible = !muestra.circuito;
       verLineas = !!muestra.lineas;
@@ -551,6 +610,7 @@ export function crearEscena2() {
       if (circuito.visible) {
         matAlta.map.offset.x -= 0.35 * dt;
         matBaja.map.offset.x -= 0.35 * dt;
+        matAislada.map.offset.x -= 0.35 * dt;
       }
       for (const v of ventiladores) {
         if (parados.has(v.userData.cod)) continue;

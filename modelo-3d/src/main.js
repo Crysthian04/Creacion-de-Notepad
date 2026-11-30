@@ -1157,6 +1157,8 @@ window.__modelo = {
   animar: si => { estado.animar = si; },
   chequeoPlano: chequeo,
   /** Lo que la escena 4 está marcando ahora, para poder comprobarlo. */
+  /** C8 · A: las dos tuberías de RF-01 a EV-02, en metros, para la prueba. */
+  circuito: () => (escena2 ? escena2.circuitoInfo() : null),
   /** C7 · C: fija la hora del ciclo de la Apertura (0,25 mediodía, 0,75 medianoche). */
   fase: f => { if (apertura) { apertura.fijarFase(f); if (visor) visor.invalidar(); } },
   /** C7 · C: qué escena abre la placa que hay en (x, y) de la pantalla, en -1 a 1. */

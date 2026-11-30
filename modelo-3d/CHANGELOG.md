@@ -8,6 +8,21 @@ nueva y la vieja se queda donde está.
 
 ---
 
+## C8 — tuberías paralelas, vecinos, bosque que cambia de opinión y pulido
+
+C7 (`0bd34fe`) pasó y queda de respaldo. Un commit por sección (A a G), para
+el lunes 30 a las 12:00.
+
+### A · Tuberías paralelas, nunca cruzadas
+
+| qué | cómo |
+|---|---|
+| Un solo recorrido | `PLANO.recorrido` (en `plano.js`): separación, radios, pase de la losa, altura del tendido. Lo usan la escena 1 (circuito) y la escena 2 (paso de las líneas: RF-01 → EV-02 ya no va en línea recta) |
+| Juntas y paralelas | Salen de la cara de RF-01, se juntan delante (0,20 m entre ejes), van por la azotea por el costado de RF-01, bajan por **un mismo pase** sobre el pasillo de servicio, corren **pegadas al techo** del pasillo y **entran en la cámara de congelados por su techo**. Todos los tramos son ortogonales; las esquinas, a inglete |
+| Solo al final se separan | El líquido (rojo, **radio 0,05 m**) baja a la **válvula**, junto a la entrada de EV-02; de la válvula a EV-02, **azul** (ya es baja presión). La succión (azul, **radio 0,085 m**, mate, con aspecto de aislamiento) sigue por arriba y baja a la **salida** de EV-02, en el otro extremo |
+| Puntos | 1, 2 y 3 en RF-01 y 4 a la entrada de EV-02, en sus sitios. El sello «Ilustrativo · el trazado real llega con el plano» se queda |
+| Prueba nueva | `scripts/prueba-recorrido.mjs`: en los 7 pasos que dibujan el circuito, en planta ningún tramo del líquido toca uno de la succión (mínimo 0,10 m), la separación en los tramos comunes está entre 0,10 y 0,25 m (mide 0,20) y los tramos comunes son ortogonales. Pasa |
+
 ## C7 · C — la Apertura con ciudad
 
 Plazo: lunes 30, 10:00. Orden nuevo: **Apertura → 1 Ciclo → 2 Local → 3

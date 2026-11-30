@@ -92,6 +92,33 @@ export const PLANO = {
 
   azotea: { x: 0, z: 0, ancho: 24.0, fondo: 16.0, y: 3.6, peto: 0.5 },
 
+  /**
+   * C8 · A: el RECORRIDO de las líneas de RF-01 a EV-02, el único que usan
+   * todas las escenas que las dibujan. ILUSTRATIVO hasta que llegue el plano.
+   * Las dos líneas van JUNTAS y PARALELAS, con tramos ortogonales:
+   *   1. salen de la cara de RF-01, se juntan y van por la azotea, por el
+   *      costado de RF-01, hasta un mismo pase de la losa;
+   *   2. bajan por el pase y corren pegadas al techo del pasillo de servicio;
+   *   3. entran en la cámara de congelados por su techo y solo ahí se
+   *      separan, sin cruzarse: el líquido (rojo, delgado) baja a la válvula,
+   *      a la entrada de EV-02; la succión (azul, gruesa, aislada) sigue por
+   *      arriba y baja al otro extremo, a la salida de EV-02.
+   * Medidas en metros; las del plano (`pase.z`) son de la planta.
+   */
+  recorrido: {
+    equipo: 'RF-01', evaporador: 'EV-02', camara: 'congelados',
+    separacion: 0.20,          // entre ejes de las dos líneas
+    radioLiquido: 0.05,
+    radioSuccion: 0.085,       // con el aislamiento
+    salida: 0.30,              // cuánto salen de la cara de RF-01 antes de juntarse
+    costado: 0.35,             // del costado de RF-01 al tendido por la azotea
+    pase: { z: 6.3 },          // pase de la losa, sobre el pasillo de servicio
+    techo: 3.0,                // altura del tendido bajo la losa
+    entrada: 0.45,             // dónde baja el líquido, antes de la entrada de EV-02
+    valvula: 0.22,             // la válvula, antes de la entrada de EV-02
+    origen: 'ilustrativo', fuente: 'el trazado real llega con el plano',
+  },
+
   // Los diez equipos de la tabla 3.1. `zona` y `camara` son del informe
   // (declarado); las coordenadas son provisionales.
   equipos: [
