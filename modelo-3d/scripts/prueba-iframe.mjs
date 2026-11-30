@@ -45,9 +45,24 @@ comprobar('no roba el foco al cargar', foco !== 'modelo', 'foco en: ' + foco);
 const marcos0 = await m.evaluate(() => window.__modelo.estado.fps || 0);
 comprobar('sin fotogramas mientras está pausado', marcos0 === 0, 'fps=' + marcos0);
 
+// C8 · F: en reposo, la portada puente opaca, sin barra a la vista.
+const reposo = await m.evaluate(() => {
+  const po = document.getElementById('portada');
+  const fondo = getComputedStyle(po.querySelector('.portada__fondo'));
+  return { visible: !po.hidden, opaca: fondo.opacity === '1',
+           barraFuera: document.getElementById('barra').classList.contains('barra--fuera') };
+});
+comprobar('en reposo, la portada puente opaca y la barra fuera',
+          reposo.visible && reposo.opaca && reposo.barraFuera, JSON.stringify(reposo));
+
 console.log('2. «activar»');
 await p.evaluate(() => window.mandar('activar'));
 await p.waitForTimeout(250);
+const aun = await m.evaluate(() => {
+  const po = document.getElementById('portada');
+  return !po.hidden && !po.classList.contains('portada--abre');
+});
+comprobar('a los 0,25 s de «activar», la portada sigue opaca', aun);
 e = await estado();
 comprobar('se activa y dibuja', e.activo === true);
 comprobar('recibió «activar»', e.mensajes.some(x => x.llega === 'activar'));

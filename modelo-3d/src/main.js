@@ -717,7 +717,9 @@ function activar() {
   $('#barra').classList.add('barra--fuera');
   if (!bucleActivo) { bucleActivo = true; requestAnimationFrame(bucle); }
   window.focus();
-  requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(entrarDesdePresentacion, 300)));
+  // C8 · F: la portada se queda OPACA 0,6 s y después se funde en 0,8 s
+  // (la presentación hace a la vez su propio fundido del iframe, en 0,5 s).
+  requestAnimationFrame(() => setTimeout(entrarDesdePresentacion, 600));
 }
 
 /** ⛶ y F: abierto solo, la pone el modelo; dentro, la pide a la presentación. */
@@ -1190,6 +1192,11 @@ if (bucleActivo) requestAnimationFrame(bucle);
 // Si se viene de la presentación, la portada ya está pintada (lo hizo el
 // script pequeño del principio del <body>). La barra espera fuera y, en cuanto
 // el 3D ha dibujado su primer fotograma, empieza el fundido.
+// Dentro del iframe, en reposo: portada opaca y la barra fuera, hasta 'activar'.
+if (EN_IFRAME) {
+  $('#portada').hidden = false;
+  $('#barra').classList.add('barra--fuera');
+}
 if (!EN_IFRAME && !$('#portada').hidden) {
   $('#barra').classList.add('barra--fuera');
   requestAnimationFrame(() => requestAnimationFrame(() =>

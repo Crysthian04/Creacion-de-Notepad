@@ -559,7 +559,11 @@
   }
   escalar();
   addEventListener('resize', escalar);
-  if (location.hash === '#desde-presentacion') {
+  // C8 · F: dentro de la presentación (iframe), el reposo es la portada
+  // opaca: hasta 'activar' no se ve ni la barra ni un 3D vacío.
+  var enMarco = false;
+  try { enMarco = window.parent !== window; } catch (e) { enMarco = true; }
+  if (location.hash === '#desde-presentacion' || enMarco) {
     p.hidden = false; window.__portadaEn = performance.now();
   }
 })();

@@ -68,6 +68,12 @@ Escena 4: 138 llamadas, 21 274 triángulos.
 
 Apertura: 75 llamadas, 3 946 triángulos.
 
+### F · La portada dentro del iframe
+
+- **En reposo** (antes de `activar`), el modelo dentro de la presentación enseña la **portada puente opaca a pantalla completa**: ni la barra ni el panel sobre un 3D vacío. La pone el script pequeño del principio del `<body>`, antes del archivo grande.
+- **Al recibir `activar`**, la portada se queda **opaca 0,6 s** y después **se funde en 0,8 s**. La presentación hace a la vez su propio fundido del iframe, en 0,5 s.
+- `prueba-iframe.mjs`: portada opaca y barra fuera en reposo, y todavía opaca a los 0,25 s de `activar`. 22 comprobaciones, todas pasan.
+
 ## C7 · C — la Apertura con ciudad
 
 Plazo: lunes 30, 10:00. Orden nuevo: **Apertura → 1 Ciclo → 2 Local → 3
