@@ -63,6 +63,8 @@ export function crearVisor(lienzo, { alPerderContexto } = {}) {
   lienzoFondo.width = 4; lienzoFondo.height = 256;
   const texturaFondo = new THREE.CanvasTexture(lienzoFondo);
   texturaFondo.colorSpace = THREE.SRGBColorSpace;
+  const _m1 = new THREE.Color(), _m2 = new THREE.Color();
+  const mezclaCss = (a, b, k) => _m1.set(a).lerp(_m2.set(b), k).getStyle();
   function pintarFondo(tema, L) {
     const g = lienzoFondo.getContext('2d');
     const d = g.createLinearGradient(0, 0, 0, lienzoFondo.height);
@@ -76,7 +78,13 @@ export function crearVisor(lienzo, { alPerderContexto } = {}) {
     // se recorta contra un cielo de otro color y no se ve la línea. El cielo de
     // invierno baja más despacio: lo tapan las montañas y el bosque.
     d.addColorStop(0, arriba);
-    d.addColorStop(L.propio ? 0.55 : 0.3, abajo);
+    if (L.propio) {
+      // C10 · C5: el azul baja hasta media altura y aclara hacia el horizonte.
+      d.addColorStop(0.42, mezclaCss(arriba, abajo, 0.45));
+      d.addColorStop(0.7, abajo);
+    } else {
+      d.addColorStop(0.3, abajo);
+    }
     d.addColorStop(1, abajo);
     g.fillStyle = d;
     g.fillRect(0, 0, lienzoFondo.width, lienzoFondo.height);
@@ -120,6 +128,7 @@ export function crearVisor(lienzo, { alPerderContexto } = {}) {
    * Devuelve cuánto es de noche, de 0 a 1.
    */
   let ultimaNoche = -1;
+  let fondoVisto = null;          // C10 · C3: para medir el contraste de noche
   const _c1 = new THREE.Color(), _c2 = new THREE.Color();
   function cicloLuz(fase, tema, nombres = ['dia', 'noche']) {
     const D = luzDe(nombres[0], tema), N = luzDe(nombres[1], tema);
@@ -146,6 +155,7 @@ export function crearVisor(lienzo, { alPerderContexto } = {}) {
       const abajoCss = hz.getStyle();
       const nieblaColor = hz.getHex();
       pintarFondo(tema, { propio: true, cieloAlto: arriba, horizonte: abajoCss });
+      fondoVisto = { cielo: arriba, horizonte: abajoCss };
       escena.background = texturaFondo;
       matSueloGrande.color.set(tema.fondo3dBajo || tema.fondo3d).lerp(_c2.set(N.suelo), n * 0.8);
       escena.fog = new THREE.FogExp2(nieblaColor, D.niebla + (N.niebla - D.niebla) * n);
@@ -248,6 +258,7 @@ export function crearVisor(lienzo, { alPerderContexto } = {}) {
     escalaDibujo: 1,
     escena, camara, controles, renderizador,
     aplicarLuz, cicloLuz, irA, colocarYa, medir, desplazar,
+    fondoVisto: () => fondoVisto,
     /** Pide un redibujado: hay algo nuevo que mostrar. */
     invalidar() { pendiente = true; },
     get momento() { return momento; },

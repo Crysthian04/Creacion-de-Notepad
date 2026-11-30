@@ -738,3 +738,8 @@ plano (`confirmado`), no en el dibujo.
 **Las tarjetas se pueden quitar; las declaraciones, no.** L apaga las tarjetas
 flotantes y deja los puntos; el rótulo fijo, la franja con los sellos y la
 leyenda del bosque siguen siempre a la vista.
+
+**Un solo reloj, y siempre se puede volver al día.** El día y la noche corren
+a la vez en la Apertura y en la escena 4 y no se reinician al cambiar de paso;
+G lo devuelve a mediodía. De noche, la máquina y los abetos llevan su propia
+luz, de su mismo color, y se mide que se sigan distinguiendo.

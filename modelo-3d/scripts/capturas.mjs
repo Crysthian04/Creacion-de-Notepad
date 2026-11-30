@@ -22,6 +22,7 @@ const r = p => join(raiz, p);
 const r2 = r;   // mismo ayudante, con otro nombre dentro de los bucles
 // C7 · A2: todo se abre desde una copia sola en una carpeta temporal.
 import { copiaAislada, vigilarPeticiones } from './aislado.mjs';
+import { leerPNG } from './png.mjs';
 /** Un mebibyte. Escrito como producto: el número entero de siete cifras
  *  lo confundía el escáner de datos personales con un teléfono. */
 const MIB = 1024 * 1024;
@@ -947,17 +948,26 @@ if (!await destino(pg => pg.keyboard.press('ArrowLeft'))) {
   const tras2 = await pg.evaluate(() => window.__modelo.estado.i);
   if (tras2 !== iv + 1) mal(`visita: el segundo → no pasa de paso (queda en ${tras2})`);
   informe.presentacion.visitaConPausa.segundo = tras2 - iv;
-  // C9 · B1: al entrar en la Apertura, sea desde donde sea, el ciclo está de día.
+  // C10 · C1: UN reloj global. No se reinicia al cambiar de paso ni de
+  // escena; A lo congela; G lo devuelve a mediodía.
   const i0 = await pg.evaluate(() => window.__modelo.lista.findIndex(x => x.escena.n === 0));
-  const fases = [];
-  for (const desde of [i0, iv]) {
-    await pg.evaluate(([d, a]) => { const M = window.__modelo; M.irAPaso(a); M.fase(0.75); M.irAPaso(d); M.irAPaso(a); },
-                      [desde, i0]);
-    await pg.waitForTimeout(300);
-    fases.push(await pg.evaluate(() => window.__modelo.faseVista()));
-  }
-  if (!fases.every(f => f != null && Math.abs(f - 0.25) < 0.02)) mal('Apertura: al entrar no está a mediodía: ' + fases);
-  informe.presentacion.faseAlEntrar = fases;
+  const rel = {};
+  rel.noche = await pg.evaluate(([i0, iv]) => { const M = window.__modelo; M.animar(false); M.reloj(30);
+    M.irAPaso(iv); M.irAPaso(i0); return M.faseDelReloj(30); }, [i0, iv]);
+  await pg.waitForTimeout(400);
+  rel.aperturaTrasVolver = await pg.evaluate(() => window.__modelo.faseVista());
+  rel.relojQuieto = await pg.evaluate(() => window.__modelo.reloj());
+  if (Math.abs(rel.aperturaTrasVolver - rel.noche) > 0.01) mal('el reloj se reinició al volver a la Apertura: ' + JSON.stringify(rel));
+  if (rel.relojQuieto !== 30) mal('con A en pausa el reloj no se quedó quieto: ' + rel.relojQuieto);
+  await pg.focus('body');
+  await pg.keyboard.press('g'); await pg.waitForTimeout(400);
+  rel.trasG = await pg.evaluate(() => ({ reloj: window.__modelo.reloj(), fase: window.__modelo.faseVista() }));
+  if (rel.trasG.reloj !== 0 || Math.abs(rel.trasG.fase - 0.25) > 0.01) mal('G no vuelve a mediodía: ' + JSON.stringify(rel.trasG));
+  await pg.evaluate(() => window.__modelo.animar(true)); await pg.waitForTimeout(1500);
+  rel.corre = await pg.evaluate(() => window.__modelo.reloj());
+  await pg.evaluate(() => window.__modelo.animar(false));
+  if (!(rel.corre > 0.3)) mal('con animaciones el reloj no corre: ' + rel.corre);
+  informe.presentacion.reloj = rel;
   await pg.close();
 }
 // C9 · A: el paso «El bosque del modelo» a otras horas del ciclo (el ciclo
@@ -995,6 +1005,45 @@ if (!await destino(pg => pg.keyboard.press('ArrowLeft'))) {
   informe.bosque.abetos = await pg.evaluate(() => { const a = window.__modelo.abetos();
     return { n: a.n, nMin: Math.min(...a.nodos), nMax: Math.max(...a.nodos),
              hMin: Math.min(...a.alturas), hMax: Math.max(...a.alturas) }; });
+  await pg.close();
+}
+// C10 · C3: de noche se tienen que seguir leyendo los colores. Paso «Una
+// lectura…» (siete clases), reloj a los 30 s (plena noche, con aurora), en
+// los dos temas: se lee el color de cada abeto visible y de cada barra en la
+// captura y se compara con el fondo nocturno (y las clases entre sí).
+{
+  const pg = await nuevaPagina({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+  await pg.goto(ARCHIVO);
+  await pg.waitForFunction(() => window.__modelo && window.__modelo.listo, null, { timeout: 60000 });
+  informe.noche = {};
+  // Los abetos de delante votan cosas distintas en cada lectura: se recorren
+  // las lecturas de los pasos con lectura (en tema claro) para ver de noche
+  // todas las clases que salgan; en tema oscuro, el primer paso de lectura.
+  const lecturas = await pg.evaluate(() => window.__modelo.lista
+    .map((x, i) => (x.escena.n === 4 && x.paso && ['lectura', 'persistencia'].includes(x.paso.fase)) ? i : -1)
+    .filter(i => i >= 0));
+  for (const tema of ['claro', 'oscuro']) {
+    const N = informe.noche[tema] = { arboles: [], barras: [], capturas: 0 };
+    for (const i of (tema === 'claro' ? lecturas : lecturas.slice(0, 1))) {
+      await pg.evaluate(([tm, i]) => { const M = window.__modelo; M.animar(false); M.tema(tm); M.irAPaso(i); M.reloj(30); },
+                        [tema, i]);
+      await pg.waitForTimeout(500);
+      const n = (await pg.evaluate(() => window.__modelo.verLectura(0))) || { n: 1 };
+      for (let k = 0; k < (n.n || 1); k++) {
+        await pg.evaluate(k => window.__modelo.verLectura(k), k);
+        await pg.waitForTimeout(300);
+        const m = await pg.evaluate(() => ({ ...window.__modelo.muestrasNoche(), cielo: window.__modelo.cielo() }));
+        const primera = N.capturas === 0;
+        const buf = await pg.screenshot(primera ? { path: r(`capturas/${COMPUERTA}-e4-noche-${tema}.png`) } : {});
+        const img = leerPNG(buf);
+        N.capturas++;
+        N.noche = Math.min(N.noche ?? 1, m.cielo.noche); N.aurora = m.cielo.aurora; N.fondo = m.fondo;
+        N.arboles.push(...m.arboles.map(a => ({ clase: a.clase, color: img.color(a.x, a.y) })));
+        N.barras.push(...m.barras.map(b => ({ clave: b.clave, fuera: b.fuera, color: img.color(b.x, b.y, 1) })));
+      }
+      await pg.evaluate(() => window.__modelo.verLectura(null));
+    }
+  }
   await pg.close();
 }
 // C10 · B8: tarjetas apagadas, un clic en un punto, y el panel plegado.
@@ -1111,6 +1160,32 @@ await navegador.close();
     const contraFondo = ks.map(k => [de(lab(cl[k]), lab(T.panel)), k]).sort((a, b) => a[0] - b[0]);
     informe.paleta[nombre] = { peores: pares.slice(0, 3), sanoCarga: de(lab(cl.sano), lab(cl.carga_baja)),
                                fondo: contraFondo[0], verde: T.clases.sano, carga: T.clases.carga_baja };
+  }
+  // C10 · C3: la noche medida. Por clase, la mediana de los colores leídos;
+  // contra el horizonte y el cielo nocturnos, y entre clases.
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const mediana = cs0 => { const cs = cs0.filter(c => /^#[0-9a-f]{6}$/.test(c)); const m = [0, 1, 2].map(k => { const v = cs.map(c => rgb(c)[k]).sort((a, b) => a - b);
+    return v[Math.floor(v.length / 2)]; }); return '#' + m.map(v => v.toString(16).padStart(2, '0')).join(''); };
+  const css = s => { const m = String(s).match(/\d+/g); return m ? '#' + m.slice(0, 3).map(v => (+v).toString(16).padStart(2, '0')).join('') : s; };
+  for (const [tm, N] of Object.entries(informe.noche)) {
+    const fondo = { horizonte: css(N.fondo.horizonte), cielo: css(N.fondo.cielo) };
+    const porClase = {};
+    for (const a of N.arboles) (porClase[a.clase] ||= []).push(a.color);
+    const clases = Object.entries(porClase).map(([k, cs]) => ({ clase: k, n: cs.length, color: mediana(cs),
+      contraHorizonte: de(lab(mediana(cs)), lab(fondo.horizonte)), contraCielo: de(lab(mediana(cs)), lab(fondo.cielo)) }));
+    let entre = [Infinity, '', ''];
+    for (let i = 0; i < clases.length; i++) for (let j = i + 1; j < clases.length; j++) {
+      const d = de(lab(clases[i].color), lab(clases[j].color));
+      if (d < entre[0]) entre = [d, clases[i].clase, clases[j].clase];
+    }
+    const barras = ['dentro', 'fuera'].map(q => { const cs = N.barras.filter(b => (q === 'fuera') === !!b.fuera).map(b => b.color);
+      return cs.length ? { q, n: cs.length, color: mediana(cs), contraHorizonte: de(lab(mediana(cs)), lab(fondo.horizonte)) } : null; }).filter(Boolean);
+    N.medida = { fondo, clases, entre, barras };
+    const minFondo = Math.min(...clases.map(c => Math.min(c.contraHorizonte, c.contraCielo)), ...barras.map(b => b.contraHorizonte));
+    N.medida.minFondo = minFondo;
+    if (!(N.noche > 0.99)) informe.presentacion.fallos.push(`noche ${tm}: el cielo no llegó a noche (${N.noche})`);
+    if (minFondo < 10) informe.presentacion.fallos.push(`noche ${tm}: un color se confunde con el fondo nocturno (ΔE ${minFondo.toFixed(1)})`);
+    if (entre[0] < 5) informe.presentacion.fallos.push(`noche ${tm}: ${entre[1]} y ${entre[2]} se confunden (ΔE ${entre[0].toFixed(1)})`);
   }
 }
 
@@ -1302,11 +1377,13 @@ ${choques.length === 0 ? 'Cumple.' :
 
 ${informe.plano.avisos.map(a => '- ' + a).join('\n')}
 
-## Apertura y visita con A en pausa (C9 · B1 y B3)
+## Reloj de día y noche y visita con A en pausa (C10 · C1, C9 · B3)
 
-- Fase del ciclo al volver a la Apertura después de dejarla de noche (0,25 es
-  mediodía): ${(informe.presentacion.faseAlEntrar || []).map(f => com(f.toFixed(3))).join(' y ')}
-  (desde la propia Apertura y desde otro paso).
+- C10 · C1, reloj global de 60 s: puesto a los 30 s (fase ${com(informe.presentacion.reloj.noche.toFixed(3))}, de noche),
+  se va a la escena 3 y se vuelve: la Apertura sigue en ${com(informe.presentacion.reloj.aperturaTrasVolver.toFixed(3))}
+  (no se reinicia). Con A, el reloj se queda en ${com(informe.presentacion.reloj.relojQuieto)} s. G: reloj
+  ${com(informe.presentacion.reloj.trasG.reloj)} s, fase ${com(informe.presentacion.reloj.trasG.fase.toFixed(3))}. Con animaciones, en 1,5 s avanza
+  ${com(informe.presentacion.reloj.corre.toFixed(2))} s (en este contenedor, más lento que el real).
 - Visita, paso con segundo plano, animaciones en pausa: el primer → deja el paso
   ${informe.presentacion.visitaConPausa && informe.presentacion.visitaConPausa.primero.ruta &&
     informe.presentacion.visitaConPausa.primero.ruta.hecho ? 'donde estaba y lleva la cámara al puesto' : '**MAL**'};
@@ -1330,6 +1407,26 @@ ${Object.entries(informe.bosque.horas).map(([k, v]) => `  - ${k}: fase ${com(v.f
 ${Object.entries(informe.paleta).map(([n, P]) => `| ${n} | ${P.peores.map(x => `${x[1]} / ${x[2]}: ${com(x[0].toFixed(1))}`).join(' | ')} | ${com(P.sanoCarga.toFixed(1))} | ${P.fondo[1]}: ${com(P.fondo[0].toFixed(1))} |`).join('\n')}
 
 Sano es ${informe.paleta.claro.verde} (verde de abeto) y carga baja ${informe.paleta.claro.carga} (terracota).
+
+## Legibilidad de noche (C10 · C3)
+
+Reloj a los 30 s (plena noche, con aurora). En tema claro, todas las lecturas de
+los pasos de lectura y de persistencia (${informe.noche.claro.capturas} capturas); en oscuro, la del
+primer paso. En cada captura, una rejilla sobre la zona libre: donde lo primero
+que se ve es una copa, se lee el color del píxel; por clase, la mediana. Lo
+mismo con las barras. Contra el fondo nocturno y entre clases, en CIEDE2000. Se
+exige 10 o más contra el fondo y 5 o más entre clases.
+
+${Object.entries(informe.noche).map(([tm, N]) => `### Tema ${tm} (\`${COMPUERTA}-e4-noche-${tm}.png\`)
+
+Fondo: horizonte ${N.medida.fondo.horizonte}, cielo ${N.medida.fondo.cielo}.
+
+| qué | muestras | color leído | ΔE contra el horizonte | ΔE contra el cielo |
+|---|---|---|---|---|
+${N.medida.clases.map(c => `| ${c.clase} | ${c.n} | ${c.color} | ${com(c.contraHorizonte.toFixed(1))} | ${com(c.contraCielo.toFixed(1))} |`).join('\n')}
+${N.medida.barras.map(b => `| barras ${b.q} de su banda | ${b.n} | ${b.color} | ${com(b.contraHorizonte.toFixed(1))} | — |`).join('\n')}
+
+Mínimo contra el fondo: **${com(N.medida.minFondo.toFixed(1))}**. Par de clases más cercano: ${N.medida.entre[1]} / ${N.medida.entre[2]}, **${com(N.medida.entre[0].toFixed(1))}**.`).join('\n\n')}
 
 ## Tarjetas y panel (C10 · B)
 

@@ -12,6 +12,7 @@
 
 import * as THREE from 'three';
 import { crearBosque } from './bosque.js';
+import { conLuzPropia } from '../app/luzPropia.js';
 import { crearAbetos } from './abetos.js';
 import { crearPaisaje } from './paisaje.js';
 import { PLANO } from '../datos/plano.js';
@@ -305,6 +306,9 @@ export function crearEscena4() {
 
   const GRUPO = { compresor, condensador, evaporador, valvula };
 
+  // C10 · C3: luz propia de la máquina (todo menos el suelo), para la noche.
+  const luces = Object.entries(mats).filter(([k]) => k !== 'suelo').map(([, m]) => conLuzPropia(m));
+
   // C7 · E: el bosque de 100 árboles y las barras de los residuos. Van FUERA
   // de los grupos de los componentes: las barras se pintan de ámbar cuando un
   // residuo se sale, y ningún componente debe quedar en ámbar.
@@ -474,6 +478,16 @@ export function crearEscena4() {
         });
       }
       return n;
+    },
+
+    /**
+     * C10 · C3: de noche (n de 0 a 1), la máquina, las barras y los abetos
+     * llevan luz propia. Las barras ya son de color plano (no las apaga nada).
+     */
+    luzPropia(n) {
+      for (const u of luces) u.value = 0.55 * n;
+      abetos.luzPropia(n);
+      bosque.luzPropia(n);
     },
 
     actualizar(t, animar) {

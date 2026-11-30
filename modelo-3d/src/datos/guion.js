@@ -111,13 +111,13 @@ function pasosFDD() {
              'Los residuos de una máquina sana son ruido puro.'] });
   // C9 · A7: el bosque del modelo, antes de la primera lectura. La cámara se
   // aleja y sube hasta que se ve entero detrás de la máquina. Todavía no hay
-  // lectura: los abetos están en gris verdoso. El cielo da una vuelta entera
-  // (día, atardecer, noche con aurora, amanecer) en lo que dura el paso; no
-  // tiene nada que ver con la máquina. Su tiempo sale de la escena 3.
+  // lectura: los abetos están en gris verdoso. El cielo sigue el reloj global
+  // de día y noche (C10 · C), como todos los pasos con el paisaje; no tiene
+  // nada que ver con la máquina. Su tiempo sale de la escena 3.
   mete('sano_nominal', 'bosque', 'El bosque del modelo',
     ['Detrás de la máquina, 100 abetos: cada uno es un árbol de decisión del modelo.',
      'Su altura es su número de nodos; en cada lectura, cada árbol vota una avería y se pinta de ese color.'],
-    { camara: hacia('bosqueVista', [0.0, 0.3, 1], 52), segundos: 15, cicloCielo: 15,
+    { camara: hacia('bosqueVista', [0.0, 0.3, 1], 52), segundos: 15,
       sellos: ['calculadoMotor'], protege: [],
       dice: ['El paisaje es ilustrativo: el bosque representa el modelo, no un lugar.'] });
   mete('sano_nominal', 'lectura', 'Una lectura, y una avería que no existe',

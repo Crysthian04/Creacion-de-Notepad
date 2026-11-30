@@ -56,8 +56,8 @@ export const BOSQUE_MODELO = {
  */
 export const PAISAJE = {
   origen: 'ilustrativo',
-  texto: 'Paisaje ilustrativo: el bosque representa el modelo, no un lugar. ' +
-         'La enfriadora se simula con aire a 30 °C.',
+  // C10 · C6: la segunda línea del rótulo fijo de la escena 4.
+  texto: 'Paisaje ilustrativo · aire simulado a 30 °C',
   /** La nieve del suelo empieza en el borde del bosque, no en la máquina. */
   nieveDesdeM: 2.4,
   nieveHastaM: 100,
@@ -72,7 +72,8 @@ export const PAISAJE = {
   /** Nevada suave, solo sobre el bosque. */
   copos: { n: 900, altoM: 7, velocidadMs: 0.55 },
   /** El sol bajo de invierno y la luna, al fondo. */
-  astro: { distM: 90, altoM: 7, ladoM: 20, tamM: 5 },
+  // C10 · C5: un sol bajo de invierno que se vea, a la izquierda de la máquina.
+  astro: { distM: 90, altoM: 16, ladoM: -8, tamM: 7 },
   /** La aurora: una banda en el cielo del fondo, solo de noche. */
   aurora: { distM: 92, desdeM: 6, hastaM: 28, anchoM: 150 },
 };

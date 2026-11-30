@@ -7,7 +7,7 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| `Modelo3D_KFC_GrupoA.html` | 10.189.965 bytes (9,72 MB) |
+| `Modelo3D_KFC_GrupoA.html` | 10.193.237 bytes (9,72 MB) |
 | three.js incrustado | r184, del proyecto de referencia |
 | Fuentes incrustadas | 5 archivos woff2, subconjunto latin (84 kB) |
 
@@ -15,7 +15,7 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| Tiempo hasta que la escena responde | **3702 ms** |
+| Tiempo hasta que la escena responde | **3379 ms** |
 | Presupuesto del prompt | menos de 3 000 ms |
 | Veredicto | **NO cumple** |
 
@@ -48,7 +48,7 @@ Se mide el paso MÁS CARO de cada escena, con las animaciones encendidas.
 | 1 | 7 | 110 | 22.182 | 224 | sí |
 | 2 | 7 | 110 | 22.182 | 224 | sí |
 | 3 | 6 | 99 | 6638 | 213 | sí |
-| 4 | 17 | 127 | 25.003 | 223 | sí |
+| 4 | 17 | 128 | 25.099 | 224 | sí |
 
 ## Coste del mobiliario (C6 · D)
 
@@ -69,8 +69,8 @@ mobiliario en el edificio de fondo.
 
 | resolución | fps |
 |---|---|
-| 1280 × 720 | **4** |
-| 1920 × 1080 | **4** |
+| 1280 × 720 | **3** |
+| 1920 × 1080 | **3** |
 
 Medidos durante 2 s con las animaciones encendidas, en el paso 1 de la escena 1.
 Chromium sin aceleración por hardware en este contenedor, así que en la laptop
@@ -91,7 +91,7 @@ visible y se multiplica su `font-size` por la escala del escenario (y por la del
 
 | | |
 |---|---|
-| Textos medidos | 8314 en 148 pantallas |
+| Textos medidos | 8381 en 148 pantallas |
 | Texto más pequeño encontrado | **24,0 px** |
 | Por debajo de 24 px | **ninguno** |
 
@@ -173,11 +173,13 @@ Cumple.
 - EV-03: cámara no confirmada (Vegetales o pollo (no confirmado))
 - el plano es provisional: las medidas y posiciones no son del levantamiento
 
-## Apertura y visita con A en pausa (C9 · B1 y B3)
+## Reloj de día y noche y visita con A en pausa (C10 · C1, C9 · B3)
 
-- Fase del ciclo al volver a la Apertura después de dejarla de noche (0,25 es
-  mediodía): 0,250 y 0,250
-  (desde la propia Apertura y desde otro paso).
+- C10 · C1, reloj global de 60 s: puesto a los 30 s (fase 0,750, de noche),
+  se va a la escena 3 y se vuelve: la Apertura sigue en 0,750
+  (no se reinicia). Con A, el reloj se queda en 30 s. G: reloj
+  0 s, fase 0,250. Con animaciones, en 1,5 s avanza
+  1,15 s (en este contenedor, más lento que el real).
 - Visita, paso con segundo plano, animaciones en pausa: el primer → deja el paso
   donde estaba y lleva la cámara al puesto;
   el segundo avanza 1 paso.
@@ -203,6 +205,49 @@ Cumple.
 | oscuro | condensador_sucio / restriccion_linea_liquido: 11,7 | caudal_agua_bajo / sobrecarga: 13,8 | txv_restringida / txv_sobrealimenta: 14,7 | 49,5 | restriccion_linea_liquido: 34,0 |
 
 Sano es #357F3E (verde de abeto) y carga baja #C0623F (terracota).
+
+## Legibilidad de noche (C10 · C3)
+
+Reloj a los 30 s (plena noche, con aurora). En tema claro, todas las lecturas de
+los pasos de lectura y de persistencia (16 capturas); en oscuro, la del
+primer paso. En cada captura, una rejilla sobre la zona libre: donde lo primero
+que se ve es una copa, se lee el color del píxel; por clase, la mediana. Lo
+mismo con las barras. Contra el fondo nocturno y entre clases, en CIEDE2000. Se
+exige 10 o más contra el fondo y 5 o más entre clases.
+
+### Tema claro (`c10-e4-noche-claro.png`)
+
+Fondo: horizonte #1b2b42, cielo #050b18.
+
+| qué | muestras | color leído | ΔE contra el horizonte | ΔE contra el cielo |
+|---|---|---|---|---|
+| restriccion_linea_liquido | 103 | #497780 | 28,1 | 35,5 |
+| txv_restringida | 38 | #9e6b81 | 35,5 | 41,0 |
+| sano | 321 | #32773e | 39,8 | 41,5 |
+| sobrecarga | 70 | #96a06a | 53,2 | 56,0 |
+| carga_baja | 3 | #9f5a3f | 38,0 | 40,5 |
+| condensador_sucio | 452 | #3a779e | 26,5 | 35,8 |
+| incrustacion_evaporador | 89 | #9a7857 | 40,4 | 43,9 |
+| txv_sobrealimenta | 6 | #aa94a2 | 43,9 | 50,2 |
+| incondensables | 2 | #6e9ca9 | 41,1 | 48,6 |
+| barras dentro de su banda | 84 | #2e7c4f | 38,6 | — |
+| barras fuera de su banda | 48 | #d78224 | 54,7 | — |
+
+Mínimo contra el fondo: **26,5**. Par de clases más cercano: restriccion_linea_liquido / condensador_sucio, **11,1**.
+
+### Tema oscuro (`c10-e4-noche-oscuro.png`)
+
+Fondo: horizonte #121d2d, cielo #03070f.
+
+| qué | muestras | color leído | ΔE contra el horizonte | ΔE contra el cielo |
+|---|---|---|---|---|
+| restriccion_linea_liquido | 34 | #49767f | 31,0 | 35,4 |
+| txv_restringida | 9 | #a06b80 | 38,7 | 42,0 |
+| sano | 8 | #32713c | 38,7 | 38,5 |
+| barras dentro de su banda | 5 | #2e7c4f | 39,8 | — |
+| barras fuera de su banda | 4 | #d78224 | 56,0 | — |
+
+Mínimo contra el fondo: **31,0**. Par de clases más cercano: restriccion_linea_liquido / sano, **24,1**.
 
 ## Tarjetas y panel (C10 · B)
 

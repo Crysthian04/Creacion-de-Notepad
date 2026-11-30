@@ -42,6 +42,23 @@ con ella, la franja se comía «No disponible».
 Para que «Tarjetas» y «Panel» quepan en la fila de arriba, el relleno lateral
 de los botones de la barra baja de 14 a 10 px de diseño (la letra no cambia).
 
+### C · Ciclo de día y noche continuo (escena 4 y Apertura)
+
+| | qué | cómo |
+|---|---|---|
+| C1 | Un solo reloj | Global, de **60 s**: 25 de día, 5 de atardecer, 25 de noche con aurora, 5 de amanecer (`faseDelReloj` en `main.js` reparte el reloj para que la transición del visor dure exactamente 5 s). **No se reinicia** al cambiar de paso ni de escena. Arranca a mediodía al cargar y al recibir 'activar' (`prueba-iframe` lo comprueba). Sustituye al ciclo de 40 s de la Apertura y al de 15 s del paso del bosque; la Apertura ya no vuelve a mediodía al entrar (eso era C9 · B1) |
+| C2 | Dónde | En la Apertura y en todos los pasos de la escena 4 con el paisaje: deja de ser «día fijo en las lecturas». Las escenas 1 a 3 no cambian |
+| C3 | De noche se lee | La enfriadora, las bases de las barras y los abetos llevan **luz propia de su mismo color** (`src/app/luzPropia.js`: se suma `color × k` a la emisión, así que cada clase conserva su tono), proporcional a lo oscuro que esté. Las barras ya eran de color plano. **Medido** en MEDICIONES: de noche, en las 16 lecturas de los pasos de lectura y persistencia, se lee el color de cada copa visible en la captura (rejilla sobre la zona libre y rayo contra toda la escena) y se compara con el fondo nocturno en CIEDE2000. Nueve clases a la vista: mínimo **26,5** contra el fondo (se exige 10) y **11,1** entre clases (restricción / condensador sucio, el mismo par que de día; se exige 5). Barras: 38,6 (dentro de su banda) y 54,7 (fuera) |
+| C4 | Pausa y mediodía | A congela el reloj donde esté. **G** y el botón **«Día»** en la barra de la escena 4 vuelven a mediodía al instante. En la ayuda, «A · G» |
+| C5 | El día | Cielo en degradado de invierno: azul pálido arriba y blanco hacia el horizonte (antes llegaba al horizonte demasiado pronto y quedaba gris). Sol bajo visible, a la izquierda de la máquina, más grande. Montañas en azul pizarra, más oscuras que el cielo, con nieve arriba |
+| C6 | Rótulo fijo | Dos líneas: «Enfriadora de 100 TR con R-134a, simulada; no es el equipo del KFC.» y «Paisaje ilustrativo · aire simulado a 30 °C», con su sello «Ilustrativo» |
+
+Pruebas nuevas: `prueba-escena4` (el reloj no se reinicia al cambiar de paso y
+se queda quieto con A; la noche llega también a un paso de lectura, con aurora;
+60 s con 25 de día y 25 de noche; «Día» y G); el arnés (el reloj sigue al volver
+a la Apertura, A lo congela, G vuelve a mediodía, con animaciones corre) y la
+medida de la noche en los dos temas.
+
 ---
 
 ## C9 — el bosque del modelo, detrás de la máquina, y cinco retoques

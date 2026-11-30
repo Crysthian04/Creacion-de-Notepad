@@ -316,21 +316,33 @@ const iB = await p.evaluate(() => window.__modelo.lista.findIndex(x => x.paso &&
 const iL = await p.evaluate(() => window.__modelo.lista.findIndex(x => x.paso && x.paso.fase === 'lectura'));
 comprobar('«El bosque del modelo» va justo antes de «Una lectura, y una avería que no existe»',
           iB >= 0 && iL === iB + 1);
-await p.evaluate(k => { window.__modelo.animar(true); window.__modelo.irAPaso(k); }, iB);
-await p.waitForTimeout(2500);
-const cB = await p.evaluate(() => window.__modelo.cielo());
-comprobar('en «El bosque del modelo», con animaciones, el cielo da la vuelta', cB.ciclo && cB.f > 0.25 && cB.f < 1.25,
-          'fase ' + (cB.f && cB.f.toFixed(3)));
-await p.evaluate(() => window.__modelo.animar(false));
+// C10 · C: un solo reloj global de 60 s para todos los pasos con el paisaje.
+const F = s => p.evaluate(s => window.__modelo.faseDelReloj(s), s);
+await p.evaluate(k => { const M = window.__modelo; M.animar(false); M.irAPaso(k); M.reloj(10); }, iB);
+await p.waitForTimeout(300);
+await p.evaluate(k => window.__modelo.irAPaso(k), iL);
 await p.waitForTimeout(400);
-const cP = await p.evaluate(() => window.__modelo.cielo());
-comprobar('con A en pausa, día fijo', cP.f === 0.25 && cP.noche === 0, JSON.stringify({ f: cP.f, n: cP.noche }));
-await p.evaluate(k => { window.__modelo.animar(true); window.__modelo.irAPaso(k); }, iL);
-await p.waitForTimeout(1500);
+const cS = await p.evaluate(() => window.__modelo.cielo());
+comprobar('el reloj no se reinicia al cambiar de paso (y con A se queda quieto)',
+          cS.reloj === 10 && Math.abs(cS.fase - (await F(10))) < 1e-9, JSON.stringify({ reloj: cS.reloj, fase: cS.fase }));
+await p.evaluate(() => window.__modelo.reloj(30)); await p.waitForTimeout(400);
+const cN = await p.evaluate(() => window.__modelo.cielo());
+comprobar('en un paso de lectura también llega la noche, con aurora', cN.noche > 0.99 && cN.aurora,
+          JSON.stringify({ noche: cN.noche, aurora: cN.aurora }));
+const reparto = await p.evaluate(() => { const M = window.__modelo, n = [];
+  for (let s = 0; s < 60; s += 0.25) { const f = M.faseDelReloj(s), h = Math.sin(f * 2 * Math.PI);
+    n.push(Math.max(0, Math.min(1, (0.18 - h) / 0.36))); }
+  return { dia: n.filter(v => v === 0).length / 4, noche: n.filter(v => v === 1).length / 4 }; });
+comprobar('el ciclo dura 60 s: unos 25 de día y 25 de noche (5 y 5 de paso)',
+          Math.abs(reparto.dia - 25) <= 0.5 && Math.abs(reparto.noche - 25) <= 0.5, JSON.stringify(reparto));
+await p.click('#barra button[data-accion="dia"]'); await p.waitForTimeout(400);
+const cD = await p.evaluate(() => window.__modelo.cielo());
+comprobar('el botón «Día» vuelve a mediodía al instante', cD.reloj === 0 && cD.noche === 0,
+          JSON.stringify({ reloj: cD.reloj, noche: cD.noche }));
+await p.evaluate(() => window.__modelo.reloj(30)); await p.focus('body'); await p.keyboard.press('g');
+await p.waitForTimeout(400);
+comprobar('G vuelve a mediodía', (await p.evaluate(() => window.__modelo.reloj())) === 0);
 const cL = await p.evaluate(() => window.__modelo.cielo());
-comprobar('en los pasos de lectura, día fijo sin animar el cielo', !cL.ciclo && cL.fase === 0.25 && cL.noche === 0 && !cL.aurora,
-          JSON.stringify({ ciclo: cL.ciclo, fase: cL.fase }));
-await p.evaluate(() => window.__modelo.animar(false));
 comprobar('la nevada no cae sobre la máquina (solo detrás del bastidor)', cL.coposZMax < -1.71, cL.coposZMax.toFixed(2));
 comprobar('la nieve del suelo empieza en el borde del bosque, no en el banco', cL.sueloDesde < -1.71, cL.sueloDesde.toFixed(2));
 const rotulo = await texto('#rotulo-fijo');

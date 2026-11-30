@@ -145,8 +145,10 @@ export const LUZ = {
   // oscuro se usa el mismo paisaje con el cielo más oscuro (`oscuro`).
   invierno: {
     propio: true,
+    // C10 · C5: azul pálido arriba y blanco hacia el horizonte (antes salía
+    // gris y plano: el degradado llegaba al horizonte demasiado pronto).
     cielo: '#A9C4DA', suelo: '#DCE3E8',
-    cieloAlto: '#6F9CC4', horizonte: '#E4ECF2',
+    cieloAlto: '#6E9FD2', horizonte: '#F2F6FA',
     hemi: 0.95, sol: 1.3, solColor: '#FFF0DA',
     solPos: [12, 9, 14], niebla: 0.006,
     // El horizonte del atardecer, para el ciclo del paso «El bosque del modelo».

@@ -17,6 +17,7 @@
 
 import * as THREE from 'three';
 import { fusionar } from '../app/fusionar.js';
+import { conLuzPropia } from '../app/luzPropia.js';
 import { BOSQUE_MODELO as B, ESCALA_BANCO } from '../datos/bosqueModelo.js';
 
 /** Generador con semilla (mulberry32): el bosque es siempre el mismo. */
@@ -93,6 +94,8 @@ export function crearAbetos({ arboles, fondo, hueco }) {
     tronco: new THREE.MeshStandardMaterial({ roughness: 0.95, metalness: 0 }),
     nieve: new THREE.MeshStandardMaterial({ roughness: 0.75, metalness: 0 }),
   };
+  // C10 · C3: luz propia de noche, del color de cada copa.
+  const luz = { copa: conLuzPropia(mats.copa), tronco: conLuzPropia(mats.tronco), nieve: conLuzPropia(mats.nieve) };
   const copas = new THREE.InstancedMesh(g.copa, mats.copa, N);
   const troncos = new THREE.InstancedMesh(g.tronco, mats.tronco, N);
   const nieves = new THREE.InstancedMesh(g.nieve, mats.nieve, N);
@@ -140,12 +143,27 @@ export function crearAbetos({ arboles, fondo, hueco }) {
     caja: caja.clone(),
     /** El voto de cada árbol (índices de clase) y los nombres de las clases; null = sin lectura. */
     votos(porArbol, nombres) { votos = porArbol; clases = nombres; pintar(); },
+    /** C10 · C3: de noche (n de 0 a 1), las copas no bajan de su color. */
+    luzPropia(n) { luz.copa.value = 0.85 * n; luz.tronco.value = 0.4 * n; luz.nieve.value = 0.3 * n; },
     aplicarTema(t) {
       tema = t;
       mats.copa.color.setRGB(1, 1, 1);
       mats.tronco.color.set(t.troncoAbeto);
       mats.nieve.color.set(t.nieve);
       pintar();
+    },
+    /**
+     * C10 · C3: qué copa se ve de verdad en (x, y): lo primero que encuentra
+     * el rayo en TODA la escena (ni la máquina delante, ni un tronco, ni la
+     * nieve de la punta). null si no es una copa.
+     */
+    queSeVe(x, y, camara, escena) {
+      punto.set(x, y);
+      rayo.setFromCamera(punto, camara);
+      rayo.params.Points = { threshold: 1e-6 };
+      const h = rayo.intersectObjects(escena.children, true)
+        .find(o => o.object.visible && !o.object.isSprite && !o.object.isPoints);
+      return h && h.object === copas ? h.instanceId : null;
     },
     /** El abeto bajo el ratón (coordenadas normalizadas), o null. */
     arbolEn(x, y, camara) {

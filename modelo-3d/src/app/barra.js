@@ -104,6 +104,9 @@ export function crearBarra(raiz, hacer) {
         extra.push(boton(`N = ${d.N}`, 'N', '1',
                          { titulo: 'Número de lecturas (tecla N)',
                            marcado: d.Nvale && d.N !== 3, apagado: !d.Nvale }));
+        // C10 · C4: vuelve a mediodía al instante, para explicar números con
+        // claridad (el reloj de día y noche sigue corriendo desde ahí).
+        extra.push(boton('Día', 'dia', '1', { titulo: 'Volver a mediodía (tecla G)' }));
       }
       poner(grupoExtra, extra);
     },

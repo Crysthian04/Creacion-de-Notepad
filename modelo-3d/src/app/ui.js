@@ -24,7 +24,8 @@ const TECLAS_AYUDA = [
   ['← · RePág', 'paso anterior'],
   ['0 – 4', 'Inicio y las cuatro escenas'],
   ['H', 'esta ayuda'],
-  ['A', 'animaciones sí/no'],
+  // C10 · C4: G, en la fila de A (el reloj de día y noche se congela con A).
+  ['A · G', 'animaciones sí/no · a mediodía'],
   ['F', 'pantalla completa'],
   ['V', 'vista 2D de respaldo'],
   // C10 · B7: L y J, en la fila de K (una fila más y la tira de colores se

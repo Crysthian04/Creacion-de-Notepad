@@ -56,13 +56,17 @@ comprobar('en reposo, la portada puente opaca y la barra fuera',
           reposo.visible && reposo.opaca && reposo.barraFuera, JSON.stringify(reposo));
 
 console.log('2. «activar»');
+// C10 · C1: el reloj de día y noche vuelve a mediodía con «activar».
+await m.evaluate(() => window.__modelo.reloj(30));
 await p.evaluate(() => window.mandar('activar'));
+const relojTras = await m.evaluate(() => window.__modelo.reloj());
 await p.waitForTimeout(250);
 const aun = await m.evaluate(() => {
   const po = document.getElementById('portada');
   return !po.hidden && !po.classList.contains('portada--abre');
 });
 comprobar('a los 0,25 s de «activar», la portada sigue opaca', aun);
+comprobar('«activar» pone el reloj de día y noche a mediodía', relojTras < 1, relojTras.toFixed(2) + ' s');
 e = await estado();
 comprobar('se activa y dibuja', e.activo === true);
 comprobar('recibió «activar»', e.mensajes.some(x => x.llega === 'activar'));

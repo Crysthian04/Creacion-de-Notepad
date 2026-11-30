@@ -160,6 +160,9 @@ export function crearApertura() {
   let reloj = 0, ultimo = null, faseAplicada = null;
   const CICLO = ENTORNO.cicloSegundos;
   let alCambiarLuz = null;
+  // C10 · C1: la fase la da el reloj global de main.js (60 s, no se reinicia
+  // al entrar). El reloj propio de aquí queda para los autos.
+  let faseExterna = null;
 
   return {
     raiz, anclas,
@@ -184,6 +187,8 @@ export function crearApertura() {
      * (0 a 1, con 0,25 el mediodía) y devuelve cuánto es de noche (0 a 1).
      */
     alCiclo(f) { alCambiarLuz = f; },
+    /** C10 · C1: de dónde sale la fase del ciclo (una función sin argumentos). */
+    relojDe(fn) { faseExterna = fn; },
     /** Para las capturas: pone el ciclo en una fase (0,25 mediodía, 0,75 medianoche). */
     fijarFase(f) { reloj = ((f - 0.25 + 1) % 1) * CICLO; faseAplicada = null; },
     /** Vuelve a mediodía (al entrar en la Apertura). */
@@ -247,7 +252,7 @@ export function crearApertura() {
       const dt = ultimo == null ? 0 : (t - ultimo > 2 ? 0 : t - ultimo);
       ultimo = t;
       if (animar) reloj += dt;
-      const fase = (0.25 + reloj / CICLO) % 1;
+      const fase = faseExterna ? faseExterna() : (0.25 + reloj / CICLO) % 1;
       // Solo si algo cambió: con A en pausa no se redibuja cada fotograma.
       if (fase === faseAplicada) return;
       faseAplicada = fase;

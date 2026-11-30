@@ -156,6 +156,7 @@ if (!puedeWebGL) {
   visor.escena.add(apertura.raiz);
   // C7 · C1: el ciclo de día y noche de la Apertura mueve la luz del visor y
   // enciende farolas, vidrio y ventanas.
+  apertura.relojDe(() => (cieloFijo != null ? cieloFijo : faseDelReloj(relojDia)));
   apertura.alCiclo(f => {
     const n = visor.cicloLuz(f, tema());
     if (edificio) edificio.luces(n, tema());
@@ -181,7 +182,7 @@ function aplicarTema() {
   if (apertura) apertura.aplicarTema(t);
   if (escena4) escena4.aplicarTema(t);
   if (visor) { visor.aplicarLuz(actual().paso?.luz || actual().escena.luz || 'dia', t); visor.invalidar(); }
-  if (cicloCielo) cicloCielo.f = null;      // el cielo del bosque se repinta con el tema nuevo
+  faseAplicada4 = null;      // el cielo del paisaje se repinta con el tema nuevo
   vista2d.zonaLibre(zonaLibre());
   vista2d.pintar(actual(), t, ultimoFDD);
 }
@@ -637,17 +638,13 @@ function irAPaso(i, { saltarCamara = false } = {}) {
     if (saltarCamara) visor.colocarYa(destino); else visor.irA(destino);
     rutaCamara = e.paso?.camaraRuta ? { def: e.paso.camaraRuta, t0: performance.now(), hecho: false } : null;
     visor.aplicarLuz(e.paso?.luz || e.escena.luz || 'dia', tema());
-    // C9 · A12: el cielo del paisaje se mueve SOLO en el paso del bosque (un
-    // ciclo entero en lo que dura el paso). En los demás, día fijo.
-    cicloCielo = e.paso?.cicloCielo ? { t0: performance.now(), s: e.paso.cicloCielo, f: null } : null;
-    if (escena4) escena4.paisaje.ciclo(0.25, 0);
+    // C10 · C2: el cielo de la escena 4 sigue el reloj global (se reaplica).
+    faseAplicada4 = null;
     // Farolas y vidrio: encendidos en los pasos de noche, apagados de día. En
     // la Apertura los lleva el ciclo, que arranca a mediodía al entrar.
     if (edificio) edificio.luces((e.paso?.luz || e.escena.luz) === 'noche' ? 1 : 0, tema());
-    // C9 · B1: al entrar en la Apertura (por la barra, por la portada, desde
-    // «Preguntas» o con 'activar') el ciclo vuelve SIEMPRE a mediodía: la
-    // primera imagen es el local a plena luz.
-    if (apertura && e.escena.n === 0) apertura.reiniciarCiclo();
+    // C10 · C1: el reloj NO se reinicia al entrar en la Apertura (sigue
+    // corriendo); vuelve a mediodía al cargar, con 'activar' y con G.
     const d = desplazamientoCamara();
     visor.desplazar(d.x, d.y, d.z);
   }
@@ -720,6 +717,9 @@ function accionBarra(a, v) {
       break;
     case 'tarjetas':
       estado.tarjetas = !estado.tarjetas; aplicarTarjetasYPanel();
+      break;
+    case 'dia':
+      aMediodia();
       break;
     case 'panel':
       estado.panelPlegado = !estado.panelPlegado; aplicarTarjetasYPanel();
@@ -802,6 +802,7 @@ window.addEventListener('message', ev => {
 const marcasPortada = {};
 function activar() {
   marcasPortada.activar = performance.now();
+  aMediodia();                                            // C10 · C1
   if (enPreguntas) mostrarPreguntas(false, { repintar: false });
   irAPaso(0, { saltarCamara: true });
   const p = $('#portada');
@@ -998,27 +999,59 @@ function pintarEscena2() {
  */
 let rutaCamara = null;
 /**
- * C9 · A12: el ciclo del cielo del paso «El bosque del modelo»: día →
- * atardecer → noche con aurora → amanecer, en lo que dura el paso. Solo con
- * las animaciones; en pausa, día fijo. No toca la máquina ni los datos.
+ * C10 · C1: UN SOLO RELOJ DE DÍA Y NOCHE, global, de 60 s: unos 25 s de día,
+ * 5 de atardecer, 25 de noche (con aurora en la escena 4) y 5 de amanecer.
+ * No se reinicia al cambiar de paso ni de escena: sigue corriendo. Arranca a
+ * mediodía al cargar y al recibir 'activar'. A (animaciones en pausa) lo
+ * congela donde esté; G y el botón «Día» lo devuelven a mediodía al instante.
+ * Lo usan la Apertura y los pasos de la escena 4 con el paisaje; las escenas
+ * 1 a 3 no cambian. No toca la máquina ni los datos: solo la luz y el cielo.
  */
-let cicloCielo = null;
-let cieloFijo = null;            // las capturas pueden fijar una hora
-function seguirCicloCielo(ahora) {
-  const c = cicloCielo;
-  if (!c || !visor || !escena4 || !escena4.raiz.visible) return;
-  const f = cieloFijo != null ? cieloFijo
-    : estado.animar ? 0.25 + ((ahora - c.t0) / 1000 / c.s) % 1 : 0.25;
-  if (f === c.f) return;
-  c.f = f;
-  if (f === 0.25 && cieloFijo == null) {
-    visor.aplicarLuz('invierno', tema());
-    escena4.paisaje.ciclo(0.25, 0);
-  } else {
-    const n = visor.cicloLuz(f, tema(), ['invierno', 'inviernoNoche']);
-    escena4.paisaje.ciclo(f, n);
+const DIA_Y_NOCHE = { dia: 25, atardecer: 5, noche: 25, amanecer: 5 };
+const CICLO_S = DIA_Y_NOCHE.dia + DIA_Y_NOCHE.atardecer + DIA_Y_NOCHE.noche + DIA_Y_NOCHE.amanecer;
+let relojDia = 0;                // segundos desde mediodía
+let cieloFijo = null;            // las capturas pueden fijar una fase
+/**
+ * Del reloj a la fase del visor (0,25 mediodía, 0,75 medianoche). El visor
+ * pasa de día a noche entre las fases 0,4712 y 0,5288 (el sol cruza ±0,18 del
+ * horizonte): se reparte el reloj para que eso dure 5 s, y la noche entera, 25.
+ */
+const F_ATARDECER = 0.5 - Math.asin(0.18) / (2 * Math.PI);
+const F_NOCHE = 0.5 + Math.asin(0.18) / (2 * Math.PI);
+function faseDelReloj(s) {
+  const D = DIA_Y_NOCHE, m = D.dia / 2;
+  s = ((s % CICLO_S) + CICLO_S) % CICLO_S;
+  const tramos = [   // [hasta el segundo, fase al empezar, fase al acabar]
+    [m, 0.25, F_ATARDECER],
+    [m + D.atardecer, F_ATARDECER, F_NOCHE],
+    [m + D.atardecer + D.noche, F_NOCHE, F_ATARDECER + 0.5],
+    [m + D.atardecer + D.noche + D.amanecer, F_ATARDECER + 0.5, F_NOCHE + 0.5],
+    [CICLO_S, F_NOCHE + 0.5, 1.25],
+  ];
+  let desde = 0;
+  for (const [hasta, f0, f1] of tramos) {
+    if (s <= hasta) return (f0 + (f1 - f0) * (s - desde) / (hasta - desde)) % 1;
+    desde = hasta;
   }
+  return 0.25;
+}
+let faseAplicada4 = null;
+/** Aplica el reloj al cielo de la escena 4 (solo en los pasos con el paisaje). */
+function seguirCicloCielo() {
+  if (!visor || !escena4 || !escena4.raiz.visible || actual().paso?.luz !== 'invierno') { faseAplicada4 = null; return; }
+  const f = cieloFijo != null ? cieloFijo : faseDelReloj(relojDia);
+  if (f === faseAplicada4) return;
+  faseAplicada4 = f;
+  const n = visor.cicloLuz(f, tema(), ['invierno', 'inviernoNoche']);
+  escena4.paisaje.ciclo(f, n);
+  escena4.luzPropia(n);
   visor.invalidar();
+}
+/** G y «Día»: a mediodía, al instante. */
+function aMediodia() {
+  relojDia = 0; faseAplicada4 = null;
+  if (apertura) apertura.reiniciarCiclo();
+  if (visor) visor.invalidar();
 }
 function seguirRutaCamara(ahora) {
   const r = rutaCamara;
@@ -1305,6 +1338,8 @@ window.addEventListener('keydown', ev => {
       aplicarTema(); break;
     case 'l':
       estado.tarjetas = !estado.tarjetas; aplicarTarjetasYPanel(); break;
+    case 'g':
+      aMediodia(); break;
     case 'j':
       estado.panelPlegado = !estado.panelPlegado; aplicarTarjetasYPanel(); break;
     case 'c':
@@ -1334,7 +1369,11 @@ function bucle(ahora) {
     if (apertura && apertura.raiz.visible) apertura.actualizar(t, estado.animar);
     if (escena4 && escena4.raiz.visible) escena4.actualizar(t, estado.animar);
     seguirRutaCamara(ahora);
-    seguirCicloCielo(ahora);
+    // C10 · C1: el reloj corre con las animaciones; con A se congela.
+    const dtDia = bucle.tDia == null ? 0 : Math.min(0.5, t - bucle.tDia);
+    bucle.tDia = t;
+    if (estado.animar) relojDia = (relojDia + dtDia) % CICLO_S;
+    seguirCicloCielo();
     // C8 · C1: el bosque cambia de opinión, lectura a lectura, cada 2 s.
     if (recorridoBosque && recorridoBosque.lecturas.length > 1 && !fijaLectura) {
       verLecturaBosque(estado.animar ? Math.floor(t / 2) % recorridoBosque.lecturas.length : 0);
@@ -1396,7 +1435,7 @@ window.__modelo = {
   /** C9 · B1: la fase de la Apertura a la vista, y si el viaje del paso ya llegó. */
   faseVista: () => (apertura ? apertura.faseVista() : null),
   ruta: () => (rutaCamara ? { hecho: rutaCamara.hecho } : null),
-  fase: f => { if (apertura) { apertura.fijarFase(f); if (visor) visor.invalidar(); } },
+  fase: f => { cieloFijo = f; faseAplicada4 = null; if (visor) visor.invalidar(); },
   /** C7 · C: qué escena abre la placa que hay en (x, y) de la pantalla, en -1 a 1. */
   placaEn: (x, y) => (apertura && visor ? apertura.placaEn(x, y, visor.camara) : null),
   /** C8 · D: lanza ya el viaje de la cámara del paso (para las capturas). */
@@ -1421,9 +1460,39 @@ window.__modelo = {
   lecturasArboles: () => (recorridoBosque ? recorridoBosque.lecturas.map(l =>
     ({ votos: l.votos.slice(), porArbol: l.porArbol.slice(), ordenados: l.ordenados })) : null),
   /** C9 · A12: el cielo (fase, noche, aurora) y una hora fija para las capturas (null la suelta). */
-  cielo: f => { if (f !== undefined) { cieloFijo = f; if (cicloCielo) cicloCielo.f = null; }
-                return escena4 ? { ciclo: !!cicloCielo, f: cicloCielo ? cicloCielo.f : null,
-                                   ...escena4.paisaje.info() } : null; },
+  /** C10 · C: el cielo (reloj, fase, noche, aurora); `f` fija una fase (null la suelta). */
+  cielo: f => { if (f !== undefined) { cieloFijo = f; faseAplicada4 = null; }
+                return { reloj: relojDia, f: faseDelReloj(relojDia), fija: cieloFijo,
+                         ...(escena4 ? escena4.paisaje.info() : {}),
+                         apertura: apertura ? apertura.faseVista() : null }; },
+  /**
+   * C10 · C3: dónde caen en pantalla (píxeles CSS) los abetos que se ven
+   * (el rayo da en ellos y no en otro) y las barras, con su clase; y el fondo.
+   */
+  muestrasNoche: () => {
+    if (!escena4 || !visor) return null;
+    const c = $('#lienzo3d').getBoundingClientRect();
+    const V = visor.camara.position.constructor;
+    const enPantalla = (x, y, z) => { const v = new V(x, y, z).add(escena4.raiz.position).project(visor.camara);
+      return { x: c.left + (v.x + 1) / 2 * c.width, y: c.top + (1 - v.y) / 2 * c.height, ndc: [v.x, v.y] }; };
+    const ab = escena4.abetos.info(), clases = FDD_DATOS.modelo.clases;
+    // Una rejilla sobre la zona libre: en cada punto, si lo primero que se ve
+    // es una copa, se apunta su clase.
+    const arboles = [];
+    const z = zonaLibre(), k = c.width / $('#lienzo3d').clientWidth;
+    for (let gy = 0; gy < 26; gy++) for (let gx = 0; gx < 40; gx++) {
+      const x = c.left + (z.x + (gx + 0.5) * z.w / 40) * k, y = c.top + (z.y + (gy + 0.5) * z.h / 26) * k;
+      const i = escena4.abetos.queSeVe(((x - c.left) / c.width) * 2 - 1, -((y - c.top) / c.height) * 2 + 1,
+                                       visor.camara, visor.escena);
+      if (i != null) arboles.push({ i, x, y, clase: ab.votos ? clases[ab.votos[i]] : 'sin lectura' });
+    }
+    const barras = escena4.bosque.info().barras.filter(b => b.alto > 0.05)
+      .map(b => ({ clave: b.clave, fuera: b.fuera, ...enPantalla(...b.centro) }));
+    return { arboles, barras, fondo: visor.fondoVisto(), tema: estado.tema };
+  },
+  /** C10 · C1: pone el reloj (segundos desde mediodía). */
+  reloj: s => { if (s !== undefined) { relojDia = s; faseAplicada4 = null; } return relojDia; },
+  faseDelReloj,
   /** C9 · A8: la tarjeta del abeto i, como si el ratón pasara por él. */
   tarjetaArbol: i => {
     if (!escena4 || !visor) return null;

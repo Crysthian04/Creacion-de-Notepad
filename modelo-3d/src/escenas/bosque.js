@@ -12,6 +12,7 @@
 
 import * as THREE from 'three';
 import { fusionar } from '../app/fusionar.js';
+import { conLuzPropia } from '../app/luzPropia.js';
 
 /** Sobre qué componente va cada residuo. Los que combinan varios sensores
  *  van sobre el componente principal (condensador o evaporador). */
@@ -50,6 +51,7 @@ export function crearBosque(sitios) {
     escalones.push(g);
   }
   const matGrada = new THREE.MeshStandardMaterial({ roughness: 0.95, metalness: 0 });
+  const luzBases = conLuzPropia(matGrada);
   const bases = new THREE.Mesh(fusionar(escalones), matGrada);
   raiz.add(bases);
 
@@ -122,6 +124,8 @@ export function crearBosque(sitios) {
         p95: r.p95, cociente: r.valor / r.p95 }));
       pintarBarras();
     },
+    /** C10 · C3: las bases, con luz propia de noche (las barras ya son planas). */
+    luzPropia(n) { luzBases.value = 0.5 * n; },
     aplicarTema(t) {
       tema = t;
       matBarra.color.setRGB(1, 1, 1);
@@ -142,6 +146,8 @@ export function crearBosque(sitios) {
           const e = new THREE.Vector3(); m4.decompose(new THREE.Vector3(), new THREE.Quaternion(), e);
           const b = estado.barras.find(x => x.clave === k);
           return { clave: k, alto: e.y, cociente: b ? b.cociente : null,
+                   centro: [base[k].x, base[k].y + e.y / 2, base[k].z + ANCHO_BARRA / 2],
+                   fuera: b ? Math.abs(b.cociente) > 1 : null,
                    esperado: b ? Math.min(Math.abs(b.cociente), TOPE) * ALTO_BANDA : 0 };
         }),
         altoBanda: ALTO_BANDA, tope: TOPE,

@@ -271,3 +271,13 @@ mano.
 1. **Ensayar L y J con el expositor**: con las tarjetas apagadas, un clic en un
    punto abre la suya. El estado se queda puesto entre pasos: si en un paso
    hacen falta las tarjetas, hay que volver a pulsar L.
+
+## 20. Después de C10 · C
+
+1. **La mitad del tiempo es de noche** en la Apertura y en la escena 4. Antes de
+   explicar números, **G** (o «Día»). Ensayarlo con el expositor.
+2. **Dos clases no salieron a la vista de noche** en la medida: caudal de agua
+   bajo y compresor desgastado (sus abetos, en esas lecturas, quedan detrás de
+   otros). Se miden las copas que se ven; esas dos se juzgan por la paleta de
+   día (MEDICIONES, CIEDE2000) y por la luz propia, que es la misma para todas.
+3. **Medir en la laptop** que el cambio de luz no baja los fotogramas.

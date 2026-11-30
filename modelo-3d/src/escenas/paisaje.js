@@ -36,7 +36,9 @@ export function crearPaisaje({ fondo, hueco, zonaBosque, montanas = P.montanas.l
   const tras = m => fondo - m * U;          // z de algo que está m metros detrás
 
   // --- 1. montañas ------------------------------------------------------
-  const roca = new THREE.Color('#7F93A8'), lejos = new THREE.Color('#BCC9D6');
+  // C10 · C5: montañas que se distingan del cielo: roca azul pizarra, más
+  // oscura que el horizonte, y nieve blanca arriba.
+  const roca = new THREE.Color('#5E7189'), lejos = new THREE.Color('#8C9EB4');
   const blanco = new THREE.Color('#F3F7FA');
   const capas = P.montanas.slice(0, montanas).map(cfg => {
     const ancho = P.montanasAnchoM * U, alto = cfg.altoM * U;
@@ -56,7 +58,7 @@ export function crearPaisaje({ fondo, hueco, zonaBosque, montanas = P.montanas.l
     const col = [];
     const base = roca.clone().lerp(lejos, cfg.tono);
     for (let i = 0; i < pos.count; i++) {
-      const k = Math.max(0, Math.min(1, (pos.getY(i) / alto - 0.45) / 0.35));
+      const k = Math.max(0, Math.min(1, (pos.getY(i) / alto - 0.55) / 0.3));
       const cc = base.clone().lerp(blanco, k);
       col.push(cc.r, cc.g, cc.b);
     }
