@@ -89,7 +89,42 @@ export function crearUI(refs) {
       .filter(p => p && p.html)
       .map(p => `<span class="${p.clase}">${p.html}</span>`)
       .join('<span class="franja__sep">·</span>');
+    ajustarFranja();
   }
+
+  /**
+   * C11 · C: NINGÚN SELLO SE RECORTA. Los sellos no encogen; si la franja no
+   * cabe, primero se acorta la nota de la derecha (el plano y el modo), y si
+   * aun así no cabe, los sellos bajan a una segunda línea.
+   */
+  const ACORTAR = [
+    ['Disposición provisional, no a escala', 'Provisional, no a escala'],
+    ['Ilustrativo · mobiliario genérico', 'Ilustrativo · mobiliario'],
+    ['Animaciones en pausa', 'En pausa'],
+    ['Sin ruido de instrumento', 'Sin ruido'],
+    ['Vista 2D de respaldo', 'Vista 2D'],
+  ];
+  const cabe = () => franjaPartes.scrollWidth <= franjaPartes.clientWidth + 1 &&
+    [...franjaPartes.querySelectorAll('span')].every(e => e.scrollWidth <= e.clientWidth + 1);
+  function ajustarFranja() {
+    if (!franjaPartes.offsetParent || cabe()) return;
+    for (const el of franjaPartes.querySelectorAll('.franja__plano, .franja__plano span, .franja__modo')) {
+      if (el.children.length) continue;
+      let tx = el.textContent;
+      for (const [largo, corto] of ACORTAR) tx = tx.split(largo).join(corto);
+      if (tx !== el.textContent) { el.title = el.textContent; el.textContent = tx; }
+    }
+    if (cabe()) return;
+    const s = franjaPartes.querySelector('.franja__sellos');
+    if (!s) return;
+    const otros = [...franjaPartes.children].filter(e => e !== s)
+      .reduce((a, e) => a + e.getBoundingClientRect().width, 0) * (franjaPartes.clientWidth / (franjaPartes.getBoundingClientRect().width || 1));
+    const huecos = 16 * (franjaPartes.children.length - 1);
+    s.classList.add('franja__sellos--dos');
+    s.style.maxWidth = Math.max(120, franjaPartes.clientWidth - otros - huecos) + 'px';
+    document.body.classList.add('franja-doble');
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajustarFranja);
 
   function sellosDe(usados) {
     const lista = ORDEN.filter(k => usados.has(k));
@@ -125,6 +160,8 @@ export function crearUI(refs) {
     /** Pinta el paso actual en el panel y la franja. */
     /** Qué distintivos de modo se enseñan en la franja. */
     modos: [],
+    /** C11 · C: vuelve a encajar la franja (después de enseñarla). */
+    ajustarFranja,
 
     pintarPaso({ escena, paso, iPaso, pendiente, reserva }, nPasos, origenesUsados,
                est = {}) {

@@ -408,8 +408,11 @@
   #franja-partes { display: flex; align-items: center; gap: 16px;
     flex: 1 1 auto; min-width: 0; overflow: hidden; }
   .franja__pos { color: var(--texto); flex: 0 0 auto; }
+  /* C11 · C: los sellos no encogen nunca (se recortaba «Propuesta»); cede la
+     nota de la derecha, y si no basta, los sellos bajan a otra línea. */
   .franja__sellos { display: flex; align-items: center; gap: 10px;
-    flex: 0 1 auto; min-width: 0; overflow: hidden; }
+    flex: 0 0 auto; }
+  .franja__sellos--dos { flex-wrap: wrap; row-gap: 2px; line-height: 1.0; }
   .franja__plano { flex: 0 0 auto; }
   /* Nota del plano y sello del mobiliario, uno encima del otro (C6 · D). */
   .franja__plano--doble { display: flex; flex-direction: column; line-height: 1.0; }

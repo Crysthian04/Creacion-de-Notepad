@@ -7,7 +7,7 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| `Modelo3D_KFC_GrupoA.html` | 10.194.554 bytes (9,72 MB) |
+| `Modelo3D_KFC_GrupoA.html` | 10.196.112 bytes (9,72 MB) |
 | three.js incrustado | r184, del proyecto de referencia |
 | Fuentes incrustadas | 5 archivos woff2, subconjunto latin (84 kB) |
 
@@ -15,7 +15,7 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| Tiempo hasta que la escena responde | **3713 ms** |
+| Tiempo hasta que la escena responde | **3685 ms** |
 | Presupuesto del prompt | menos de 3 000 ms |
 | Veredicto | **NO cumple** |
 
@@ -91,7 +91,7 @@ visible y se multiplica su `font-size` por la escala del escenario (y por la del
 
 | | |
 |---|---|
-| Textos medidos | 8380 en 148 pantallas |
+| Textos medidos | 8385 en 148 pantallas |
 | Texto más pequeño encontrado | **24,0 px** |
 | Por debajo de 24 px | **ninguno** |
 
@@ -181,7 +181,7 @@ Cumple.
   47,5 s, el principio del día (fase 0,029, justo
   después del amanecer); 20 s después, noche 0; 27 s después, noche
   0,40 (atardece). Con animaciones, en 1,5 s avanza
-  1,33 s (en este contenedor, más lento que el real).
+  1,28 s (en este contenedor, más lento que el real).
 - Visita, paso con segundo plano, animaciones en pausa: el primer → deja el paso
   donde estaba y lleva la cámara al puesto;
   el segundo avanza 1 paso.
@@ -250,6 +250,14 @@ Fondo: horizonte #121d2d, cielo #03070f.
 | barras fuera de su banda | 4 | #d78224 | 56,0 | — |
 
 Mínimo contra el fondo: **31,0**. Par de clases más cercano: restriccion_linea_liquido / sano, **24,1**.
+
+## Franja: ningún sello recortado (C11 · C)
+
+Cada sello y cada texto de la franja, en 152 medidas (todos los pasos, los dos
+temas, con animaciones y en pausa): **ninguno recortado**
+(scrollWidth contra clientWidth, y dentro de la franja). Si no cabe, se acorta
+la nota de la derecha («Provisional, no a escala», «En pausa»…) y, si aun así no
+cabe, los sellos bajan a una segunda línea; el sello, nunca.
 
 ## Tarjetas y panel (C10 · B)
 

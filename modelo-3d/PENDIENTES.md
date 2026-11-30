@@ -282,3 +282,11 @@ mano.
    otros). Se miden las copas que se ven; esas dos se juzgan por la paleta de
    día (MEDICIONES, CIEDE2000) y por la luz propia, que es la misma para todas.
 3. **Medir en la laptop** que el cambio de luz no baja los fotogramas.
+
+## 21. Después de C11
+
+1. **Opcional D1 (el sol en los pasos de lectura)** queda sin hacer: en esos
+   pasos el bosque ocupa todo el fondo y el sol bajo queda detrás de los
+   abetos; se ve en «El bosque del modelo».
+2. **La franja acorta su nota de la derecha** cuando no cabe (texto entero en el
+   título emergente). Si se quiere otra nota corta, está en `ui.js` (`ACORTAR`).

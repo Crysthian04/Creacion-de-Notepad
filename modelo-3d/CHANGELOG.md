@@ -41,6 +41,25 @@ tapa las piernas como desde C8. `prueba-iframe` lee ahora el reloj de una marca
 que deja «activar» (leerlo en vivo retrasaba las medidas de la portada, que
 dependen del tiempo).
 
+### C · La franja ya no recorta sellos
+
+El grupo de sellos de la franja podía encogerse y recortaba el último
+(«Propueste» en la escena 3, paso 4). El arnés daba 0 desbordes porque el
+recorte quedaba dentro de la franja. Ahora:
+
+- los sellos **no encogen nunca**;
+- si la franja no cabe, se acorta primero la nota de la derecha («Disposición
+  provisional, no a escala» → «Provisional, no a escala»; «Ilustrativo ·
+  mobiliario genérico» → «Ilustrativo · mobiliario»; «Animaciones en pausa» →
+  «En pausa»), con el texto entero en el título emergente;
+- si aun así no cabe, los sellos bajan a una segunda línea.
+
+El arnés mide CADA sello y cada texto de la franja (scrollWidth contra
+clientWidth, y contra cada contenedor que recorte), en todos los pasos, en los
+dos temas y con las animaciones encendidas y en pausa: 152 medidas, ninguno
+recortado. Probado contra el HTML de C10: ahí encuentra los recortes de la
+escena 3 paso 4 («Propuesta») y de la escena 1 paso 2 («Calculado», «+1»).
+
 ---
 
 ## C10 — tuberías de RF-02 y RF-03, ocultar tarjetas y ciclo de día continuo

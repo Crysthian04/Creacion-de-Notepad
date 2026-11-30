@@ -279,6 +279,7 @@ function aplicarVelos() {
   // La barra también: la ayuda y la ficha ocupan la pantalla entera y sus
   // botones se leían a través.
   $('#barra').style.display = tapado ? 'none' : '';
+  if (!tapado) ui.ajustarFranja();      // C11 · C: medida con la franja a la vista
 }
 
 function aplicarModo() {

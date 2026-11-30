@@ -1072,6 +1072,49 @@ if (!await destino(pg => pg.keyboard.press('ArrowLeft'))) {
   }
   await pg.close();
 }
+// C11 · C2: NINGÚN SELLO NI TEXTO DE LA FRANJA SE RECORTA. Cada sello y cada
+// texto, en todos los pasos, en los dos temas, con animaciones y en pausa:
+// scrollWidth > clientWidth, o que se salga de la franja, es un fallo.
+{
+  const pg = await nuevaPagina({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+  await pg.goto(ARCHIVO);
+  await pg.waitForFunction(() => window.__modelo && window.__modelo.listo, null, { timeout: 60000 });
+  await pg.evaluate(() => document.fonts.ready);
+  const n = await pg.evaluate(() => window.__modelo.lista.length);
+  informe.franjaSellos = { medidas: 0, recortes: [] };
+  for (const tema of ['claro', 'oscuro']) for (const animar of [false, true]) {
+    for (let i = 0; i < n; i++) {
+      const r = await pg.evaluate(([tm, an, i]) => {
+        const M = window.__modelo; M.tema(tm); M.animar(an); M.irAPaso(i);
+        const fp = document.getElementById('franja-partes'), rf = fp.getBoundingClientRect();
+        const mal = [];
+        if (fp.scrollWidth > fp.clientWidth + 1) mal.push('la franja entera (' + (fp.scrollWidth - fp.clientWidth) + ' px)');
+        for (const e of fp.querySelectorAll('span')) {
+          const b = e.getBoundingClientRect();
+          if (!b.width) continue;
+          // Recortado por sí mismo, o por cualquier contenedor que recorte
+          // (así se recortaba «Propuesta»: dentro de la franja, pero no entero).
+          let corta = null;
+          for (let a = e.parentElement; a && a !== fp.parentElement; a = a.parentElement) {
+            const s = getComputedStyle(a);
+            if (s.overflowX !== 'visible' || s.overflow !== 'visible') {
+              const ra = a.getBoundingClientRect();
+              if (b.right > ra.right + 1 || b.left < ra.left - 1) { corta = a; break; }
+            }
+          }
+          if (e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0) mal.push(`«${e.textContent.trim().slice(0, 30)}» recortado`);
+          else if (corta || b.right > rf.right + 1 || b.left < rf.left - 1) mal.push(`«${e.textContent.trim().slice(0, 30)}» cortado por su contenedor`);
+        }
+        return { mal, t: M.lista[i].paso ? M.lista[i].paso.titulo : '' };
+      }, [tema, animar, i]);
+      informe.franjaSellos.medidas++;
+      for (const m of r.mal) informe.franjaSellos.recortes.push(`paso ${i} (${r.t}), ${tema}${animar ? '' : ', en pausa'}: ${m}`);
+    }
+  }
+  for (const m of informe.franjaSellos.recortes.slice(0, 6)) informe.presentacion.fallos.push('franja: ' + m);
+  await pg.evaluate(() => { window.__modelo.tema('claro'); });
+  await pg.close();
+}
 // C10 · B8: tarjetas apagadas, un clic en un punto, y el panel plegado.
 {
   const pg = await nuevaPagina({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
@@ -1455,6 +1498,14 @@ ${N.medida.clases.map(c => `| ${c.clase} | ${c.n} | ${c.color} | ${com(c.contraH
 ${N.medida.barras.map(b => `| barras ${b.q} de su banda | ${b.n} | ${b.color} | ${com(b.contraHorizonte.toFixed(1))} | — |`).join('\n')}
 
 Mínimo contra el fondo: **${com(N.medida.minFondo.toFixed(1))}**. Par de clases más cercano: ${N.medida.entre[1]} / ${N.medida.entre[2]}, **${com(N.medida.entre[0].toFixed(1))}**.`).join('\n\n')}
+
+## Franja: ningún sello recortado (C11 · C)
+
+Cada sello y cada texto de la franja, en ${informe.franjaSellos.medidas} medidas (todos los pasos, los dos
+temas, con animaciones y en pausa): ${informe.franjaSellos.recortes.length ? informe.franjaSellos.recortes.length + ' recortados' : '**ninguno recortado**'}
+(scrollWidth contra clientWidth, y dentro de la franja). Si no cabe, se acorta
+la nota de la derecha («Provisional, no a escala», «En pausa»…) y, si aun así no
+cabe, los sellos bajan a una segunda línea; el sello, nunca.
 
 ## Tarjetas y panel (C10 · B)
 
