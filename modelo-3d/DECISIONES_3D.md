@@ -689,3 +689,18 @@ un solo material para todos los edificios y una sola llamada por grupo.
 **La noche de la Apertura es un ciclo; la de la escena 3, un hecho del guion.**
 La Apertura enseña el sitio a cualquier hora; la escena 3 ocurre de noche.
 
+## Decisiones de C8
+
+**Una sola tubería para todas las escenas.** El recorrido vive en `plano.js`;
+las escenas lo dibujan, no lo inventan. Juntas y paralelas mientras pueden;
+se separan solo al final, sin cruzarse, y una prueba lo vigila en planta.
+
+**El bosque enseña que no se pone de acuerdo.** En los pasos con N lecturas
+recorre las lecturas; el panel sigue describiendo la primera.
+
+**Dentro de la presentación, la portada es el reposo.** Nunca se ve el modelo
+a medio montar: opaca hasta `activar`, quieta 0,6 s y fundido de 0,8 s.
+
+**La cámara de la Apertura está para el local.** La ciudad lo rodea; los
+nombres de las calles van en el suelo, como en un mapa.
+

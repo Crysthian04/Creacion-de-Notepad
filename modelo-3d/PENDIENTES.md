@@ -220,3 +220,18 @@ mano.
    mover algún volumen con las capturas aéreas a la vista. Está toda en
    `src/datos/entorno.js`.
 
+## 15. Después de C8
+
+1. **Los vecinos son una lectura de las vistas aéreas**: falta confirmarla con
+   las fotos que pase el expositor. Todo está en `src/datos/entorno.js`.
+2. **El bosque recorre las lecturas, pero las 100 casillas del panel siguen
+   siendo las de la lectura 1**, que es la que describe la tarjeta (clase y
+   confianza). Si se quiere que cambien también, hay que decidir qué dice
+   entonces la tarjeta.
+3. **La visita (escena 3, paso 6) necesita animaciones** para el segundo plano
+   (el puesto): con **A** en pausa se queda en el técnico.
+4. **El trazado de las tuberías es ilustrativo** hasta que llegue el plano;
+   cambia en `PLANO.recorrido` y lo recogen las escenas 1 y 2.
+5. **Carga en este contenedor: 3,6 a 4,2 s.** Hay que medirla en la laptop;
+   dentro de la presentación se carga desde la diapositiva 19 y no se espera.
+

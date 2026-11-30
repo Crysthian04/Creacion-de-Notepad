@@ -74,6 +74,24 @@ Apertura: 75 llamadas, 3 946 triángulos.
 - **Al recibir `activar`**, la portada se queda **opaca 0,6 s** y después **se funde en 0,8 s**. La presentación hace a la vez su propio fundido del iframe, en 0,5 s.
 - `prueba-iframe.mjs`: portada opaca y barra fuera en reposo, y todavía opaca a los 0,25 s de `activar`. 22 comprobaciones, todas pasan.
 
+### G · Guion de operación
+
+- «diapositiva 22» pasa a **«diapositiva 20 (enlace #22)»**, también en el título del botón «Presentación».
+- «Entrar y salir»: el **modo principal es el modelo dentro de la presentación** (una sola ventana, la pantalla completa se mantiene; la presentación lo crea desde la diapositiva 19, lo activa y vuelve a la 20 con `volver`). **Abrir el modelo como archivo aparte queda como respaldo**, con su aviso: al cambiar de archivo se pierde la pantalla completa.
+- «Antes de empezar»: la presentación y el modelo, en la misma carpeta; se abre la presentación.
+- Total: **9:30**.
+
+### Medido (C8)
+
+| | |
+|---|---|
+| Coste (llamadas / triángulos) | e0 75 / 3 946 · e1 106 / 17 806 · e2 104 / 16 478 · e3 99 / 6 638 · e4 138 / 21 274 (tope 150 / 60 000) |
+| Desbordes, choques, tapados | 0, 0, 0 |
+| Texto más pequeño | 24,0 px |
+| Barra | 105 comprobaciones |
+| Peticiones ajenas al HTML | 0 |
+| Pruebas | `prueba-escena4` (con las 21 lecturas), `prueba-iframe` (22), `prueba-recorrido` (24), `prueba-modos`: todas pasan |
+
 ## C7 · C — la Apertura con ciudad
 
 Plazo: lunes 30, 10:00. Orden nuevo: **Apertura → 1 Ciclo → 2 Local → 3

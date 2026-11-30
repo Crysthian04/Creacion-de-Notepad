@@ -111,28 +111,43 @@ ajustan con los que mida el ensayo.
 
 ## Antes de empezar
 
-1. Abrir \`Modelo3D_KFC_GrupoA.html\` con doble clic. No necesita internet.
-2. **F** para pantalla completa. El tema claro ya viene puesto; **K** lo cambia.
+1. Poner la presentación y el modelo (\`Modelo3D_KFC_GrupoA.html\`) en la
+   **misma carpeta** y abrir la presentación: el modelo va dentro de ella. No
+   necesita internet. (Respaldo: abrir el modelo solo, con doble clic.)
+2. Pantalla completa desde la presentación; dentro del modelo, ⛶ o **F** se
+   la piden a ella. El tema claro ya viene puesto; **K** lo cambia.
 3. Comprobar que la primera escena se mueve. Si la máquina va justa, **A** apaga
    las animaciones y **D** enseña los fotogramas por segundo.
 4. Si no hay 3D, el modelo pasa solo a la vista 2D; **V** la fuerza.
 
 ## Entrar y salir de la presentación
 
-- **Desde la presentación**, el enlace abre el modelo con \`#desde-presentacion\`:
-  primero se ve la diapositiva puente —la misma que la de la presentación— y en
-  0,8 s se funde a la Apertura, mientras baja la barra. La portada se
-  pinta antes de que el modelo termine de cargar, así que no hay pantalla en
-  blanco.
-- **De vuelta**, el botón «Presentación» de la barra, o **←** en la Apertura,
-  funden al color de fondo y abren la presentación en la diapositiva 22.
-  La presentación tiene que estar en la **misma carpeta** que el modelo, con el
-  nombre \`Presentacion_Final_KFC_GrupoA.html\`.
+**Modo principal: el modelo dentro de la presentación, en una sola ventana.**
+La pantalla completa se pone una vez y se mantiene todo el rato.
+
+- La presentación crea el modelo en un iframe desde la diapositiva 19, así que
+  cuando llega su turno ya está cargado. Mientras espera, el modelo enseña la
+  portada puente, opaca, y no dibuja nada.
+- **Entrar**: en la diapositiva del modelo, la presentación le manda
+  \`activar\`. La portada se queda quieta 0,6 s y se funde en 0,8 s a la
+  Apertura, mientras baja la barra; la presentación funde el iframe en 0,5 s.
+- **Salir**: el botón «Presentación» de la barra, o **←** en la Apertura,
+  mandan \`volver\`: la presentación vuelve a la **diapositiva 20 (enlace
+  #22)**.
+- **Pantalla completa**: el botón ⛶ o **F** se la piden a la presentación
+  (\`pantalla-completa\`), que es la que la pone.
 - **Al final**, **→** en el último paso de la escena 4 (o el botón «Preguntas»)
   enseña la tarjeta «Preguntas», con el estilo de la portada, el edificio
   girando detrás y lo que antes decía el cierre. **←** la cierra.
-- **Dentro de la presentación** (iframe), el modelo espera a \`activar\`; el
-  botón ⛶ o **F** piden la pantalla completa a la presentación.
+
+**Respaldo: el modelo como archivo aparte.** Si el iframe fallara, se abre
+\`Modelo3D_KFC_GrupoA.html\` con doble clic (o desde el enlace de la
+presentación, con \`#desde-presentacion\`, que enseña la misma portada puente
+y se funde a la Apertura). El botón «Presentación» o **←** en la Apertura
+abren la presentación en la **diapositiva 20 (enlace #22)**; tiene que estar
+en la **misma carpeta**, con el nombre \`Presentacion_Final_KFC_GrupoA.html\`.
+Al cambiar de archivo, el navegador sale de la pantalla completa: **F** otra
+vez.
 
 ## El recorrido
 
