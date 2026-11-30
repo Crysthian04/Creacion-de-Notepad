@@ -50,6 +50,9 @@ export function crearCiudad() {
     cajaEn(m(L), m(0.1), m(anchoOb), 0, m(-0.05), m((zOb0 + zOb1) / 2)),
     cajaEn(m(anchoBe), m(0.1), m(zBeFin - zOb0), m((xBe0 + xBe1) / 2), m(-0.05),
            m((zOb0 + zBeFin) / 2)),
+    // C8 · B: los estacionamientos de los vecinos.
+    ...(ENTORNO.estacionamientos || []).map(s =>
+      cajaEn(m(s.ancho), m(0.08), m(s.fondo), m(s.x), m(-0.03), m(s.z))),
   ]), mats.asfalto);
   asfalto.receiveShadow = true;
   raiz.add(asfalto);
@@ -98,6 +101,14 @@ export function crearCiudad() {
   cebra(xBe0 - 4, zOb0, 3.0, anchoOb, true);                    // cruza Obarrio, junto al cruce
   cebra(-E.largo.m / 2 - 6, zOb0, 3.0, anchoOb, true);          // otro, a la izquierda del local
   cebra(xBe0, zOb0 + 4, 3.0, anchoBe, false);                   // cruza Benito Reyes Tejada
+  // Plazas de los estacionamientos de los vecinos: una raya cada 2,6 m.
+  for (const s of ENTORNO.estacionamientos || []) {
+    const largoRaya = Math.min(4.8, s.ancho * 0.4);
+    for (let z = s.z - s.fondo / 2 + 1.3; z < s.z + s.fondo / 2; z += 2.6) {
+      marcas.push([s.x - s.ancho / 2 + largoRaya / 2 + 0.3, z, largoRaya, 0.12]);
+      if (s.ancho > 10) marcas.push([s.x + s.ancho / 2 - largoRaya / 2 - 0.3, z, largoRaya, 0.12]);
+    }
+  }
   const geoMarca = new THREE.BoxGeometry(1, 1, 1);
   const marcasIM = new THREE.InstancedMesh(geoMarca, mats.marca, marcas.length);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion();
@@ -119,7 +130,8 @@ export function crearCiudad() {
   geoCaja.translate(0, 0.5, 0);
   const cajas = new THREE.InstancedMesh(geoCaja, mats.edificio, conVentanas.length);
   conVentanas.forEach((b, i) => {
-    m4.compose(v.set(m(b.x), 0, m(b.z)), q, e.set(m(b.ancho), m(b.alto), m(b.fondo)));
+    // `sobre`: la torre se apoya en su basamento.
+    m4.compose(v.set(m(b.x), m(b.sobre || 0), m(b.z)), q, e.set(m(b.ancho), m(b.alto), m(b.fondo)));
     cajas.setMatrixAt(i, m4);
   });
   raiz.add(cajas);
@@ -226,8 +238,9 @@ export function crearCiudad() {
       mats.auto.color.set('#ffffff');
       // Colores apagados y genéricos para los edificios y los autos.
       const c = new THREE.Color();
-      conVentanas.forEach((b, i) => cajas.setColorAt(i,
-        c.set(b.tipo === 'torre' ? t.torre : t.edificioGris)));
+      const COLOR = { torre: t.torre, vidrio: t.vidrio, basamento: t.edificioOscuro,
+                      oficina: t.edificioGris };
+      conVentanas.forEach((b, i) => cajas.setColorAt(i, c.set(COLOR[b.tipo] || t.edificioGris)));
       cajas.instanceColor.needsUpdate = true;
       for (const tc of torresCil) tc.material = mats.edificio;
       const AUTOS = [t.metal, t.metalOscuro, t.aislante, t.baja, t.edificioGris, t.textoTenue];

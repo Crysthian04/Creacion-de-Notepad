@@ -23,6 +23,22 @@ el lunes 30 a las 12:00.
 | Puntos | 1, 2 y 3 en RF-01 y 4 a la entrada de EV-02, en sus sitios. El sello «Ilustrativo · el trazado real llega con el plano» se queda |
 | Prueba nueva | `scripts/prueba-recorrido.mjs`: en los 7 pasos que dibujan el circuito, en planta ningún tramo del líquido toca uno de la succión (mínimo 0,10 m), la separación en los tramos comunes está entre 0,10 y 0,25 m (mide 0,20) y los tramos comunes son ortogonales. Pasa |
 
+### B · Los vecinos, como en las fotos (Apertura)
+
+En el modelo, +x es el oeste (Calle Benito Reyes Tejada), −z el sur (Av.
+Nicanor de Obarrio), +z el norte y −x el este. Todo en `src/datos/entorno.js`.
+
+| dónde | qué |
+|---|---|
+| Oeste, cruzando la calle, en la esquina con la avenida | **Torre de oficinas de vidrio de unos 20 pisos** (74 m) **sobre un basamento** de estacionamientos de 12 m. Sustituye a las casas bajas |
+| Norte, detrás del local | Una **construcción baja con techo rojizo** y, más atrás, la **torre cilíndrica** |
+| Este | Un **edificio grande con su estacionamiento** delante (asfalto con plazas) |
+| Sur, cruzando la avenida | **Construcciones bajas con techos rojizos** y estacionamientos |
+| Más lejos | Cuatro **torres residenciales** |
+
+Sin nombres ni letreros. El sello del entorno se queda. La lectura es de las
+vistas aéreas; falta confirmarla con las fotos que pase el expositor.
+
 ## C7 · C — la Apertura con ciudad
 
 Plazo: lunes 30, 10:00. Orden nuevo: **Apertura → 1 Ciclo → 2 Local → 3

@@ -24,33 +24,41 @@ export const ENTORNO = {
   },
 
   // Volúmenes. `forma`: 'caja' o 'cilindro'. x y z del centro; ancho (x),
-  // fondo (z) y alto, en metros. `tipo` decide el material: 'torre' y
-  // 'oficina' llevan ventanas; 'casa' lleva techo rojizo a dos aguas.
+  // fondo (z) y alto, en metros. `tipo` decide el material: 'torre',
+  // 'oficina' y 'basamento' llevan ventanas; 'casa' lleva techo rojizo a dos
+  // aguas. Orientación del modelo: +x es el OESTE (la Calle Benito Reyes
+  // Tejada), -z el SUR (la Av. Nicanor de Obarrio), +z el norte, -x el este.
+  // C8 · B: lectura de las vistas aéreas y de Street View, sin nombres ni
+  // letreros.
   volumenes: [
-    // Torres altas detrás del local (una cilíndrica).
-    { tipo: 'torre', forma: 'caja', x: -14, z: 46, ancho: 14, fondo: 12, alto: 38 },
-    { tipo: 'torre', forma: 'cilindro', x: 5, z: 54, ancho: 15, fondo: 15, alto: 54 },
-    { tipo: 'torre', forma: 'caja', x: 23, z: 45, ancho: 12, fondo: 10, alto: 30 },
-    { tipo: 'torre', forma: 'caja', x: -38, z: 42, ancho: 12, fondo: 12, alto: 24 },
-    { tipo: 'torre', forma: 'caja', x: 54, z: 60, ancho: 14, fondo: 14, alto: 44 },
-    // Oficinas al otro lado de la avenida, a los COSTADOS: justo enfrente del
-    // local está la cámara de la Apertura, y ahí tapaban todo el cuadro.
-    { tipo: 'oficina', forma: 'caja', x: -50, z: -68, ancho: 22, fondo: 16, alto: 18 },
-    { tipo: 'oficina', forma: 'caja', x: -76, z: -64, ancho: 18, fondo: 14, alto: 26 },
-    { tipo: 'oficina', forma: 'caja', x: 52, z: -68, ancho: 18, fondo: 16, alto: 24 },
-    { tipo: 'oficina', forma: 'caja', x: 78, z: -64, ancho: 20, fondo: 16, alto: 16 },
-    // Casas bajas con techo rojizo, al otro lado de Benito Reyes Tejada y al
-    // costado izquierdo del local.
-    { tipo: 'casa', forma: 'caja', x: 47, z: -22, ancho: 9, fondo: 11, alto: 3.4 },
-    { tipo: 'casa', forma: 'caja', x: 60, z: -21, ancho: 9, fondo: 10, alto: 3.2 },
-    { tipo: 'casa', forma: 'caja', x: 47, z: -7, ancho: 9, fondo: 11, alto: 3.6 },
-    { tipo: 'casa', forma: 'caja', x: 60, z: -6, ancho: 10, fondo: 11, alto: 3.2 },
-    { tipo: 'casa', forma: 'caja', x: 47, z: 8, ancho: 9, fondo: 10, alto: 3.4 },
-    { tipo: 'casa', forma: 'caja', x: 60, z: 9, ancho: 9, fondo: 11, alto: 3.6 },
-    { tipo: 'casa', forma: 'caja', x: 47, z: 23, ancho: 9, fondo: 11, alto: 3.2 },
-    { tipo: 'casa', forma: 'caja', x: -35, z: -5, ancho: 10, fondo: 11, alto: 3.4 },
-    { tipo: 'casa', forma: 'caja', x: -35, z: 10, ancho: 10, fondo: 11, alto: 3.2 },
-    { tipo: 'casa', forma: 'caja', x: -48, z: 2, ancho: 9, fondo: 11, alto: 3.6 },
+    // Oeste, cruzando la Calle Benito Reyes Tejada, en la esquina con la
+    // avenida: torre de oficinas alta de vidrio (unos 20 pisos) sobre un
+    // basamento de estacionamientos.
+    { tipo: 'basamento', forma: 'caja', x: 56, z: -12, ancho: 32, fondo: 30, alto: 12 },
+    { tipo: 'vidrio', forma: 'caja', x: 56, z: -14, ancho: 22, fondo: 18, alto: 74, sobre: 12 },
+    // Norte, detrás del local: una construcción baja con techo rojizo y, más
+    // atrás, una torre cilíndrica alta.
+    { tipo: 'casa', forma: 'caja', x: -2, z: 24, ancho: 22, fondo: 14, alto: 4.0 },
+    { tipo: 'torre', forma: 'cilindro', x: 6, z: 58, ancho: 16, fondo: 16, alto: 60 },
+    // Este: un edificio grande con su estacionamiento delante.
+    { tipo: 'oficina', forma: 'caja', x: -52, z: 4, ancho: 28, fondo: 32, alto: 12 },
+    // Sur, cruzando la avenida: construcciones bajas con techos rojizos.
+    { tipo: 'casa', forma: 'caja', x: -34, z: -68, ancho: 14, fondo: 12, alto: 4.2 },
+    { tipo: 'casa', forma: 'caja', x: -12, z: -70, ancho: 12, fondo: 12, alto: 3.8 },
+    { tipo: 'casa', forma: 'caja', x: 24, z: -68, ancho: 14, fondo: 12, alto: 4.0 },
+    { tipo: 'casa', forma: 'caja', x: 46, z: -70, ancho: 12, fondo: 12, alto: 3.6 },
+    // Más lejos: torres residenciales.
+    { tipo: 'torre', forma: 'caja', x: -48, z: 70, ancho: 16, fondo: 14, alto: 48 },
+    { tipo: 'torre', forma: 'caja', x: 50, z: 84, ancho: 16, fondo: 16, alto: 56 },
+    { tipo: 'torre', forma: 'caja', x: -80, z: 40, ancho: 14, fondo: 14, alto: 40 },
+    { tipo: 'torre', forma: 'caja', x: 94, z: 30, ancho: 14, fondo: 14, alto: 44 },
+  ],
+
+  // Estacionamientos de los vecinos: asfalto con plazas pintadas.
+  estacionamientos: [
+    { x: -32, z: -4, ancho: 12, fondo: 34 },                 // el del edificio del este
+    { x: 0, z: -66, ancho: 10, fondo: 12 },                  // al sur, entre las bajas
+    { x: 35, z: -68, ancho: 8, fondo: 12 },
   ],
 
   // Autos genéricos: cuántos por calle y sus velocidades (m/s), ilustrativas.
