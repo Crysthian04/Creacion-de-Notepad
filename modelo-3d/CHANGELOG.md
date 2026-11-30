@@ -10,8 +10,42 @@ nueva y la vieja se queda donde está.
 
 ## C9 — el bosque del modelo, detrás de la máquina, y cinco retoques
 
-C8 (`5857630`) pasó y queda de respaldo. Un commit para A y otro para B, para
-el lunes 30 a las 12:00.
+C8 (`5857630`) pasó y queda de respaldo. Un commit para A y otro para B (B fue
+primero: `9848ee8`), para el lunes 30 a las 12:00.
+
+### A · El bosque del modelo, detrás de la máquina
+
+La cuadrícula de 100 conos se quitó. Detrás de la enfriadora, en un claro, hay
+ahora un bosque de **100 abetos: uno por cada árbol de decisión** de
+`FDD_DATOS.modelo.arboles`, ni uno más. Todo lo que es dato se lee del motor
+FDD 1.0.1, que no se modifica.
+
+| | qué | cómo |
+|---|---|---|
+| A1 | 100 abetos, uno por árbol | `src/escenas/abetos.js`. El número sale del modelo; la extensión, del reparto |
+| A2 | Una especie | Abeto de tres pisos cónicos, tronco corto y nieve en la punta de cada piso. Instanciado: **3 llamadas** (copas con color por instancia, troncos, nieve). Sin sombras |
+| A3 | Dónde | Reparto de Poisson (disco de 1,5 m) con **semilla fija**, de 3 a 25 m detrás del bastidor y 24 m de ancho (escala del banco: 2 u/m, su bastidor de 8 u ≈ 4 m). Deja libre el edificio (hueco calculado del plano). Suelo nevado debajo y niebla ligera |
+| A4 | Altura = nodos | **Proporcional al número de nodos** (713 a 1 259): nodos × 0,0036 m. La profundidad (16 en todos) no se usa. En REGISTRO_CIFRAS con el sello «Calculado · motor FDD» |
+| A5 | El voto de CADA árbol | `votosPorArbol` (en `fdd.js`) recorre cada árbol con la regla del motor: columnas de `columnas_entrada`, `Math.fround`, `<=` a la izquierda, hoja pura → `clase_pura`, hoja impura → argmax con `>` estricto. Cada abeto se pinta del color de su voto. `prueba-escena4` lo comprueba **árbol por árbol** con un recorrido escrito aparte en la propia prueba, y que la suma por clase es **exactamente** el `votos` del motor: en las **21 lecturas** del recorrido y en los 12 pasos de una lectura (33 en total, 2 con empate). Sin excepción, así que no hace falta el «ordenados por clase» (queda programado por si algún día no cuadra, y la leyenda lo diría) |
+| A6 | Colores | «Sano» pasa a **verde de abeto** (#357F3E): una lectura sana se ve como un bosque verde. «Carga baja» deja de ser verde: **terracota** (#C0623F). El mismo color en el panel, las 100 casillas, la leyenda y el bosque. Medido con CIEDE2000 en los dos temas (en MEDICIONES): el par más cercano sigue siendo el de antes (condensador sucio / restricción, 11,7) y sano / carga baja sube de 12,6 a más de 24. Sin lectura, gris verdoso apagado |
+| A7 | Paso nuevo «El bosque del modelo» | Justo antes de «Una lectura, y una avería que no existe». La cámara se aleja y sube hasta ver la máquina delante y el bosque entero detrás. Las dos frases pedidas y el sello «Calculado · motor FDD». **15 s, sacados de la escena 3** (2:20 → 2:05; la 4 pasa a 3:35). Guion: 9:30 |
+| A8 | Tarjeta del abeto | Al pasar el ratón o al hacer clic: «Árbol 37 de 100 · 1 033 nodos · profundidad 16 · vota: Compresor desgastado (lectura 1 de 1)». No captura el ratón: la cámara sigue girando y C la devuelve. 24 px; se queda dentro de la zona libre |
+| A9 | Se mantiene | El ciclo de 2 s por las lecturas (con A, la lectura 1), las barras, la leyenda con árboles por clase, y que la clase la decide la media de probabilidades. **Empate** de votos (33 y 33 en sano): el panel añade «empate de votos: decide la media de probabilidades» |
+| A10 | Casillas | Siguen a la lectura a la vista, rotuladas «lectura k de N» en su encabezado. La tarjeta (decisión con N lecturas) no cambia |
+| A11 | Presupuesto | Escena 4: **127 llamadas** (128 de noche con la aurora) y **25 003 triángulos**, de 150 / 60 000. Baja de 138 porque el edificio va sin calles ni estacionamiento (el bosque y su nieve ocupan ese sitio) |
+| A12 | Paisaje boreal | `src/escenas/paisaje.js`, **5 llamadas**: montañas (tres planos en una geometría), suelo nevado desde el borde del bosque (con hueco para el edificio), nevada solo sobre el bosque, sol bajo / luna, aurora. El cielo de invierno es el fondo del visor (`LUZ.invierno`, más oscuro con K). La máquina sigue en su suelo de siempre y no le nieva. **Solo en «El bosque del modelo»** el cielo da una vuelta (día, atardecer, noche con aurora, amanecer) en los 15 s del paso; en los pasos de lectura, día fijo; con A, día fijo. Rótulo con sello «Ilustrativo»: «Paisaje ilustrativo: el bosque representa el modelo, no un lugar. La enfriadora se simula con aire a 30 °C.» La vista 2D no lo dibuja |
+
+**Para que cupiera todo** (medido con el arnés, sin desbordes ni componentes
+tapados):
+
+- el rótulo fijo, cuando lleva la línea del paisaje, se ensancha hasta el panel
+  (el aviso de la enfriadora queda en una línea);
+- las 100 casillas van en dos filas de 50;
+- la lista de lecturas va en línea con los nombres cortos de la leyenda;
+- en los tres pasos de lectura del caso sano (donde sale el empate), la frase
+  que repetía lo que dicen el título y la tarjeta pasa a «se dice»;
+- «Lo que cuesta el ruido» usa el plano general: sus lecturas reparten votos
+  entre ocho clases y la leyenda de tres filas tapaba un 8 % del compresor.
 
 ### B · Cinco retoques
 

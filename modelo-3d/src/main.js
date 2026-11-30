@@ -21,7 +21,9 @@ import { EQUIPOS } from './datos/equipos.js';
 // `escenario` ya es el div del escenario, así que el del motor entra con otro
 // nombre.
 import { CASOS, escenario as escenarioFDD, leer, persistencia,
-         sensoresEncendidos, COMPONENTE_DE_CLASE, CLASE_CORTA, CLASE_LEYENDA, nombreClase } from './datos/fdd.js';
+         sensoresEncendidos, COMPONENTE_DE_CLASE, CLASE_CORTA, CLASE_LEYENDA, nombreClase,
+         votosPorArbol, residuosDeRealizacion } from './datos/fdd.js';
+import { numMil } from './datos/cifras.js';
 
 const $ = s => document.querySelector(s);
 
@@ -130,6 +132,7 @@ function aplicarTema() {
   if (apertura) apertura.aplicarTema(t);
   if (escena4) escena4.aplicarTema(t);
   if (visor) { visor.aplicarLuz(actual().paso?.luz || actual().escena.luz || 'dia', t); visor.invalidar(); }
+  if (cicloCielo) cicloCielo.f = null;      // el cielo del bosque se repinta con el tema nuevo
   vista2d.zonaLibre(zonaLibre());
   vista2d.pintar(actual(), t, ultimoFDD);
 }
@@ -274,6 +277,23 @@ function recolocarLeyenda() {
   el.style.bottom = (visible ? (parseFloat(getComputedStyle(rf).bottom) || 92) + rf.offsetHeight + 14 : 92) + 'px';
 }
 
+/**
+ * C9 · A5: el voto de cada árbol en una lectura. Se recorre cada árbol con la
+ * regla del motor (`votosPorArbol`) y se comprueba, clase a clase, que la suma
+ * es el `votos` que devolvió el motor. Si no lo fuera, los abetos se pintan
+ * ORDENADOS POR CLASE (el reparto del motor, sin decir qué árbol vota qué) y
+ * la leyenda lo dice.
+ */
+function arbolesDe(votos, residuos) {
+  const porArbol = votosPorArbol(residuos);
+  const suma = new Array(votos.length).fill(0);
+  for (const k of porArbol) suma[k]++;
+  if (suma.every((n, i) => n === votos[i])) return { votos, porArbol, ordenados: false };
+  const orden = [];
+  votos.forEach((n, k) => { for (let j = 0; j < n; j++) orden.push(k); });
+  return { votos, porArbol: orden, ordenados: true };
+}
+
 /** El recorrido del bosque por las lecturas del paso (C8 · C1). */
 let recorridoBosque = null;
 /** Las pruebas pueden fijar una lectura y que el bucle no la cambie. */
@@ -283,24 +303,27 @@ function verLecturaBosque(k) {
   if (!r || !escena4 || k === r.k) return;
   r.k = k;
   const clases = FDD_DATOS.modelo.clases;
-  const votos = r.lecturas[k];
+  const L = r.lecturas[k];
   const N = r.lecturas.length;
-  escena4.bosque.votos({ clases, votos });
-  if (ultimoFDD) ultimoFDD.bosque = { clases, votos, lectura: k, N };
+  escena4.abetos.votos(L.porArbol, clases);
+  if (ultimoFDD) ultimoFDD.bosque = { clases, votos: L.votos, lectura: k, N, ordenados: L.ordenados };
   const t2 = tema();
-  const chips = clases.map((c, i) => ({ c, n: votos[i] })).filter(x => x.n > 0)
+  const chips = clases.map((c, i) => ({ c, n: L.votos[i] })).filter(x => x.n > 0)
     .map(x => `<span class="rotulo__chipt" title="${nombreClase(x.c)}"><i class="rotulo__chip" ` +
               `style="background:${t2.clases[x.c]}"></i>${CLASE_LEYENDA[x.c] || x.c} ${x.n}</span>`).join('');
   // El sello va en la línea del título: en una línea propia, la caja crecía
   // hasta tapar el compresor.
   leyendaBosque(
     `<span class="rotulo__titulo">Los 100 árboles · lectura ${k + 1} de ${N}` +
-    `${r.usaRuido ? '' : ' · sin ruido'} <span class="sello" ` +
-    `title="${ORIGENES.simulado.ayuda} · votos duros, ordenados por clase">Simulado</span></span>` +
+    `${r.usaRuido ? '' : ' · sin ruido'}${L.ordenados ? ' · ordenados por clase' : ''} ` +
+    `<span class="sello" title="el voto de cada árbol, recorrido con la regla del motor FDD ` +
+    `1.0.1 sobre una lectura simulada">${ORIGENES.calculadoMotor.etiqueta}</span></span>` +
     `<span class="rotulo__dato rotulo__chips">${chips}</span>`);
-  // En la lista del panel se resalta la lectura que está a la vista.
+  // En la lista del panel se resalta la lectura que está a la vista, y las
+  // 100 casillas pasan a ser las de esa lectura (C9 · A10).
   document.querySelectorAll('#fdd-modelo .fdd__lecturas li').forEach((li, i) =>
     li.classList.toggle('fdd__lectura--vista', N > 1 && i === k));
+  panelFDD.verLectura({ votos: L.votos, k, N, colores: t2.clases });
   if (visor) visor.invalidar();
 }
 
@@ -334,7 +357,7 @@ function pintarFDD(paso) {
   // C7 · E: el bosque y las barras. Sin lectura, árboles grises y barras a cero.
   const bosqueSinLectura = () => {
     recorridoBosque = null;
-    if (escena4) { escena4.bosque.votos(null); escena4.bosque.residuos([]); }
+    if (escena4) { escena4.abetos.votos(null); escena4.bosque.residuos([]); }
     leyendaBosque(null);
   };
 
@@ -350,7 +373,8 @@ function pintarFDD(paso) {
     return;
   }
 
-  if (paso.fase === 'falla') {
+  // C9 · A7: el paso del bosque tampoco tiene lectura: los abetos en gris.
+  if (paso.fase === 'falla' || paso.fase === 'bosque') {
     // El público ve la falla; el modelo todavía no ha leído nada. Esto NO es
     // un rechazo: decir aquí «fuera de lo que el modelo aprendió» era falso.
     bosqueSinLectura();
@@ -384,27 +408,34 @@ function pintarFDD(paso) {
    * barras enseñan los residuos del panel (con ruido o sin él, R).
    */
   const pintarBosque = (lecturas) => {
-    if (!escena4 || !diag || !diag.diagnostico) return;
+    if (!diag || !diag.diagnostico) return;
+    // C9 · A5: cada lectura lleva sus votos y sus residuos; de ahí sale el
+    // voto de cada árbol. Se calcula aunque no haya 3D: la vista 2D y las
+    // pruebas lo leen.
+    recorridoBosque = { lecturas: lecturas.map(l => arbolesDe(l.votos, l.residuos)), k: -1, usaRuido };
+    if (!escena4) return;
     escena4.bosque.residuos((sim.residuos || []).map(r => ({
       clave: r.clave, valor: usaRuido ? r.con_ruido : r.sin_ruido, p95: r.banda_p95 })));
-    recorridoBosque = { lecturas, k: -1, usaRuido };
     verLecturaBosque(0);
   };
 
   if (paso.fase === 'lectura') {
     panelFDD.pintarVe(sim, real, { ruido: usaRuido });
-    panelFDD.pintarModelo(diag, { ms, repeticiones, ruido: usaRuido });
-    pintarBosque([diag.diagnostico.votos]);
+    panelFDD.pintarModelo(diag, { ms, repeticiones, ruido: usaRuido, colores: t.clases });
+    pintarBosque([{ votos: diag.diagnostico.votos, residuos: diag.residuos }]);
     return;
   }
 
   const p = persistencia(paso.caso, estado.N);
   // Sin ruido (R) solo hay una lectura posible: la limpia.
   panelFDD.pintarVe(sim, real, { ruido: usaRuido });
-  panelFDD.pintarModelo(diag, { ms, repeticiones, persist: p, ruido: usaRuido });
+  panelFDD.pintarModelo(diag, { ms, repeticiones, persist: p, ruido: usaRuido, colores: t.clases });
   // Después del panel: así su lista ya existe y se resalta la lectura 1.
+  // Lectura k: los residuos de su realización de ruido (la lectura 1 es la de
+  // `diagnosticar`, con la misma semilla).
   pintarBosque(usaRuido && p.lecturas && p.lecturas.length
-    ? p.lecturas.map(l => l.votos) : [diag.diagnostico.votos]);
+    ? p.lecturas.map(l => ({ votos: l.votos, residuos: residuosDeRealizacion(paso.caso, l.realizacion) }))
+    : [{ votos: diag.diagnostico.votos, residuos: diag.residuos }]);
 
   if (paso.fase === 'veredicto') {
     const señal = [];
@@ -495,6 +526,7 @@ function irAPaso(i, { saltarCamara = false } = {}) {
   $('#zona3d').classList.toggle('zona3d--fdd', esFDD);
   escenario.classList.toggle('escenario--fdd', esFDD);
   if (!esFDD) { panelFDD.limpiar(); leyendaBosque(null); recorridoBosque = null; }
+  $('#tarjeta-arbol').hidden = true;
 
   soloVisible(e.pendiente ? 0 : e.escena.n);
   pintarEdificio(e);
@@ -556,6 +588,10 @@ function irAPaso(i, { saltarCamara = false } = {}) {
     if (saltarCamara) visor.colocarYa(destino); else visor.irA(destino);
     rutaCamara = e.paso?.camaraRuta ? { def: e.paso.camaraRuta, t0: performance.now(), hecho: false } : null;
     visor.aplicarLuz(e.paso?.luz || e.escena.luz || 'dia', tema());
+    // C9 · A12: el cielo del paisaje se mueve SOLO en el paso del bosque (un
+    // ciclo entero en lo que dura el paso). En los demás, día fijo.
+    cicloCielo = e.paso?.cicloCielo ? { t0: performance.now(), s: e.paso.cicloCielo, f: null } : null;
+    if (escena4) escena4.paisaje.ciclo(0.25, 0);
     // Farolas y vidrio: encendidos en los pasos de noche, apagados de día. En
     // la Apertura los lleva el ciclo, que arranca a mediodía al entrar.
     if (edificio) edificio.luces((e.paso?.luz || e.escena.luz) === 'noche' ? 1 : 0, tema());
@@ -906,6 +942,29 @@ function pintarEscena2() {
  * encendidas; en pausa se queda en el primer plano.
  */
 let rutaCamara = null;
+/**
+ * C9 · A12: el ciclo del cielo del paso «El bosque del modelo»: día →
+ * atardecer → noche con aurora → amanecer, en lo que dura el paso. Solo con
+ * las animaciones; en pausa, día fijo. No toca la máquina ni los datos.
+ */
+let cicloCielo = null;
+let cieloFijo = null;            // las capturas pueden fijar una hora
+function seguirCicloCielo(ahora) {
+  const c = cicloCielo;
+  if (!c || !visor || !escena4 || !escena4.raiz.visible) return;
+  const f = cieloFijo != null ? cieloFijo
+    : estado.animar ? 0.25 + ((ahora - c.t0) / 1000 / c.s) % 1 : 0.25;
+  if (f === c.f) return;
+  c.f = f;
+  if (f === 0.25 && cieloFijo == null) {
+    visor.aplicarLuz('invierno', tema());
+    escena4.paisaje.ciclo(0.25, 0);
+  } else {
+    const n = visor.cicloLuz(f, tema(), ['invierno', 'inviernoNoche']);
+    escena4.paisaje.ciclo(f, n);
+  }
+  visor.invalidar();
+}
 function seguirRutaCamara(ahora) {
   const r = rutaCamara;
   if (!r || r.hecho || !visor || !estado.animar || enPreguntas) return;
@@ -1022,6 +1081,47 @@ $('#lienzo3d').addEventListener('pointermove', ev => {
   const n = apertura.placaEn(...ndc(ev), visor.camara);
   $('#lienzo3d').style.cursor = n ? 'pointer' : '';
   if (apertura.resaltar(n)) visor.invalidar();
+});
+// C9 · A8: la tarjeta de cada abeto, al pasar el ratón o al hacer clic. El
+// ratón sigue girando la cámara (la tarjeta no captura nada) y C la devuelve.
+function tarjetaArbol(ev) {
+  const tj = $('#tarjeta-arbol');
+  const e = actual();
+  const i = (visor && escena4 && escena4.raiz.visible && e.escena.n === 4 && !estado.modo2d && !enPreguntas)
+    ? escena4.abetos.arbolEn(...ndc(ev), visor.camara) : null;
+  if (i == null) { tj.hidden = true; return; }
+  const d = escena4.abetos.datos[i];
+  const N = escena4.abetos.datos.length;
+  const r = recorridoBosque;
+  let voto;
+  if (r && r.k >= 0) {
+    const L = r.lecturas[r.k];
+    voto = L.ordenados
+      ? `vota: ${nombreClase(FDD_DATOS.modelo.clases[L.porArbol[i]])} (ordenados por clase · lectura ${r.k + 1} de ${r.lecturas.length})`
+      : `vota: ${nombreClase(FDD_DATOS.modelo.clases[L.porArbol[i]])} (lectura ${r.k + 1} de ${r.lecturas.length})`;
+  } else {
+    voto = e.paso?.fase === 'rechazo' ? 'no vota: el motor no diagnostica esta carga'
+                                      : 'todavía no vota: no hay lectura';
+  }
+  tj.textContent = `Árbol ${i + 1} de ${N} · ${numMil(d.nodos, 0)} nodos · profundidad ${d.profundidad} · ${voto}`;
+  tj.hidden = false;
+  // En píxeles del diseño, junto al puntero y sin salirse de la zona 3D.
+  const c = $('#lienzo3d'), rc = c.getBoundingClientRect();
+  const k = c.clientWidth / rc.width;
+  const x = (ev.clientX - rc.left) * k, y = (ev.clientY - rc.top) * k;
+  // Dentro de la zona libre: ni debajo de la barra, ni del panel, ni de la franja.
+  const z = zonaLibre();
+  const w = tj.offsetWidth, h = tj.offsetHeight;
+  tj.style.left = Math.max(z.x, Math.min(x + 24, z.x + z.w - w)) + 'px';
+  tj.style.top = Math.max(z.y, Math.min(y > z.y + h + 18 ? y - h - 18 : y + 28, z.y + z.h - h)) + 'px';
+}
+$('#lienzo3d').addEventListener('pointermove', ev => {
+  if (ev.buttons) { $('#tarjeta-arbol').hidden = true; return; }   // girando la cámara
+  tarjetaArbol(ev);
+});
+$('#lienzo3d').addEventListener('pointerleave', () => { $('#tarjeta-arbol').hidden = true; });
+$('#lienzo3d').addEventListener('pointerup', ev => {
+  if (bajada && Math.hypot(ev.clientX - bajada.x, ev.clientY - bajada.y) <= 5) tarjetaArbol(ev);
 });
 $('#lienzo3d').addEventListener('pointerup', ev => {
   if (!bajada || !visor || !apertura || actual().escena.n !== 0 || enPreguntas) return;
@@ -1175,6 +1275,7 @@ function bucle(ahora) {
     if (apertura && apertura.raiz.visible) apertura.actualizar(t, estado.animar);
     if (escena4 && escena4.raiz.visible) escena4.actualizar(t, estado.animar);
     seguirRutaCamara(ahora);
+    seguirCicloCielo(ahora);
     // C8 · C1: el bosque cambia de opinión, lectura a lectura, cada 2 s.
     if (recorridoBosque && recorridoBosque.lecturas.length > 1 && !fijaLectura) {
       verLecturaBosque(estado.animar ? Math.floor(t / 2) % recorridoBosque.lecturas.length : 0);
@@ -1250,8 +1351,29 @@ window.__modelo = {
   },
   /** C7 · E: el color de cada árbol y la altura de cada barra, para las pruebas. */
   bosque: () => (escena4 ? escena4.bosque.info() : null),
+  /** C9 · A: los abetos (color, voto, altura, nodos) y el voto calculado de cada lectura. */
+  abetos: () => (escena4 ? escena4.abetos.info() : null),
+  lecturasArboles: () => (recorridoBosque ? recorridoBosque.lecturas.map(l =>
+    ({ votos: l.votos.slice(), porArbol: l.porArbol.slice(), ordenados: l.ordenados })) : null),
+  /** C9 · A12: el cielo (fase, noche, aurora) y una hora fija para las capturas (null la suelta). */
+  cielo: f => { if (f !== undefined) { cieloFijo = f; if (cicloCielo) cicloCielo.f = null; }
+                return escena4 ? { ciclo: !!cicloCielo, f: cicloCielo ? cicloCielo.f : null,
+                                   ...escena4.paisaje.info() } : null; },
+  /** C9 · A8: la tarjeta del abeto i, como si el ratón pasara por él. */
+  tarjetaArbol: i => {
+    if (!escena4 || !visor) return null;
+    const d = escena4.abetos.datos[i];
+    const v = new visor.camara.position.constructor(d.x, d.alto * 0.55, d.z).add(escena4.raiz.position).project(visor.camara);
+    const c = $('#lienzo3d').getBoundingClientRect();
+    const ev = { clientX: c.left + (v.x + 1) / 2 * c.width, clientY: c.top + (1 - v.y) / 2 * c.height };
+    tarjetaArbol(ev);
+    const tj = $('#tarjeta-arbol');
+    return { texto: tj.hidden ? null : tj.textContent, x: ev.clientX, y: ev.clientY,
+             tam: parseFloat(getComputedStyle(tj).fontSize) * c.width / $('#lienzo3d').clientWidth };
+  },
   /** Los colores de las clases y el gris de «sin lectura» del tema actual. */
-  paleta: () => ({ clases: TEMAS[estado.tema].clases, sinLectura: TEMAS[estado.tema].linea }),
+  nombreClase,
+  paleta: () => ({ clases: TEMAS[estado.tema].clases, sinLectura: TEMAS[estado.tema].arbolSinLectura }),
   marcasFDD: () => ({
     suciedad: ultimoFDD ? ultimoFDD.suciedad : 0,
     anillos: ultimoFDD ? ultimoFDD.senalado : [],

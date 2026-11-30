@@ -62,6 +62,57 @@ export function leer(id, { ruido = true } = {}) {
   return { escenario: e, sim, diag: d, ms, repeticiones };
 }
 
+/**
+ * C9 · A5: EL VOTO DE CADA ÁRBOL. El motor devuelve el recuento (`votos`), no
+ * qué vota cada árbol. Aquí se recorre cada árbol con EXACTAMENTE la misma
+ * regla que `recorrerBosque` del motor 1.0.1, leyendo sus datos sin tocarlos:
+ *   - el vector de entrada son los residuos en el orden de
+ *     `FDD_DATOS.modelo.columnas_entrada`, pasados a float32 (`Math.fround`);
+ *   - en cada nodo, `x[feature] <= umbral` va a la izquierda;
+ *   - hoja pura (`tipo_hoja === 1`): vota `clase_pura`; hoja impura: vota el
+ *     argmax de su distribución, con `>` estricto (gana la primera).
+ * El mapa de hojas impuras se guarda aquí (WeakMap), no en el árbol del motor.
+ * La prueba de la escena 4 comprueba que la suma de estos votos es, clase a
+ * clase, el `votos` del motor en las 21 lecturas del recorrido.
+ */
+const impurasDe = new WeakMap();
+export function votosPorArbol(residuosMapa) {
+  const MO = FDD_DATOS.modelo, COLS = MO.columnas_entrada, nC = MO.clases.length;
+  const x = COLS.map(c => Math.fround(residuosMapa[c]));
+  return MO.arboles.map(a => {
+    let nodo = 0;
+    while (a.izq[nodo] !== -1) nodo = x[a.feature[nodo]] <= a.umbral[nodo] ? a.izq[nodo] : a.der[nodo];
+    const h = a.hoja[nodo];
+    if (a.tipo_hoja[h] === 1) return a.clase_pura[h];
+    let m = impurasDe.get(a);
+    if (!m) { m = {}; for (const e of a.impuras) m[e.h] = e.v; impurasDe.set(a, m); }
+    const v = m[h];
+    let mejor = 0;
+    for (let k = 0; k < nC; k++) if (v[k] > v[mejor]) mejor = k;
+    return mejor;
+  });
+}
+
+/** Nodos y profundidad máxima de cada árbol del modelo (se leen, no se escriben). */
+export function estructuraArboles() {
+  return FDD_DATOS.modelo.arboles.map(a => {
+    let hondo = 0;
+    const pila = [[0, 0]];
+    while (pila.length) {
+      const [n, d] = pila.pop();
+      if (d > hondo) hondo = d;
+      if (a.izq[n] !== -1) pila.push([a.izq[n], d + 1], [a.der[n], d + 1]);
+    }
+    return { nodos: a.izq.length, profundidad: hondo };
+  });
+}
+
+/** Los residuos (con ruido) de la lectura de una realización dada. */
+export function residuosDeRealizacion(id, realizacion) {
+  const e = escenario(id);
+  return motor().simular({ ...e.entradas, semilla: realizacion }).residuosMapa;
+}
+
 /** N lecturas del mismo punto. Solo emite si todas coinciden. */
 export function persistencia(id, N) {
   const e = escenario(id);

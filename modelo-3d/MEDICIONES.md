@@ -7,7 +7,7 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| `Modelo3D_KFC_GrupoA.html` | 10.136.430 bytes (9,67 MB) |
+| `Modelo3D_KFC_GrupoA.html` | 10.183.488 bytes (9,71 MB) |
 | three.js incrustado | r184, del proyecto de referencia |
 | Fuentes incrustadas | 5 archivos woff2, subconjunto latin (84 kB) |
 
@@ -15,13 +15,13 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| Tiempo hasta que la escena responde | **3918 ms** |
+| Tiempo hasta que la escena responde | **4818 ms** |
 | Presupuesto del prompt | menos de 3 000 ms |
 | Veredicto | **NO cumple** |
 
 ## La barra de navegación
 
-105 comprobaciones: se pulsan las cinco escenas, cada
+107 comprobaciones: se pulsan las cinco escenas, cada
 número de paso de cada escena, los cinco casos de la escena 4, ruido, N y las
 tres vistas de la escena 2, y se mira que el estado haya cambiado, que la marca
 quede en el botón que toca y que ningún botón se quede con el foco. Además se
@@ -44,11 +44,11 @@ Se mide el paso MÁS CARO de cada escena, con las animaciones encendidas.
 
 | escena | pasos | llamadas de dibujo | triángulos | geometrías | dentro del presupuesto |
 |---|---|---|---|---|---|
-| 0 | 1 | 75 | 3946 | 213 | sí |
-| 1 | 7 | 106 | 17.806 | 213 | sí |
-| 2 | 7 | 104 | 16.478 | 213 | sí |
-| 3 | 6 | 99 | 6638 | 209 | sí |
-| 4 | 16 | 138 | 21.274 | 212 | sí |
+| 0 | 1 | 75 | 3946 | 219 | sí |
+| 1 | 7 | 106 | 17.806 | 219 | sí |
+| 2 | 7 | 104 | 16.478 | 219 | sí |
+| 3 | 6 | 99 | 6638 | 215 | sí |
+| 4 | 17 | 127 | 25.003 | 218 | sí |
 
 ## Coste del mobiliario (C6 · D)
 
@@ -69,7 +69,7 @@ mobiliario en el edificio de fondo.
 
 | resolución | fps |
 |---|---|
-| 1280 × 720 | **3** |
+| 1280 × 720 | **2** |
 | 1920 × 1080 | **3** |
 
 Medidos durante 2 s con las animaciones encendidas, en el paso 1 de la escena 1.
@@ -91,7 +91,7 @@ visible y se multiplica su `font-size` por la escala del escenario (y por la del
 
 | | |
 |---|---|
-| Textos medidos | 7645 en 144 pantallas |
+| Textos medidos | 8025 en 148 pantallas |
 | Texto más pequeño encontrado | **24,0 px** |
 | Por debajo de 24 px | **ninguno** |
 
@@ -184,13 +184,33 @@ Cumple.
 - La portada en el iframe se mide en `prueba-iframe` con marcas de tiempo
   del propio modelo (ver su salida).
 
+## El bosque del modelo (C9 · A)
+
+- Abetos: 100 (uno por árbol del modelo), de 713 a
+  1 259 nodos; altura de 5,13 a
+  9,06 unidades (proporcional a los nodos).
+- El ciclo del cielo, en el paso «El bosque del modelo»:
+  - atardecer: fase 0,49, noche 0,33, aurora no (`c9-e4-bosque-atardecer.png`)
+  - noche: fase 0,75, noche 1,00, aurora sí (`c9-e4-bosque-noche.png`)
+  - amanecer: fase 1,01, noche 0,33, aurora no (`c9-e4-bosque-amanecer.png`)
+- Tarjeta de un abeto al pasar el ratón: «Árbol 37 de 100 · 1 033 nodos · profundidad 16 · vota: Compresor desgastado (lectura 1 de 1)» (`c9-e4-tarjeta-abeto.png`).
+
+### Paleta de las clases (CIEDE2000)
+
+| tema | par más cercano | 2.º | 3.º | sano / carga baja | contra el panel |
+|---|---|---|---|---|---|
+| claro | condensador_sucio / restriccion_linea_liquido: 11,7 | caudal_agua_bajo / sobrecarga: 13,8 | txv_restringida / txv_sobrealimenta: 14,7 | 49,5 | sin lectura: 23,4 |
+| oscuro | condensador_sucio / restriccion_linea_liquido: 11,7 | caudal_agua_bajo / sobrecarga: 13,8 | txv_restringida / txv_sobrealimenta: 14,7 | 49,5 | restriccion_linea_liquido: 34,0 |
+
+Sano es #357F3E (verde de abeto) y carga baja #C0623F (terracota).
+
 ## Errores de consola
 
 Ninguno.
 
 ## Capturas
 
-37 pasos en tema claro, las escenas 1 y 4 también en oscuro, más la
+38 pasos en tema claro, las escenas 1 y 4 también en oscuro, más la
 vista 2D de respaldo (2 temas) y la ayuda. Todas a 1280 × 720, en `capturas/`.
 
 - `c9-e0p1-claro.png`
@@ -228,8 +248,9 @@ vista 2D de respaldo (2 temas) y la ayuda. Todas a 1280 × 720, en `capturas/`.
 - `c9-e4p12-claro.png`
 - `c9-e4p13-claro.png`
 - `c9-e4p14-claro.png`
-- `c9-e4p15-claro.png` (paso de reserva)
+- `c9-e4p15-claro.png`
 - `c9-e4p16-claro.png` (paso de reserva)
+- `c9-e4p17-claro.png` (paso de reserva)
 - las escenas 1 y 4, además, en tema oscuro (`-oscuro.png`)
 - `c9-respaldo2d-e1-claro.png` y las de las escenas 2, 3 y 4 (sin WebGL)
 - `c9-ayuda-claro.png`

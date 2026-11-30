@@ -1,17 +1,10 @@
-// Escena 4 con más fuerza (C7 · E): el bosque de 100 árboles y los sensores
-// vivos. Cuatro llamadas de dibujo en total: árboles, su grada, barras y
-// flechas.
+// Escena 4: los sensores vivos (C7 · E2, C8 · C3). Tres llamadas de dibujo:
+// las bases de las filas, las barras y las flechas.
 //
-// E1 · EL BOSQUE. 100 arbolitos en cuadrícula de 10 × 10, junto a la
-// enfriadora. Cada uno se pinta del color de la clase que vota (VOTO DURO, el
-// mismo de las 100 casillas del panel). El motor devuelve cuántos árboles
-// votan cada clase, no cuál vota cuál: por eso los árboles van ORDENADOS POR
-// CLASE, en el mismo orden que las casillas, y la leyenda lo dice. Sin
-// lectura, todos en gris. La proporción de árboles NO es la confianza: la
-// confianza es predict_proba (la media de las distribuciones de los árboles),
-// y eso solo lo dice el panel.
+// C9 · A: la cuadrícula de 100 conos de C7 · E1 se quitó. El bosque del modelo
+// es ahora `abetos.js`: un abeto por árbol de decisión, detrás de la máquina.
 //
-// E2 · LOS SENSORES VIVOS. Sobre cada componente, una barra vertical por cada
+// LOS SENSORES VIVOS. Sobre cada componente, una barra vertical por cada
 // uno de los once residuos: la altura es el residuo dividido entre su banda
 // p95 (en valor absoluto), verde dentro de la banda y ámbar fuera, con una
 // flecha ▲ o ▼ según el signo. Los valores son EXACTAMENTE los del panel (los mismos
@@ -29,59 +22,24 @@ export const COMPONENTE_DE_RESIDUO = {
   res_COP: 'evaporador', res_kW_TR: 'evaporador',
 };
 
-const LADO = 10;                 // 10 × 10 árboles
-// C8 · C2: árboles un poco más separados; C8 · C3: barras dos o tres veces
-// más gruesas y altas (a 720p casi no se veían).
-const PASO = 0.32;               // separación entre árboles, en unidades
+// C8 · C3: barras dos o tres veces más gruesas y altas (a 720p casi no se
+// veían).
 const ALTO_BANDA = 0.34;         // altura de la barra cuando el cociente es 1
 const TOPE = 4;                  // cociente máximo dibujado (la barra se corta)
 const ANCHO_BARRA = 0.26, HUECO_BARRA = 0.38;
 
 /**
- * `sitios`: dónde se plantan las filas de barras de cada componente y el
- * bosque, en coordenadas de la escena 4 (las mismas que sus anclas, sin el
+ * `sitios`: dónde se plantan las filas de barras de cada componente, en
+ * coordenadas de la escena 4 (las mismas que sus anclas, sin el
  * desplazamiento del banco).
  */
 export function crearBosque(sitios) {
   const raiz = new THREE.Group();
-  raiz.name = 'bosque-y-barras';
+  raiz.name = 'barras';
 
-  // --- E1: los árboles (tronco y copa fusionados en una geometría) --------
-  // Un cono sobre un tronco corto y más oscuro: se lee como árbol, no como
-  // pincho. El tronco oscurece el color de la clase con un color por vértice.
-  const tronco = new THREE.CylinderGeometry(0.024, 0.03, 0.08, 6);
-  tronco.translate(0, 0.04, 0);
-  const copa = new THREE.ConeGeometry(0.11, 0.22, 10);
-  copa.translate(0, 0.08 + 0.11, 0);
-  const pintar = (g, k) => g.setAttribute('color', new THREE.Float32BufferAttribute(
-    new Array(g.getAttribute('position').count * 3).fill(k), 3));
-  pintar(tronco, 0.35); pintar(copa, 1.0);
-  const geoArbol = fusionar([tronco, copa]);
-  const matArbol = new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0, vertexColors: true });
-  const arboles = new THREE.InstancedMesh(geoArbol, matArbol, LADO * LADO);
-  const m4 = new THREE.Matrix4();
-  // En GRADA: cada fila, más atrás y más alta que la anterior. La cámara de
-  // la escena 4 está a media unidad del suelo y una cuadrícula plana se veía
-  // de canto, como una sola fila.
-  const SUBE = 0.06;
-  for (let i = 0; i < LADO * LADO; i++) {
-    const fila = Math.floor(i / LADO), col = i % LADO;
-    m4.makeTranslation(sitios.bosque.x + (col - (LADO - 1) / 2) * PASO,
-                       sitios.bosque.y + fila * SUBE,
-                       sitios.bosque.z + ((LADO - 1) / 2 - fila) * PASO);
-    arboles.setMatrixAt(i, m4);
-  }
-  raiz.add(arboles);
-  // La grada: un escalón por fila, en una sola geometría.
   const escalones = [];
-  for (let f = 0; f < LADO; f++) {
-    const g = new THREE.BoxGeometry(LADO * PASO + 0.1, sitios.bosque.y + f * SUBE + 0.001, PASO);
-    g.translate(sitios.bosque.x, (sitios.bosque.y + f * SUBE) / 2,
-                sitios.bosque.z + ((LADO - 1) / 2 - f) * PASO);
-    escalones.push(g);
-  }
-  // Y la base de cada fila de barras (C8 · C3), en la misma geometría: no
-  // cuesta ninguna llamada más.
+  const m4 = new THREE.Matrix4();
+  // La base de cada fila de barras (C8 · C3), las tres en una geometría.
   const nPorComp = {};
   for (const k of Object.keys(COMPONENTE_DE_RESIDUO)) {
     nPorComp[COMPONENTE_DE_RESIDUO[k]] = (nPorComp[COMPONENTE_DE_RESIDUO[k]] || 0) + 1;
@@ -92,8 +50,8 @@ export function crearBosque(sitios) {
     escalones.push(g);
   }
   const matGrada = new THREE.MeshStandardMaterial({ roughness: 0.95, metalness: 0 });
-  const grada = new THREE.Mesh(fusionar(escalones), matGrada);
-  raiz.add(grada);
+  const bases = new THREE.Mesh(fusionar(escalones), matGrada);
+  raiz.add(bases);
 
   // --- E2: barras y flechas (11 de cada) --------------------------------
   const claves = Object.keys(COMPONENTE_DE_RESIDUO);
@@ -117,28 +75,11 @@ export function crearBosque(sitios) {
     });
   }
 
-  let estado = { votos: null, barras: [] };
+  let estado = { barras: [] };
   let tema = null;
   const c = new THREE.Color();
   const q = new THREE.Quaternion(), qAbajo = new THREE.Quaternion()
     .setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI);
-
-  /** Árbol i → índice de la clase que vota, en el orden de las casillas. */
-  function claseDeCadaArbol(votos) {
-    const sal = [];
-    votos.forEach((n, k) => { for (let j = 0; j < n; j++) sal.push(k); });
-    return sal;
-  }
-
-  function pintarArboles() {
-    if (!tema) return;
-    const cls = estado.votos ? claseDeCadaArbol(estado.votos.votos) : null;
-    for (let i = 0; i < LADO * LADO; i++) {
-      const nombre = cls ? estado.votos.clases[cls[i]] : null;
-      arboles.setColorAt(i, c.set(nombre ? tema.clases[nombre] : tema.linea));
-    }
-    arboles.instanceColor.needsUpdate = true;
-  }
 
   function pintarBarras() {
     if (!tema) return;
@@ -172,8 +113,6 @@ export function crearBosque(sitios) {
 
   return {
     raiz,
-    /** Votos duros de UNA lectura: {clases, votos}; null = sin lectura (gris). */
-    votos(v) { estado.votos = v; pintarArboles(); },
     /**
      * Los once residuos de la lectura en pantalla: [{clave, valor, p95}].
      * Vacío = sin lectura.
@@ -185,7 +124,6 @@ export function crearBosque(sitios) {
     },
     aplicarTema(t) {
       tema = t;
-      matArbol.color.setRGB(1, 1, 1);
       matBarra.color.setRGB(1, 1, 1);
       matFlecha.color.setRGB(1, 1, 1);
       matGrada.color.set(t.aislante);
@@ -194,17 +132,11 @@ export function crearBosque(sitios) {
         barras.setColorAt(i, c.set(t.cerrado));
         flechas.setColorAt(i, c.set(t.cerrado));
       }
-      pintarArboles();
       pintarBarras();
     },
-    /** Para las pruebas: el color de cada árbol y la altura de cada barra. */
+    /** Para las pruebas: la altura de cada barra. */
     info() {
-      const cls = estado.votos ? claseDeCadaArbol(estado.votos.votos) : null;
       return {
-        arboles: cls ? cls.map(k => estado.votos.clases[k]) : null,
-        colores: Array.from({ length: LADO * LADO }, (_, i) => {
-          arboles.getColorAt(i, c); return '#' + c.getHexString();
-        }),
         barras: claves.map((k, i) => {
           barras.getMatrixAt(i, m4);
           const e = new THREE.Vector3(); m4.decompose(new THREE.Vector3(), new THREE.Quaternion(), e);

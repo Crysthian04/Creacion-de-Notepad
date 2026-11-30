@@ -143,8 +143,10 @@
      filas ocupaban 85 px del panel flotante y echaban fuera la lista de
      lecturas. Siguen siendo 100, una por árbol. */
   .fdd__voto { display: block; width: 100%; height: 13px; border-radius: 3px; }
-  .fdd__voto--gana { background: var(--baja); }
-  .fdd__voto--otro { background: var(--linea); }
+  .fdd__voto { background: var(--linea); }
+  /* C9 · A9: el empate de votos de la lectura a la vista. */
+  .fdd__empate { margin: 0 0 4px 0; font-size: var(--t-min); color: var(--textoTenue); line-height: 1.15; }
+  .fdd__empate[hidden] { display: none; }
   .fdd__clase { font-size: 40px; font-weight: 700; line-height: 1.06; }
   .fdd__clase--una { color: var(--textoTenue); }
   .fdd__clase--no { color: var(--alarma); }
@@ -298,6 +300,21 @@
     padding: 12px 20px; border-radius: 12px; z-index: 5;
   }
   #leyenda-bosque[hidden], #leyenda-bosque.en-2d { display: none; }
+  /* C9 · A8: la tarjeta de un abeto. No captura el ratón: la cámara sigue
+     girando por debajo. */
+  #tarjeta-arbol {
+    position: absolute; left: 0; top: 0; max-width: 760px; pointer-events: none;
+    background: var(--tarjeta); color: var(--tarjetaTexto);
+    font-size: var(--t-min); font-weight: 600; line-height: 1.25;
+    padding: 12px 18px; border-radius: 12px; z-index: 6;
+  }
+  #tarjeta-arbol[hidden] { display: none; }
+  /* C9 · A12: el rótulo del paisaje (ilustrativo), en su línea dentro del
+     rótulo fijo. Con él, el rótulo llega hasta el panel: así el aviso de la
+     enfriadora cabe en una línea y la pila de abajo no tapa el compresor. */
+  #rotulo-fijo.rotulo-fijo--ancho { max-width: 1186px; }
+  .rotulo-fijo__extra { display: block; margin-top: 6px; font-weight: 500; }
+  .rotulo-fijo__extra .sello { margin-left: 8px; }
   #leyenda-bosque .rotulo__titulo .sello { margin: 0 0 0 10px; vertical-align: 2px; }
   /* Tres columnas fijas: la caja queda baja (tres renglones como mucho) y
      no sube hasta el compresor. */
@@ -344,6 +361,9 @@
   .escenario--fdd .fdd__h { margin-bottom: 4px; }
   .escenario--fdd .fdd__lista { gap: 5px; }
   .escenario--fdd .fdd__votos { margin-bottom: 3px; gap: 2px; }
+  /* C9 · A9: las 100 casillas en dos filas de 50 (antes cuatro de 25): sitio
+     para la línea del empate. */
+  .escenario--fdd .fdd__votos { grid-template-columns: repeat(50, 1fr); gap: 2px 1px; }
   /* C6: la línea de «media de 50 repeticiones» sale o no según el reloj de la
      máquina; cuando salía en un paso de tres lecturas, el panel desbordaba
      unos 20 px. Se recuperan aquí: casillas de 13 a 10 px y menos hueco. */
@@ -354,6 +374,10 @@
   /* C8: la lista de lecturas, más pegada a la clase (4 px que faltaban cuando
      sale la línea de las repeticiones). */
   .escenario--fdd .fdd__lecturas { margin-top: 2px; }
+  /* C9 · A9: la lista de lecturas, en línea y con los nombres cortos de la
+     leyenda (el largo en el título emergente): con N = 5 ocupaba cinco líneas
+     y no dejaba sitio a la línea del empate. */
+  .escenario--fdd .fdd__lecturas { flex-direction: row; flex-wrap: wrap; column-gap: 18px; row-gap: 0; }
   .escenario--fdd #fdd { gap: 8px; }
   .escenario--fdd #panel-frases { gap: 8px; }
   .escenario--fdd .frase { line-height: 1.12; }
@@ -599,6 +623,7 @@
     <div id="capa-rotulos"></div>
     <div id="rotulo-fijo"></div>
     <div id="leyenda-bosque" hidden></div>
+    <div id="tarjeta-arbol" hidden></div>
   </div>
   <aside id="panel">
     <h1 id="panel-titulo">—</h1>

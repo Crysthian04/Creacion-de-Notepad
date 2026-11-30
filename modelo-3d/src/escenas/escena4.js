@@ -12,6 +12,11 @@
 
 import * as THREE from 'three';
 import { crearBosque } from './bosque.js';
+import { crearAbetos } from './abetos.js';
+import { crearPaisaje } from './paisaje.js';
+import { PLANO } from '../datos/plano.js';
+import { BOSQUE_MODELO, ESCALA_BANCO } from '../datos/bosqueModelo.js';
+import { estructuraArboles } from '../datos/fdd.js';
 import { fusionar, cajaEn } from '../app/fusionar.js';
 
 const R_TUBO = 0.075;
@@ -62,6 +67,22 @@ function curva(puntos, tension = 0.4) {
  * bordillo, y el rótulo fijo dice en cada paso que es otra máquina.
  */
 const SITIO_BANCO = new THREE.Vector3(6.3, 0, 8);
+/** La cara de atrás del bastidor (su travesaño, 0,22 de grueso, en z = −1,6). */
+const FONDO_BANCO = -1.6 - 0.11;
+
+/**
+ * C9 · A: el hueco del edificio en el suelo del bosque, en coordenadas locales
+ * de la escena 4. Sale del plano (el edificio está centrado en el origen, a
+ * 0,195 u/m) y del sitio del banco: no hay coordenadas a mano.
+ */
+function huecoDelEdificio() {
+  const E = PLANO.exterior, u = PLANO.meta.unidadesPorMetro;
+  const m = BOSQUE_MODELO.margenEdificioM * ESCALA_BANCO;
+  return {
+    x0: -E.largo.m / 2 * u - SITIO_BANCO.x - m, x1: E.largo.m / 2 * u - SITIO_BANCO.x + m,
+    z0: -E.fondo.m / 2 * u - SITIO_BANCO.z - m, z1: E.fondo.m / 2 * u - SITIO_BANCO.z + m,
+  };
+}
 
 export function crearEscena4() {
   const raiz = new THREE.Group();
@@ -293,10 +314,16 @@ export function crearEscena4() {
     compresor:   SITIO.compresor.clone().add(new THREE.Vector3(0, 0.62, 0)),
     condensador: SITIO.condensador.clone().add(new THREE.Vector3(0, 0.62, 0.25)),
     evaporador:  new THREE.Vector3(SITIO.evaporador.x, 0.07, 1.3),
-    // El bosque, en el suelo delante de la válvula, en grada.
-    bosque:      new THREE.Vector3(2.35, 0.02, 3.3),
   });
   raiz.add(bosque.raiz);
+
+  // C9 · A: el bosque del modelo, detrás de la máquina, y su paisaje.
+  const hueco = huecoDelEdificio();
+  const abetos = crearAbetos({ arboles: estructuraArboles(), fondo: FONDO_BANCO, hueco });
+  raiz.add(abetos.raiz);
+  const paisaje = crearPaisaje({ fondo: FONDO_BANCO, hueco, zonaBosque: abetos.info().zona });
+  raiz.add(paisaje.raiz);
+  const centroBosque = abetos.caja.getCenter(new THREE.Vector3()).setY(0);
   let suciedad = 0;          // 0 = limpio, 1 = serpentín tapado
 
   // Las anclas se proyectan en coordenadas de MUNDO, así que llevan el
@@ -309,17 +336,18 @@ export function crearEscena4() {
     valvula:     new THREE.Vector3(2.7, 0.62, 0),
     agua:        new THREE.Vector3(2.9, -2.75, 0),
     banco:       new THREE.Vector3(-3.9, 3.1, -1.6),
-    // C7 · E: la leyenda del bosque y la de las barras.
-    // La esquina de atrás del bosque (izquierda, arriba de la grada): así la
-    // leyenda cabe entre el bosque y el rótulo fijo sin subir a la máquina.
-    bosque:      new THREE.Vector3(1.0, 0.3, 3.4),
     barras:      new THREE.Vector3(-2.7, 1.35, 0),
+    // C9 · A7: el centro del bosque del modelo, y el punto que mira la cámara
+    // que lo enseña: entre la máquina y ese centro, cerca del suelo, para que
+    // entren la máquina, el bosque entero y el cielo.
+    bosque:      centroBosque.clone(),
+    bosqueVista: centroBosque.clone().multiplyScalar(0.4).setY(1),
   }).map(([k, v]) => [k, v.add(SITIO_BANCO)]));
 
   const _v = new THREE.Vector3(), _d = new THREE.Vector3();
 
   return {
-    raiz, anclas, sensores, ventiladores, bosque,
+    raiz, anclas, sensores, ventiladores, bosque, abetos, paisaje,
 
     /**
      * Dónde cae un componente en la pantalla, en píxeles del lienzo. Con el 3D
@@ -329,7 +357,7 @@ export function crearEscena4() {
     zona(id, camara, ancho, alto) {
       // C7 · E: el bosque, para que su leyenda no se le ponga encima.
       if (id === 'bosque') {
-        const caja = new THREE.Box3().setFromObject(bosque.raiz.children[0]);
+        const caja = abetos.caja.clone().translate(SITIO_BANCO);
         if (caja.isEmpty()) return null;
         let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
         for (let i = 0; i < 8; i++) {
@@ -366,6 +394,8 @@ export function crearEscena4() {
       mats.banco.color.set(tema.metalOscuro);
       mats.suelo.color.set(tema.suelo);
       bosque.aplicarTema(tema);
+      abetos.aplicarTema(tema);
+      paisaje.aplicarTema(tema);
       for (const k of Object.keys(sensores)) {
         const m = sensores[k];
         m.material.color.set(m.userData.encendido ? tema.alarma : tema.textoTenue);
@@ -447,6 +477,7 @@ export function crearEscena4() {
     },
 
     actualizar(t, animar) {
+      paisaje.actualizar(t, animar);
       if (!animar) return;
       // Los ventiladores del condensador van MÁS LENTOS cuando está sucio: es
       // parte de la falla (menos caudal de aire), no un adorno.

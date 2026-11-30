@@ -9,6 +9,7 @@ import { EQUIPOS, CRITICIDAD, MODOS_F1 } from './equipos.js';
 import { ANTES, DESPUES, TRAZABILIDAD } from './respuesta.js';
 import { CICLO_RF01, BALANCE_RF01, COMPONENTES_RF01, SUPUESTOS_RF01, METODO_RF01,
          FDD_CIFRAS, AVISO_ENFRIADORA, num, numMil } from './cifras.js';
+import { PAISAJE } from './bosqueModelo.js';
 
 const P = CICLO_RF01.puntos;
 
@@ -97,23 +98,41 @@ function pasosFDD() {
     { camara: 'fdd_general',
       dice: ['Está en un banco de pruebas simulado, no en el local: el rótulo lo dice.',
              'Los residuos de una máquina sana son ruido puro.'] });
+  // C9 · A7: el bosque del modelo, antes de la primera lectura. La cámara se
+  // aleja y sube hasta que se ve entero detrás de la máquina. Todavía no hay
+  // lectura: los abetos están en gris verdoso. El cielo da una vuelta entera
+  // (día, atardecer, noche con aurora, amanecer) en lo que dura el paso; no
+  // tiene nada que ver con la máquina. Su tiempo sale de la escena 3.
+  mete('sano_nominal', 'bosque', 'El bosque del modelo',
+    ['Detrás de la máquina, 100 abetos: cada uno es un árbol de decisión del modelo.',
+     'Su altura es su número de nodos; en cada lectura, cada árbol vota una avería y se pinta de ese color.'],
+    { camara: hacia('bosqueVista', [0.0, 0.3, 1], 52), segundos: 15, cicloCielo: 15,
+      sellos: ['calculadoMotor'], protege: [],
+      dice: ['El paisaje es ilustrativo: el bosque representa el modelo, no un lugar.'] });
   mete('sano_nominal', 'lectura', 'Una lectura, y una avería que no existe',
-    ['Cuatro residuos se salen de su banda solo por el ruido.',
-     'El bosque los lee como una firma de avería.'],
+    // C9 · A9: en esta lectura los votos empatan (33 y 33) y la tarjeta lleva
+    // la línea del empate: la segunda frase pasa a lo que se dice de viva voz.
+    ['Cuatro residuos se salen de su banda solo por el ruido.'],
     { camara: 'fdd_general',
-      dice: ['Esto es una lectura, no un diagnóstico: lo dice la propia tarjeta.'] });
+      dice: ['El bosque los lee como una firma de avería.',
+             'Esto es una lectura, no un diagnóstico: lo dice la propia tarjeta.'] });
   // En los pasos de persistencia y de veredicto la tarjeta del modelo lleva
   // además la lista de las N lecturas, que con N = 5 son cinco líneas. Ahí el
   // panel admite UNA frase; la otra se dice de viva voz.
+  // C9 · A9: en las lecturas de este caso hay un empate de votos y la tarjeta
+  // lleva su línea; la frase, que repite lo que dicen el título y la tarjeta
+  // («Sin diagnóstico · las N lecturas discrepan»), pasa a la voz.
   mete('sano_nominal', 'persistencia', '{N} lecturas no se ponen de acuerdo',
-    ['Las {N} lecturas discrepan, así que no se emite diagnóstico.'],
+    [],
     { camara: 'fdd_general', N: true,
-      dice: ['Se repite la lectura en el mismo punto: solo cambia el ruido.',`En el informe, exigir tres lecturas baja la falsa alarma de ${dec('falsa_alarma_1', 2)} a ${dec('falsa_alarma_3', 2)}.`,
+      dice: ['Las {N} lecturas discrepan, así que no se emite diagnóstico.',
+             'Se repite la lectura en el mismo punto: solo cambia el ruido.',`En el informe, exigir tres lecturas baja la falsa alarma de ${dec('falsa_alarma_1', 2)} a ${dec('falsa_alarma_3', 2)}.`,
               'Esa cifra es de la variante con pesos por clase (tabla I.4).'] });
   mete('sano_nominal', 'veredicto', 'Callar es la respuesta correcta',
-    ['Una sola lectura habría mandado a alguien a la azotea sin motivo.'],
+    [],
     { camara: 'fdd_general',
-      dice: ['No se emitió ninguna orden de trabajo.',
+      dice: ['Una sola lectura habría mandado a alguien a la azotea sin motivo.',
+             'No se emitió ninguna orden de trabajo.',
               'Para esto existe la persistencia.'] });
 
   // --- W · condensador sucio ----------------------------------------------
@@ -167,7 +186,10 @@ function pasosFDD() {
       dice: ['Unas dicen «sano» y otras «condensador sucio».'] });
   mete('incipiente_con_ruido', 'veredicto', 'Lo que cuesta el ruido',
     [`En la malla, con ruido se acierta ${dec('malla_con_ruido')} y sin ruido ${dec('malla_limpia')}.`],
-    { camara: 'fdd_condensador',
+    // C9 · A: plano general. Sus lecturas reparten votos entre ocho clases, la
+    // leyenda del bosque sale de tres filas, y con el plano del condensador
+    // le tapaba un 8 % al compresor. No hay anillo que encuadrar: no se emite.
+    { camara: 'fdd_general',
       dice: ['El método ve las averías desarrolladas, no las que nacen.',`A severidad baja, la detección es ${dec('deteccion_incip', 3)} y el diagnóstico ${dec('diagnostico_incip', 3)}.`] });
 
   // --- T · fuera del dominio ----------------------------------------------
@@ -791,17 +813,23 @@ export const ESCENAS = [
     pasos: pasosLocal(),
   },
   {
-    n: 3, usaPlano: false, titulo: 'Antes y después', corto: 'Respuesta', duracion: '2:20', luz: 'dia',
+    // C9 · A7: 15 s pasan a la escena 4 (el paso «El bosque del modelo").
+    n: 3, usaPlano: false, titulo: 'Antes y después', corto: 'Respuesta', duracion: '2:05', luz: 'dia',
     pasos: [pasoDondePasa(), ...pasosRespuesta()],
   },
   {
-    n: 4, usaPlano: false, titulo: 'FDD en vivo', corto: 'FDD', duracion: '3:20', luz: 'dia',
+    n: 4, usaPlano: false, titulo: 'FDD en vivo', corto: 'FDD', duracion: '3:35', luz: 'dia',
     // OTRA MÁQUINA. El rótulo fijo lo dice en cada paso, sin excepción.
-    rotuloFijo: { texto: AVISO_ENFRIADORA, origen: 'simulado' },
+    // C9 · A12: y, solo en 3D, que el paisaje es ilustrativo.
+    rotuloFijo: { texto: AVISO_ENFRIADORA, origen: 'simulado',
+                  extra3d: { texto: PAISAJE.texto, origen: 'ilustrativo' } },
     // El edificio se ve al fondo, entero y atenuado, en TODOS los pasos de la
     // enfriadora: el banco está a su lado, fuera, separado por un bordillo.
+    // C9 · A: sin calles ni estacionamiento (el bosque y su nieve ocupan ese
+    // sitio) y con la luz de invierno del paisaje.
     pasos: [pasoQueMedirAqui(), ...pasosFDD().map(p => ({
-      ...p, muestra: { ...p.muestra, edificio: { corte: 0, atenuado: true, torres: false } } }))],
+      ...p, luz: 'invierno',
+      muestra: { ...p.muestra, edificio: { corte: 0, atenuado: true, torres: false, entorno: false } } }))],
   },
 ];
 

@@ -53,9 +53,12 @@ const bloques = [];
 for (const e of ESCENAS) {
   const delRecorrido = e.pasos.filter(p => !p.reserva);
   const reserva = e.pasos.filter(p => p.reserva);
-  const pesos = delRecorrido.map(peso);
+  // C9 · A7: un paso puede traer su tiempo (`segundos`); el resto de la
+  // escena se reparte por pesos entre los demás.
+  const fijos = delRecorrido.reduce((a, p) => a + (p.segundos || 0), 0);
+  const pesos = delRecorrido.map(p => (p.segundos ? 0 : peso(p)));
   const suma = pesos.reduce((a, b) => a + b, 0) || 1;
-  const segundos = pesos.map(w => aSeg(e.duracion) * w / suma);
+  const segundos = delRecorrido.map((p, i) => p.segundos || (aSeg(e.duracion) - fijos) * pesos[i] / suma);
   bloques.push(`\n## ${e.n === 0 ? e.titulo : `Escena ${e.n} · ${e.titulo}`}\n\n` +
     `**Desde ${aMin(reloj)}**, ${e.duracion} en total, ${delRecorrido.length} ` +
     `paso${delRecorrido.length === 1 ? '' : 's'}` +

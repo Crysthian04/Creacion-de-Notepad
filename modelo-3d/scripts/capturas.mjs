@@ -960,7 +960,85 @@ if (!await destino(pg => pg.keyboard.press('ArrowLeft'))) {
   informe.presentacion.faseAlEntrar = fases;
   await pg.close();
 }
+// C9 · A: el paso «El bosque del modelo» a otras horas del ciclo (el ciclo
+// solo corre en ese paso), y la tarjeta de un abeto en un paso de lectura.
+{
+  const pg = await nuevaPagina({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+  await pg.goto(ARCHIVO);
+  await pg.waitForFunction(() => window.__modelo && window.__modelo.listo, null, { timeout: 60000 });
+  const iB = await pg.evaluate(() => { const M = window.__modelo; M.animar(false);
+    const i = M.lista.findIndex(x => x.paso && x.paso.fase === 'bosque'); M.irAPaso(i); return i; });
+  informe.bosque = { horas: {} };
+  for (const [nombre, f] of [['atardecer', 0.49], ['noche', 0.75], ['amanecer', 1.01]]) {
+    await pg.evaluate(f => window.__modelo.cielo(f), f);
+    await pg.waitForTimeout(500);
+    await pg.screenshot({ path: r(`capturas/${COMPUERTA}-e4-bosque-${nombre}.png`) });
+    informe.bosque.horas[nombre] = await pg.evaluate(() => { const c = window.__modelo.cielo();
+      return { fase: c.fase, noche: c.noche, aurora: c.aurora }; });
+  }
+  await pg.evaluate(() => window.__modelo.cielo(null));
+  const iL = await pg.evaluate(() => window.__modelo.lista.findIndex(x => x.paso && x.paso.fase === 'lectura'));
+  await pg.evaluate(i => window.__modelo.irAPaso(i), iL);
+  await pg.waitForTimeout(600);
+  const tj = await pg.evaluate(() => window.__modelo.tarjetaArbol(36));
+  await pg.mouse.move(tj.x, tj.y);
+  await pg.waitForTimeout(250);
+  informe.bosque.tarjeta = await pg.evaluate(() => {
+    const tj = document.querySelector('#tarjeta-arbol'), a = tj.getBoundingClientRect();
+    const choca = s => { const b = document.querySelector(s).getBoundingClientRect();
+      return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom; };
+    return { texto: tj.textContent, visible: !tj.hidden, tapa: ['#barra', '#panel', '#franja'].filter(choca) };
+  });
+  if (!informe.bosque.tarjeta.visible) informe.presentacion.fallos.push('la tarjeta del abeto no sale al pasar el ratón');
+  if (informe.bosque.tarjeta.tapa.length) informe.presentacion.fallos.push('la tarjeta del abeto se mete en ' + informe.bosque.tarjeta.tapa.join(', '));
+  await pg.screenshot({ path: r(`capturas/${COMPUERTA}-e4-tarjeta-abeto.png`) });
+  informe.bosque.abetos = await pg.evaluate(() => { const a = window.__modelo.abetos();
+    return { n: a.n, nMin: Math.min(...a.nodos), nMax: Math.max(...a.nodos),
+             hMin: Math.min(...a.alturas), hMax: Math.max(...a.alturas) }; });
+  await pg.close();
+}
 await navegador.close();
+
+// C9 · A6: la paleta de las clases, medida con CIEDE2000 en los dos temas.
+{
+  const { TEMAS } = await import('../src/datos/tema.js');
+  const lab = h => {
+    const f = c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+    const [R, G, B] = [1, 3, 5].map(i => f(parseInt(h.slice(i, i + 2), 16) / 255));
+    const X = (0.4124 * R + 0.3576 * G + 0.1805 * B) / 0.95047, Y = 0.2126 * R + 0.7152 * G + 0.0722 * B,
+          Z = (0.0193 * R + 0.1192 * G + 0.9505 * B) / 1.08883;
+    const g = v => (v > 0.008856 ? Math.cbrt(v) : 7.787 * v + 16 / 116);
+    return [116 * g(Y) - 16, 500 * (g(X) - g(Y)), 200 * (g(Y) - g(Z))];
+  };
+  const rad = Math.PI / 180;
+  const de = (a, b) => {
+    const [L1, a1, b1] = a, [L2, a2, b2] = b;
+    const C1 = Math.hypot(a1, b1), C2 = Math.hypot(a2, b2), Cm = (C1 + C2) / 2;
+    const G = 0.5 * (1 - Math.sqrt(Cm ** 7 / (Cm ** 7 + 25 ** 7)));
+    const a1p = (1 + G) * a1, a2p = (1 + G) * a2, C1p = Math.hypot(a1p, b1), C2p = Math.hypot(a2p, b2);
+    const h1 = (Math.atan2(b1, a1p) / rad + 360) % 360, h2 = (Math.atan2(b2, a2p) / rad + 360) % 360;
+    let dh = h2 - h1; if (C1p * C2p === 0) dh = 0; else if (dh > 180) dh -= 360; else if (dh < -180) dh += 360;
+    const dL = L2 - L1, dC = C2p - C1p, dH = 2 * Math.sqrt(C1p * C2p) * Math.sin(dh * rad / 2);
+    const Lm = (L1 + L2) / 2, Cmp = (C1p + C2p) / 2;
+    const hm = Math.abs(h1 - h2) <= 180 ? (h1 + h2) / 2 : (h1 + h2 + 360) / 2;
+    const T = 1 - 0.17 * Math.cos((hm - 30) * rad) + 0.24 * Math.cos(2 * hm * rad) + 0.32 * Math.cos((3 * hm + 6) * rad) - 0.2 * Math.cos((4 * hm - 63) * rad);
+    const Sl = 1 + 0.015 * (Lm - 50) ** 2 / Math.sqrt(20 + (Lm - 50) ** 2), Sc = 1 + 0.045 * Cmp, Sh = 1 + 0.015 * Cmp * T;
+    const Rt = -2 * Math.sqrt(Cmp ** 7 / (Cmp ** 7 + 25 ** 7)) * Math.sin(60 * Math.exp(-(((hm - 275) / 25) ** 2)) * rad);
+    return Math.sqrt((dL / Sl) ** 2 + (dC / Sc) ** 2 + (dH / Sh) ** 2 + Rt * (dC / Sc) * (dH / Sh));
+  };
+  informe.paleta = {};
+  for (const [nombre, T] of Object.entries(TEMAS)) {
+    const cl = { ...T.clases, 'sin lectura': T.arbolSinLectura };
+    const pares = [];
+    const ks = Object.keys(cl);
+    for (let i = 0; i < ks.length; i++) for (let j = i + 1; j < ks.length; j++)
+      pares.push([de(lab(cl[ks[i]]), lab(cl[ks[j]])), ks[i], ks[j]]);
+    pares.sort((a, b) => a[0] - b[0]);
+    const contraFondo = ks.map(k => [de(lab(cl[k]), lab(T.panel)), k]).sort((a, b) => a[0] - b[0]);
+    informe.paleta[nombre] = { peores: pares.slice(0, 3), sanoCarga: de(lab(cl.sano), lab(cl.carga_baja)),
+                               fondo: contraFondo[0], verde: T.clases.sano, carga: T.clases.carga_baja };
+  }
+}
 
 // --- informe ---------------------------------------------------------------
 const bytes = (await readFile(r('Modelo3D_KFC_GrupoA.html'))).length;
@@ -973,6 +1051,7 @@ const tapados = informe.tamanos.flatMap(t =>
   (t.tapados || []).map(c => ({ ...c, paso: t.paso, tema: t.tema })));
 const minimoGlobal = Math.min(...informe.tamanos.filter(t => t.minimo).map(t => t.minimo));
 const com = x => String(x).replace('.', ',');
+const numMil0 = v => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, '\u2009');
 
 const fichasMal = (informe.fichas || []).filter(f => f.fuera.length);
 const F = informe.ficha || {};
@@ -1160,6 +1239,23 @@ ${informe.plano.avisos.map(a => '- ' + a).join('\n')}
   el segundo avanza ${informe.presentacion.visitaConPausa ? informe.presentacion.visitaConPausa.segundo : '?'} paso.
 - La portada en el iframe se mide en \`prueba-iframe\` con marcas de tiempo
   del propio modelo (ver su salida).
+
+## El bosque del modelo (C9 · A)
+
+- Abetos: ${informe.bosque.abetos.n} (uno por árbol del modelo), de ${numMil0(informe.bosque.abetos.nMin)} a
+  ${numMil0(informe.bosque.abetos.nMax)} nodos; altura de ${com(informe.bosque.abetos.hMin.toFixed(2))} a
+  ${com(informe.bosque.abetos.hMax.toFixed(2))} unidades (proporcional a los nodos).
+- El ciclo del cielo, en el paso «El bosque del modelo»:
+${Object.entries(informe.bosque.horas).map(([k, v]) => `  - ${k}: fase ${com(v.fase.toFixed(2))}, noche ${com(v.noche.toFixed(2))}, aurora ${v.aurora ? 'sí' : 'no'} (\`${COMPUERTA}-e4-bosque-${k}.png\`)`).join('\n')}
+- Tarjeta de un abeto al pasar el ratón: «${informe.bosque.tarjeta.texto}» (\`${COMPUERTA}-e4-tarjeta-abeto.png\`).
+
+### Paleta de las clases (CIEDE2000)
+
+| tema | par más cercano | 2.º | 3.º | sano / carga baja | contra el panel |
+|---|---|---|---|---|---|
+${Object.entries(informe.paleta).map(([n, P]) => `| ${n} | ${P.peores.map(x => `${x[1]} / ${x[2]}: ${com(x[0].toFixed(1))}`).join(' | ')} | ${com(P.sanoCarga.toFixed(1))} | ${P.fondo[1]}: ${com(P.fondo[0].toFixed(1))} |`).join('\n')}
+
+Sano es ${informe.paleta.claro.verde} (verde de abeto) y carga baja ${informe.paleta.claro.carga} (terracota).
 
 ## Errores de consola
 

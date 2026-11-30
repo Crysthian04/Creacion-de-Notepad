@@ -101,8 +101,9 @@ await irA('q', 3);
 // 14 y no 13: en C5b la escena 4 gana el paso que sitúa en el local lo que el
 // plan propone medir, antes de enseñar la máquina simulada. El paso de reserva
 // (el caso Y) sigue sin contar, que es lo que comprueba esta línea.
+// C9 · A7: 15, con «El bosque del modelo».
 comprobar('la cuenta de pasos no incluye los de reserva',
-          /paso 5 de 14/.test(await texto('#franja-partes')),
+          /paso 5 de 15/.test(await texto('#franja-partes')),
           await texto('#franja-partes'));
 await irA('y');
 comprobar('un paso de reserva se rotula como tal',
@@ -123,39 +124,85 @@ comprobar('hay un anillo señalando', marcas.anillos.length === 1, JSON.stringif
 comprobar('el anillo es verde porque acertó', marcas.acierta === true);
 comprobar('ningún componente se pinta de ámbar', marcas.enAmbar === 0);
 
-console.log('\n5. El bosque y las barras (C7 · E4): en cada paso de los cinco casos, y con R');
+console.log('\n5. El bosque del modelo y las barras (C9 · A): en cada paso de los cinco casos, y con R');
+// Recorrido de CADA árbol escrito aquí otra vez, a partir de la descripción
+// del motor 1.0.1, sin usar el código del modelo: si el modelo se equivocara,
+// esta copia no se equivocaría igual.
+await p.evaluate(() => {
+  window.__votoArbol = (residuos) => {
+    const MO = FDD_DATOS.modelo, nC = MO.clases.length;
+    const x = MO.columnas_entrada.map(c => Math.fround(residuos[c]));
+    return MO.arboles.map(a => {
+      let n = 0;
+      while (a.izq[n] !== -1) n = (x[a.feature[n]] <= a.umbral[n]) ? a.izq[n] : a.der[n];
+      const h = a.hoja[n];
+      if (a.tipo_hoja[h] === 1) return a.clase_pura[h];
+      const v = a.impuras.find(e => e.h === h).v;
+      let m = 0; for (let k = 1; k < nC; k++) if (v[k] > v[m]) m = k;
+      return m;
+    });
+  };
+});
 /**
- * Compara, en el paso que está en pantalla, el color de cada árbol con el voto
- * del MOTOR (recalculado aquí con la API pública) y la altura de cada barra con
- * su residuo; y los valores que enseña el panel con esos mismos residuos.
+ * En el paso que está en pantalla, para la lectura a la vista: el voto de cada
+ * árbol (recorrido aquí), que su color sea el de ese voto, que la suma por
+ * clase sea EXACTAMENTE el `votos` del motor, que las casillas del panel sean
+ * esas, y las barras y el panel como antes.
  */
-const revisarBosque = () => p.evaluate(() => {
+const revisarBosque = (k = 0) => p.evaluate((k) => {
   const M = window.__modelo;
   const e = M.lista[M.estado.i];
   const paso = e.paso;
-  const info = M.bosque();
+  const info = M.bosque(), ab = M.abetos();
   const pal = M.paleta();
   const fallos = [];
-  const conLectura = !['falla', 'rechazo'].includes(paso.fase);
+  const conLectura = !['falla', 'rechazo', 'bosque'].includes(paso.fase);
   if (!conLectura) {
-    if (info.arboles !== null) fallos.push('sin lectura pero hay votos');
-    if (info.colores.some(c => c !== pal.sinLectura.toLowerCase())) fallos.push('sin lectura pero hay árboles de color');
+    if (ab.votos !== null) fallos.push('sin lectura pero hay votos');
+    if (ab.colores.some(c => c !== pal.sinLectura.toLowerCase())) fallos.push('sin lectura pero hay abetos de color');
     if (info.barras.some(b => b.alto > 0.001)) fallos.push('sin lectura pero hay barras');
-    return { fallos, arboles: 0, barras: 0, panel: 0 };
+    return { fallos, arboles: 0, barras: 0, panel: 0, sumas: 0 };
   }
   const ruido = paso.ruidoAlterna ? M.estado.ruido : true;
   const esc = FDD_ESCENARIOS.find(x => x.id === paso.caso);
   const sim = FDD.simular(esc.entradas);
-  const d = FDD.diagnosticar(sim, { ruido }).diagnostico;
+  const dg = FDD.diagnosticar(sim, { ruido });
+  const d = dg.diagnostico;
   const clases = FDD_DATOS.modelo.clases;
-  // El árbol i lleva la clase que le toca en el orden de las casillas.
-  const esperado = [];
-  d.votos.forEach((n, k) => { for (let j = 0; j < n; j++) esperado.push(clases[k]); });
+  // La lectura a la vista: la k de diagnosticarN en los pasos con N y ruido;
+  // si no, la del panel.
+  let votosMotor = d.votos, residuos = dg.residuos;
+  const conN = ['persistencia', 'veredicto'].includes(paso.fase) && ruido;
+  if (conN) {
+    const pN = FDD.diagnosticarN(sim, {}, M.estado.N);
+    votosMotor = pN.lecturas[k].votos;
+    residuos = FDD.simular({ ...esc.entradas, semilla: pN.lecturas[k].realizacion }).residuosMapa;
+  }
+  const porArbol = window.__votoArbol(residuos);
+  const suma = new Array(clases.length).fill(0);
+  porArbol.forEach(c => suma[c]++);
+  let sumas = 0;
+  if (suma.some((n, i) => n !== votosMotor[i])) fallos.push(`la suma de los votos por árbol no es la del motor: ${suma} / ${votosMotor}`);
+  else sumas = 1;
   let arboles = 0;
-  esperado.forEach((cl, i) => {
-    if (info.colores[i] !== pal.clases[cl].toLowerCase()) fallos.push(`árbol ${i}: ${info.colores[i]} y el motor vota ${cl}`);
+  porArbol.forEach((c, i) => {
+    if (ab.colores[i] !== pal.clases[clases[c]].toLowerCase()) fallos.push(`abeto ${i + 1}: ${ab.colores[i]} y vota ${clases[c]}`);
+    else if (ab.votos[i] !== c) fallos.push(`abeto ${i + 1}: el modelo dice ${ab.votos[i]} y el recorrido ${c}`);
     else arboles++;
   });
+  if (M.lecturasArboles().some(l => l.ordenados)) fallos.push('el bosque cayó a «ordenados por clase»');
+  // Las 100 casillas: las de esta lectura, cada una del color de su clase.
+  const cas = [...document.querySelectorAll('#fdd-modelo .fdd__voto')];
+  const cuenta = new Array(clases.length).fill(0);
+  cas.forEach(c => { const i = clases.indexOf(c.dataset.clase); cuenta[i]++;
+    if (getComputedStyle(c).backgroundColor !== (() => { const h = pal.clases[c.dataset.clase];
+      return `rgb(${parseInt(h.slice(1, 3), 16)}, ${parseInt(h.slice(3, 5), 16)}, ${parseInt(h.slice(5, 7), 16)})`; })())
+      fallos.push('casilla de otro color: ' + c.dataset.clase); });
+  if (cas.length !== 100 || cuenta.some((n, i) => n !== votosMotor[i])) fallos.push(`casillas ${cuenta} y la lectura ${votosMotor}`);
+  // El empate: se avisa si y solo si los votos más altos empatan.
+  const max = Math.max(...votosMotor), empata = votosMotor.filter(v => v === max).length > 1;
+  const linea = document.querySelector('#fdd-modelo .fdd__empate');
+  if (!linea || linea.hidden === empata) fallos.push(`empate ${empata} y la línea ${linea && !linea.hidden}`);
   let barras = 0;
   for (const b of info.barras) {
     const r = sim.residuos.find(x => x.clave === b.clave);
@@ -171,17 +218,17 @@ const revisarBosque = () => p.evaluate(() => {
     if (!r) { fallos.push('residuo del panel sin pareja: ' + li.title.slice(0, 30)); continue; }
     const v = ruido ? r.con_ruido : r.sin_ruido;
     const txt = li.querySelector('.fdd__res-v').textContent
-      .replace(/[▲▼—✓\s\u202f\u00a0]/g, '').replace('−', '-').replace(/[A-Za-z%]+$/, '').replace(',', '.');
+      .replace(/[▲▼—✓\s  ]/g, '').replace('−', '-').replace(/[A-Za-z%]+$/, '').replace(',', '.');
     const b = info.barras.find(x => x.clave === r.clave);
     if (Math.abs(parseFloat(txt) - v) > 0.0006) fallos.push(`panel ${r.clave}: ${txt} y el motor ${v}`);
     else if (Math.abs(b.cociente - v / r.banda_p95) > 1e-9) fallos.push(`barra ${r.clave} no usa el valor del panel`);
     else panel++;
   }
-  return { fallos, arboles, barras, panel };
-});
+  return { fallos, arboles, barras, panel, sumas, empata };
+}, k);
 const pasos4 = await p.evaluate(() => window.__modelo.lista
   .map((x, i) => (x.escena.n === 4 && x.paso && x.paso.caso) ? i : -1).filter(i => i >= 0));
-let nArb = 0, nBar = 0, nPan = 0, nPasos = 0;
+let nArb = 0, nBar = 0, nPan = 0, nPasos = 0, nSum = 0, nEmp = 0;
 const malos = [];
 for (const j of pasos4) {
   await p.evaluate(k => window.__modelo.irAPaso(k), j);
@@ -191,14 +238,14 @@ for (const j of pasos4) {
       const M = window.__modelo; return !!M.lista[M.estado.i].paso.ruidoAlterna; });
     if (conR && !alterna) continue;
     if (conR) { await p.keyboard.press('r'); await p.waitForTimeout(300); }
-    const r = await revisarBosque();
-    nPasos++; nArb += r.arboles; nBar += r.barras; nPan += r.panel;
+    const r = await revisarBosque(0);
+    nPasos++; nArb += r.arboles; nBar += r.barras; nPan += r.panel; nSum += r.sumas;
     if (r.fallos.length) malos.push(`paso ${j}${conR ? ' con R' : ''}: ${r.fallos.slice(0, 3).join(' | ')}`);
     if (conR) { await p.keyboard.press('r'); await p.waitForTimeout(250); }
   }
 }
-// C8 · C4: en los pasos con N lecturas, el bosque recorre las lecturas; se
-// comprueban los votos de CADA una contra diagnosticarN del motor.
+// C8 · C4 y C9 · A5: en los pasos con N lecturas, el bosque recorre las
+// lecturas; en CADA una, árbol por árbol.
 let nLect = 0;
 const malosLect = [];
 for (const j of pasos4) {
@@ -207,36 +254,105 @@ for (const j of pasos4) {
   const info = await p.evaluate(() => window.__modelo.verLectura(0));
   if (!info || info.n < 2) continue;
   for (let k = 0; k < info.n; k++) {
-    const r = await p.evaluate(k => {
-      const M = window.__modelo;
-      M.verLectura(k);
-      const paso = M.lista[M.estado.i].paso;
-      const esc = FDD_ESCENARIOS.find(x => x.id === paso.caso);
-      const sim = FDD.simular(esc.entradas);
-      const pN = FDD.diagnosticarN(sim, {}, M.estado.N);
-      const votos = pN.lecturas[k].votos, clases = FDD_DATOS.modelo.clases;
-      const esperado = [];
-      votos.forEach((n, c) => { for (let q = 0; q < n; q++) esperado.push(clases[c]); });
-      const info = M.bosque(), pal = M.paleta();
-      const mal = esperado.filter((cl, i) => info.colores[i] !== pal.clases[cl].toLowerCase()).length;
-      const titulo = document.querySelector('#leyenda-bosque .rotulo__titulo').textContent;
-      const vista = [...document.querySelectorAll('#fdd-modelo .fdd__lecturas li')]
-        .findIndex(li => li.classList.contains('fdd__lectura--vista'));
-      return { mal, titulo, vista, n: pN.lecturas.length };
-    }, k);
-    nLect++;
-    if (r.mal) malosLect.push(`paso ${j}, lectura ${k + 1}: ${r.mal} árboles de otro color`);
-    if (!r.titulo.includes(`lectura ${k + 1} de ${r.n}`)) malosLect.push(`paso ${j}: la leyenda dice «${r.titulo}»`);
-    if (r.vista !== k) malosLect.push(`paso ${j}, lectura ${k + 1}: el panel resalta la ${r.vista + 1}`);
+    await p.evaluate(k => window.__modelo.verLectura(k), k);
+    const r = await revisarBosque(k);
+    const extra = await p.evaluate(() => ({
+      titulo: document.querySelector('#leyenda-bosque .rotulo__titulo').textContent,
+      cual: (document.querySelector('#fdd-modelo .fdd__cual') || {}).textContent,
+      vista: [...document.querySelectorAll('#fdd-modelo .fdd__lecturas li')]
+        .findIndex(li => li.classList.contains('fdd__lectura--vista')) }));
+    nLect++; nSum += r.sumas; if (r.empata) nEmp++;
+    if (r.fallos.length) malosLect.push(`paso ${j}, lectura ${k + 1}: ${r.fallos.slice(0, 2).join(' | ')}`);
+    if (!extra.titulo.includes(`lectura ${k + 1} de ${info.n}`)) malosLect.push(`paso ${j}: la leyenda dice «${extra.titulo}»`);
+    if (extra.cual !== `lectura ${k + 1} de ${info.n}`) malosLect.push(`paso ${j}: las casillas dicen «${extra.cual}»`);
+    if (extra.vista !== k) malosLect.push(`paso ${j}, lectura ${k + 1}: el panel resalta la ${extra.vista + 1}`);
   }
   await p.evaluate(() => window.__modelo.verLectura(null));
 }
-comprobar(`cada lectura del recorrido: votos del motor, leyenda y lista del panel (${nLect} lecturas)`,
+comprobar(`cada lectura del recorrido, árbol por árbol: voto, color, casillas y leyenda (${nLect} lecturas)`,
           nLect > 0 && malosLect.length === 0, malosLect.slice(0, 3).join(' || '));
-comprobar(`árboles del color del voto del motor (${nArb} revisados en ${nPasos} pasos)`,
+comprobar(`la suma de los votos de los árboles es el «votos» del motor (${nSum} lecturas, ${nEmp} con empate)`,
+          nSum === nLect + nPasos - (await p.evaluate(() => window.__modelo.lista.filter(x => x.escena.n === 4 && x.paso &&
+            ['falla', 'rechazo', 'bosque'].includes(x.paso.fase)).length)) && malos.length === 0 && malosLect.length === 0,
+          `${nSum} de ${nLect} + pasos con lectura`);
+comprobar(`abetos del color de su propio voto (${nArb} revisados en ${nPasos} pasos)`,
           malos.length === 0 && nArb > 0, malos.slice(0, 3).join(' || '));
 comprobar(`barras a la altura de su residuo ÷ banda p95 (${nBar} revisadas)`, nBar > 0 && malos.length === 0);
 comprobar(`los residuos del panel son los de las barras (${nPan} revisados)`, nPan > 0 && malos.length === 0);
+
+console.log('\n6. El bosque: cuántos, qué altura, dónde (C9 · A1 a A4)');
+const ab = await p.evaluate(() => {
+  const M = window.__modelo, a = M.abetos();
+  const arboles = FDD_DATOS.modelo.arboles;
+  const k = a.alturas.map((h, i) => h / a.nodos[i]);
+  let dMin = Infinity;
+  for (let i = 0; i < a.n; i++) for (let j = i + 1; j < a.n; j++)
+    dMin = Math.min(dMin, Math.hypot(a.sitios[i][0] - a.sitios[j][0], a.sitios[i][1] - a.sitios[j][1]));
+  const fuera = a.sitios.filter(([x, z]) => x < a.zona.x0 || x > a.zona.x1 || z < a.zona.z0 || z > a.zona.z1).length;
+  const enHueco = a.sitios.filter(([x, z]) => x > a.hueco.x0 && x < a.hueco.x1 && z > a.hueco.z0 && z < a.hueco.z1).length;
+  const firma = a.sitios.reduce((s, [x, z], i) => s + (i + 1) * (x * 7.13 + z * 3.71), 0);
+  return { n: a.n, modelo: arboles.length, nodosBien: a.nodos.every((n, i) => n === arboles[i].izq.length),
+           kMin: Math.min(...k), kMax: Math.max(...k), nMin: Math.min(...a.nodos), nMax: Math.max(...a.nodos),
+           dMin, fuera, enHueco, firma, zona: a.zona };
+});
+comprobar('un abeto por árbol del modelo, ni uno más', ab.n === ab.modelo && ab.n === 100, `${ab.n} y ${ab.modelo}`);
+comprobar('cada abeto con los nodos de su árbol', ab.nodosBien, `${ab.nMin} a ${ab.nMax} nodos`);
+comprobar('altura proporcional a los nodos (altura ÷ nodos constante)', Math.abs(ab.kMax - ab.kMin) < 1e-9,
+          `${ab.kMin.toFixed(6)} a ${ab.kMax.toFixed(6)} u por nodo`);
+comprobar('todos dentro del claro, detrás de la máquina, y ninguno en el edificio', ab.fuera === 0 && ab.enHueco === 0 &&
+          ab.zona.z1 < 0, JSON.stringify(ab.zona));
+comprobar('separación mínima entre abetos (Poisson)', ab.dMin >= 3 - 1e-9, ab.dMin.toFixed(2) + ' u');
+// Semilla fija: el mismo reparto en otra carga.
+const p2 = await navegador.newPage({ viewport: { width: 1280, height: 720 } });
+await p2.goto(COPIA.url);
+await p2.waitForFunction(() => window.__modelo && window.__modelo.listo, null, { timeout: 60000 });
+const firma2 = await p2.evaluate(() => window.__modelo.abetos().sitios
+  .reduce((s, [x, z], i) => s + (i + 1) * (x * 7.13 + z * 3.71), 0));
+await p2.close();
+comprobar('semilla fija: el mismo bosque en otra carga', firma2 === ab.firma, `${ab.firma} / ${firma2}`);
+
+console.log('\n7. El paisaje y el cielo (C9 · A12)');
+const iB = await p.evaluate(() => window.__modelo.lista.findIndex(x => x.paso && x.paso.fase === 'bosque'));
+const iL = await p.evaluate(() => window.__modelo.lista.findIndex(x => x.paso && x.paso.fase === 'lectura'));
+comprobar('«El bosque del modelo» va justo antes de «Una lectura, y una avería que no existe»',
+          iB >= 0 && iL === iB + 1);
+await p.evaluate(k => { window.__modelo.animar(true); window.__modelo.irAPaso(k); }, iB);
+await p.waitForTimeout(2500);
+const cB = await p.evaluate(() => window.__modelo.cielo());
+comprobar('en «El bosque del modelo», con animaciones, el cielo da la vuelta', cB.ciclo && cB.f > 0.25 && cB.f < 1.25,
+          'fase ' + (cB.f && cB.f.toFixed(3)));
+await p.evaluate(() => window.__modelo.animar(false));
+await p.waitForTimeout(400);
+const cP = await p.evaluate(() => window.__modelo.cielo());
+comprobar('con A en pausa, día fijo', cP.f === 0.25 && cP.noche === 0, JSON.stringify({ f: cP.f, n: cP.noche }));
+await p.evaluate(k => { window.__modelo.animar(true); window.__modelo.irAPaso(k); }, iL);
+await p.waitForTimeout(1500);
+const cL = await p.evaluate(() => window.__modelo.cielo());
+comprobar('en los pasos de lectura, día fijo sin animar el cielo', !cL.ciclo && cL.fase === 0.25 && cL.noche === 0 && !cL.aurora,
+          JSON.stringify({ ciclo: cL.ciclo, fase: cL.fase }));
+await p.evaluate(() => window.__modelo.animar(false));
+comprobar('la nevada no cae sobre la máquina (solo detrás del bastidor)', cL.coposZMax < -1.71, cL.coposZMax.toFixed(2));
+comprobar('la nieve del suelo empieza en el borde del bosque, no en el banco', cL.sueloDesde < -1.71, cL.sueloDesde.toFixed(2));
+const rotulo = await texto('#rotulo-fijo');
+const vistoP = await p.evaluate(() => getComputedStyle(document.querySelector('#rotulo-fijo')).display !== 'none');
+comprobar('el rótulo del paisaje dice que es ilustrativo, con su sello', vistoP && rotulo.includes(cL.texto) && /Ilustrativo/.test(rotulo));
+
+console.log('\n8. La tarjeta de un abeto (C9 · A8)');
+// Se apunta al abeto 37; si otro lo tapa, la tarjeta es la del que está
+// delante, y se comprueba con SUS datos.
+const tj = await p.evaluate(() => {
+  const M = window.__modelo, r = M.tarjetaArbol(36);
+  const m = r.texto && r.texto.match(/^Árbol (\d+) de 100 · /);
+  const i = m ? +m[1] - 1 : -1, a = M.abetos();
+  return { ...r, i, nodos: a.nodos[i], clase: a.clases ? a.clases[i] : null };
+});
+const nombreDe = await p.evaluate(c => (window.__modelo.nombreClase ? window.__modelo.nombreClase(c) : null), tj.clase);
+comprobar('al pasar el ratón: «Árbol k de 100 · n nodos · profundidad 16 · vota: … (lectura 1 de 1)», con los datos de ese abeto',
+          !!tj.texto && tj.i >= 0 &&
+          new RegExp(`^Árbol ${tj.i + 1} de 100 · ${String(tj.nodos).replace(/\B(?=(\d{3})+(?!\d))/g, '\u2009')} nodos · ` +
+                     `profundidad 16 · vota: ${nombreDe} \\(lectura 1 de 1\\)$`).test(tj.texto),
+          tj.texto);
+comprobar('la tarjeta mide 24 px o más a 1280 × 720', tj.tam >= 23.95, tj.tam.toFixed(1) + ' px');
 
 console.log('\nerrores de consola: ' + (errores.length || 'ninguno'));
 if (errores.length) fallos += errores.length;

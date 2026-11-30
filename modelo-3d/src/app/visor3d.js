@@ -3,7 +3,7 @@
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { LUZ } from '../datos/tema.js';
+import { LUZ, luzDe } from '../datos/tema.js';
 
 export function hayWebGL() {
   try {
@@ -68,13 +68,15 @@ export function crearVisor(lienzo, { alPerderContexto } = {}) {
     const d = g.createLinearGradient(0, 0, 0, lienzoFondo.height);
     // De noche el entorno también es de noche: con el fondo claro del tema, la
     // escena «antes» quedaba con las cámaras negras sobre un cielo de día.
-    const arriba = L.nocturna ? L.cielo : (tema.fondo3dAlto || tema.fondo3d);
-    const abajo = L.nocturna ? L.suelo : (tema.fondo3dBajo || tema.fondo3d);
+    // C9 · A12: el paisaje de la escena 4 trae su propio cielo de invierno.
+    const arriba = L.propio ? L.cieloAlto : L.nocturna ? L.cielo : (tema.fondo3dAlto || tema.fondo3d);
+    const abajo = L.propio ? L.horizonte : L.nocturna ? L.suelo : (tema.fondo3dBajo || tema.fondo3d);
     // El degradado llega al tono de abajo antes del horizonte (que según la
     // cámara cae entre el 25 % y el 40 % del alto): así el borde del suelo no
-    // se recorta contra un cielo de otro color y no se ve la línea.
+    // se recorta contra un cielo de otro color y no se ve la línea. El cielo de
+    // invierno baja más despacio: lo tapan las montañas y el bosque.
     d.addColorStop(0, arriba);
-    d.addColorStop(0.3, abajo);
+    d.addColorStop(L.propio ? 0.55 : 0.3, abajo);
     d.addColorStop(1, abajo);
     g.fillStyle = d;
     g.fillRect(0, 0, lienzoFondo.width, lienzoFondo.height);
@@ -94,7 +96,7 @@ export function crearVisor(lienzo, { alPerderContexto } = {}) {
   function aplicarLuz(nombre, tema) {
     momento = nombre;
     ultimaNoche = -1;      // el ciclo de la Apertura vuelve a pintar su cielo
-    const L = LUZ[nombre] || LUZ.dia;
+    const L = luzDe(nombre, tema);
     hemi.color.set(L.cielo);
     hemi.groundColor.set(L.suelo);
     hemi.intensity = L.hemi;
@@ -103,8 +105,10 @@ export function crearVisor(lienzo, { alPerderContexto } = {}) {
     sol.position.set(...L.solPos);
     pintarFondo(tema, L);
     escena.background = texturaFondo;
-    const horizonte = L.nocturna ? L.suelo : (tema.fondo3dBajo || tema.fondo3d);
-    matSueloGrande.color.set(horizonte);
+    const horizonte = L.propio ? L.horizonte : L.nocturna ? L.suelo : (tema.fondo3dBajo || tema.fondo3d);
+    // Con el paisaje, el suelo de la máquina es el de siempre: la nieve es del
+    // bosque, no del banco.
+    matSueloGrande.color.set(L.propio ? (tema.fondo3dBajo || tema.fondo3d) : horizonte);
     escena.fog = new THREE.FogExp2(horizonte, L.niebla);
     pendiente = true;
   }
@@ -117,8 +121,8 @@ export function crearVisor(lienzo, { alPerderContexto } = {}) {
    */
   let ultimaNoche = -1;
   const _c1 = new THREE.Color(), _c2 = new THREE.Color();
-  function cicloLuz(fase, tema) {
-    const D = LUZ.dia, N = LUZ.noche;
+  function cicloLuz(fase, tema, nombres = ['dia', 'noche']) {
+    const D = luzDe(nombres[0], tema), N = luzDe(nombres[1], tema);
     const alto = Math.sin(fase * Math.PI * 2);              // altura del sol
     const n = Math.max(0, Math.min(1, (0.18 - alto) / 0.36));
     const mezcla = (a, b) => _c1.set(a).lerp(_c2.set(b), n);
@@ -131,7 +135,21 @@ export function crearVisor(lienzo, { alPerderContexto } = {}) {
     // para que las sombras no se estiren hasta el infinito.
     const ang = fase * Math.PI * 2;
     sol.position.set(Math.cos(ang) * 22, 6 + Math.abs(alto) * 16, 10);
-    if (Math.abs(n - ultimaNoche) > 0.02) {
+    if (D.propio && Math.abs(n - ultimaNoche) > 0.02) {
+      // C9 · A12: el cielo del paisaje, con un horizonte cálido al atardecer
+      // y al amanecer (cuando el sol cruza el horizonte, n ≈ 0,5).
+      ultimaNoche = n;
+      const arriba = mezcla(D.cieloAlto, N.cieloAlto).getStyle();
+      const hz = _c1.set(D.horizonte).lerp(_c2.set(N.horizonte), n);
+      const tarde = Math.max(0, 1 - Math.abs(n - 0.5) * 2.6);
+      if (D.atardecer) hz.lerp(_c2.set(D.atardecer), tarde * 0.75);
+      const abajoCss = hz.getStyle();
+      const nieblaColor = hz.getHex();
+      pintarFondo(tema, { propio: true, cieloAlto: arriba, horizonte: abajoCss });
+      escena.background = texturaFondo;
+      matSueloGrande.color.set(tema.fondo3dBajo || tema.fondo3d).lerp(_c2.set(N.suelo), n * 0.8);
+      escena.fog = new THREE.FogExp2(nieblaColor, D.niebla + (N.niebla - D.niebla) * n);
+    } else if (!D.propio && Math.abs(n - ultimaNoche) > 0.02) {
       ultimaNoche = n;
       const arriba = mezcla(tema.fondo3dAlto || tema.fondo3d, N.cielo).getStyle();
       const abajo = _c1.set(tema.fondo3dBajo || tema.fondo3d).lerp(_c2.set(N.suelo), n);
@@ -167,6 +185,9 @@ export function crearVisor(lienzo, { alPerderContexto } = {}) {
     const d = Math.hypot(destino.pos[0] - destino.mira[0], destino.pos[1] - destino.mira[1],
                          destino.pos[2] - destino.mira[2]);
     controles.minDistance = Math.min(3, d * 0.95);
+    // C9 · A7: la cámara que enseña el bosque entero está más lejos que el
+    // tope de siempre (40); el tope se abre lo justo para ella.
+    controles.maxDistance = Math.max(40, d * 1.05);
   }
   function irA(destino, ms = 900) {
     ajustarMinimo(destino);

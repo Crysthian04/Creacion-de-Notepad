@@ -715,3 +715,16 @@ uno por sentido, el nombre va en la acera lejana.
 
 **Con A en pausa, cada → hace una cosa.** Si el paso tiene un segundo plano, el
 primer → lo enseña y el siguiente avanza; con animaciones, el viaje llega solo.
+
+**El bosque es el modelo.** Un abeto por árbol de decisión, ni uno más; su
+altura es su número de nodos y su color, su voto en la lectura a la vista. El
+voto de cada árbol se recorre con la regla del motor y una prueba exige que la
+suma sea el `votos` del motor en todas las lecturas: si un día no cuadra, los
+abetos vuelven a ir ordenados por clase y la leyenda lo dice.
+
+**El paisaje es dibujo, y la hora no toca la máquina.** El cielo solo se mueve
+en el paso que presenta el bosque; en los de lectura es siempre de día. La
+máquina sigue en su suelo: la nieve empieza en el borde del bosque.
+
+**Verde es sano.** Una lectura sana se ve como un bosque verde; «carga baja»
+dejó de ser verde. La paleta se mide con CIEDE2000 en los dos temas.

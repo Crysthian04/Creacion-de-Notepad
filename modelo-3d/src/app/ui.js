@@ -189,7 +189,15 @@ export function crearUI(refs) {
       // El rótulo fijo es de la escena, salvo que el paso diga otra cosa: un
       // paso puede traer el suyo, o quitarlo con `rotuloFijo: null`.
       const fijo = paso && 'rotuloFijo' in paso ? paso.rotuloFijo : escena.rotuloFijo;
-      rotuloFijo.innerHTML = fijo ? `${fijo.texto}` : '';
+      // C9 · A12: `extra3d` es lo que solo existe en el 3D (el paisaje), con
+      // su sello. En 2D el rótulo HTML no se enseña y el SVG no lo dibuja.
+      // Va dentro del rótulo fijo, en su línea; el rótulo se ensancha hasta el
+      // panel (clase `rotulo-fijo--ancho`) para que la pila de abajo crezca una
+      // línea y no dos.
+      rotuloFijo.innerHTML = fijo ? `${fijo.texto}` + (fijo.extra3d
+        ? `<span class="rotulo-fijo__extra">${fijo.extra3d.texto}<span class="sello">` +
+          `${ORIGENES[fijo.extra3d.origen]?.etiqueta || fijo.extra3d.origen}</span></span>` : '') : '';
+      rotuloFijo.classList.toggle('rotulo-fijo--ancho', !!(fijo && fijo.extra3d));
       rotuloFijo.dataset.hay = fijo ? '1' : '';
     },
 

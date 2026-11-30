@@ -127,6 +127,26 @@ cada vez que se abre un paso, y por eso no se pueden listar con un valor fijo.
 | decisión con N lecturas | `FDD.diagnosticarN(sim, {}, N)` |
 | tiempo de cálculo | medido con `performance.now()` alrededor de la llamada |
 
+## El bosque del modelo (C9 · A)
+
+Los abetos detrás de la máquina SON los árboles del modelo: uno por árbol de
+`FDD_DATOS.modelo.arboles`. Lo que sigue se lee del motor FDD 1.0.1, que no
+se modifica.
+
+| qué | valor | origen | fuente |
+|---|---|---|---|
+| árboles del modelo (= abetos) | 100 | Calculado · motor FDD | `FDD_DATOS.modelo.arboles.length` |
+| nodos del árbol más pequeño | 713 | Calculado · motor FDD | `arboles[i].izq.length` |
+| nodos del árbol más grande | 1 259 | Calculado · motor FDD | `arboles[i].izq.length` |
+| profundidad máxima | 16 (en todos) | Calculado · motor FDD | recorrido de `izq`/`der` desde la raíz |
+| altura de cada abeto | nodos × 0,0036 m (de 2,57 a 4,53 m; × 2,0 u/m en el dibujo) | Calculado · motor FDD (los nodos); el factor es dibujo | `src/datos/bosqueModelo.js` |
+| voto de cada abeto | el de su árbol en la lectura a la vista | Calculado · motor FDD | `votosPorArbol` en `src/datos/fdd.js`, con la regla de `recorrerBosque` del motor; la prueba de la escena 4 comprueba que suman el `votos` del motor |
+
+Como la profundidad es la misma en todos, **no** se usa para la altura. El
+sitio de cada abeto (reparto de Poisson con semilla fija 9173),
+la especie, la nieve, el cielo y la hora del día son **ilustrativos**: no miden
+nada. La hora del día no toca la máquina, ni los residuos, ni los votos.
+
 La máquina de la escena 4 **no es la del local**: Enfriadora de 100 TR con R-134a, simulada; no es el equipo del KFC. El rótulo
 fijo lo dice en todos los pasos de esa escena.
 

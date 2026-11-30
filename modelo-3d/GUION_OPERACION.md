@@ -61,9 +61,9 @@ vez.
 | 0 | Apertura | 0:30 | 1 |
 | 1 | El ciclo de compresión de vapor | 1:25 | 7 |
 | 2 | El sistema del KFC | 1:55 | 7 |
-| 3 | Antes y después | 2:20 | 6 |
-| 4 | FDD en vivo | 3:20 | 14 |
-| | **total** | **9:30** | **35** |
+| 3 | Antes y después | 2:05 | 6 |
+| 4 | FDD en vivo | 3:35 | 15 |
+| | **total** | **9:30** | **36** |
 
 ## Apertura
 
@@ -233,9 +233,9 @@ vez.
 
 ## Escena 3 · Antes y después
 
-**Desde 3:50**, 2:20 en total, 6 pasos.
+**Desde 3:50**, 2:05 en total, 6 pasos.
 
-### 3:50 · Dónde pasa esto  ·  21 s
+### 3:50 · Dónde pasa esto  ·  19 s
 
 **En pantalla:**
 - El protocolo es de las tres cámaras del pasillo de servicio.
@@ -246,7 +246,7 @@ vez.
 
 **Teclas:** **3** o la placa «3 Respuesta» para entrar en la escena
 
-### 4:11 · Hoy, de noche  ·  26 s
+### 4:09 · Hoy, de noche  ·  23 s
 
 **En pantalla:**
 - La temperatura solo se lee en un indicador exterior, sin registro ni alarma.
@@ -258,7 +258,7 @@ vez.
 
 **Teclas:** **→**
 
-### 4:37 · Con monitoreo: salta el aviso  ·  26 s
+### 4:32 · Con monitoreo: salta el aviso  ·  23 s
 
 **En pantalla:**
 - Los ventiladores de EV-02 se detienen: corriente cero con el compresor en marcha y fuera de deshielo.
@@ -270,7 +270,7 @@ vez.
 
 **Teclas:** **→**
 
-### 5:03 · La respuesta cabe en hora y media  ·  21 s
+### 4:55 · La respuesta cabe en hora y media  ·  19 s
 
 **En pantalla:**
 - Meta de respuesta: 60 minutos desde el aviso.
@@ -281,7 +281,7 @@ vez.
 
 **Teclas:** **→**
 
-### 5:24 · El margen de cuatro horas  ·  21 s
+### 5:14 · El margen de cuatro horas  ·  19 s
 
 **En pantalla:**
 - Las 4 horas del protocolo con cama de hielo son de las cámaras de vegetales y pollo.
@@ -292,7 +292,7 @@ vez.
 
 **Teclas:** **→**
 
-### 5:45 · Y la visita deja rastro  ·  25 s
+### 5:33 · Y la visita deja rastro  ·  22 s
 
 **En pantalla:**
 - El contratista deja una orden de trabajo por equipo, con sus lecturas (anexo F).
@@ -307,9 +307,9 @@ vez.
 
 ## Escena 4 · FDD en vivo
 
-**Desde 6:10**, 3:20 en total, 14 pasos (y 2 de reserva).
+**Desde 5:55**, 3:35 en total, 15 pasos (y 2 de reserva).
 
-### 6:10 · Lo que el plan propone medir aquí  ·  14 s
+### 5:55 · Lo que el plan propone medir aquí  ·  14 s
 
 **En pantalla:**
 - Entre las señales que propone el plan (tabla 12.5), la corriente de los ventiladores de EV-02 detecta el modo M16.
@@ -321,7 +321,7 @@ vez.
 
 **Teclas:** **4** o la placa «4 FDD» para entrar en la escena
 
-### 6:24 · La máquina está sana  ·  16 s
+### 6:09 · La máquina está sana  ·  16 s
 
 **En pantalla:**
 - Punto nominal: 30 °C de aire y 70 % de carga.
@@ -334,13 +334,24 @@ vez.
 
 **Teclas:** **→**
 
+### 6:25 · El bosque del modelo  ·  15 s
+
+**En pantalla:**
+- Detrás de la máquina, 100 abetos: cada uno es un árbol de decisión del modelo.
+- Su altura es su número de nodos; en cada lectura, cada árbol vota una avería y se pinta de ese color.
+
+**Se dice:**
+- El paisaje es ilustrativo: el bosque representa el modelo, no un lugar.
+
+**Teclas:** **→**
+
 ### 6:40 · Una lectura, y una avería que no existe  ·  12 s
 
 **En pantalla:**
 - Cuatro residuos se salen de su banda solo por el ruido.
-- El bosque los lee como una firma de avería.
 
 **Se dice:**
+- El bosque los lee como una firma de avería.
 - Esto es una lectura, no un diagnóstico: lo dice la propia tarjeta.
 
 **Teclas:** **→**
@@ -348,27 +359,27 @@ vez.
 ### 6:52 · tres (cinco con N) lecturas no se ponen de acuerdo  ·  17 s
 
 **En pantalla:**
-- Las tres (cinco con N) lecturas discrepan, así que no se emite diagnóstico.
 
 **Se dice:**
+- Las tres (cinco con N) lecturas discrepan, así que no se emite diagnóstico.
 - Se repite la lectura en el mismo punto: solo cambia el ruido.
 - En el informe, exigir tres lecturas baja la falsa alarma de 0,36 a 0,08.
 - Esa cifra es de la variante con pesos por clase (tabla I.4).
 
 **Teclas:** **→** · **N** para pasar de tres lecturas a cinco
 
-### 7:09 · Callar es la respuesta correcta  ·  12 s
+### 7:10 · Callar es la respuesta correcta  ·  13 s
 
 **En pantalla:**
-- Una sola lectura habría mandado a alguien a la azotea sin motivo.
 
 **Se dice:**
+- Una sola lectura habría mandado a alguien a la azotea sin motivo.
 - No se emitió ninguna orden de trabajo.
 - Para esto existe la persistencia.
 
 **Teclas:** **→**
 
-### 7:21 · Condensador sucio  ·  12 s
+### 7:22 · Condensador sucio  ·  12 s
 
 **En pantalla:**
 - El serpentín está sucio y los ventiladores mueven menos aire.
@@ -379,7 +390,7 @@ vez.
 
 **Teclas:** **→**
 
-### 7:33 · La primera lectura  ·  12 s
+### 7:34 · La primera lectura  ·  12 s
 
 **En pantalla:**
 - Los residuos del lado de alta se mueven a la vez.
@@ -400,7 +411,7 @@ vez.
 
 **Teclas:** **→** · **N** para pasar de tres lecturas a cinco
 
-### 7:56 · Acertó  ·  12 s
+### 7:57 · Acertó  ·  12 s
 
 **En pantalla:**
 - El anillo verde señala el condensador: ahí hay que ir.
@@ -422,7 +433,7 @@ vez.
 
 **Teclas:** **→**
 
-### 8:20 · El modelo dice que está sana  ·  31 s
+### 8:21 · El modelo dice que está sana  ·  31 s
 
 **En pantalla:**
 - De los tres, solo la relación de presiones es de la firma del condensador.

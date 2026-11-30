@@ -30,8 +30,14 @@ const SEMANTICO = {
   // C7 · E: una por clase del bosque, para pintar los árboles por su voto.
   // Apagados y distintos de los colores con significado (rojo de alta, ámbar
   // de alarma, verde de acierto, morado de lo señalado). La leyenda los nombra.
+  // C9 · A6: «sano» pasa a verde de abeto (una lectura sana se ve como un
+  // bosque verde) y «carga baja» deja de ser verde (terracota), para que no se
+  // confunda con sano. Medido con CIEDE2000: el par más cercano sigue siendo
+  // el de antes (condensador sucio / restricción, 11,7); sano / carga baja
+  // pasa de 12,6 a más de 24. El mismo color en el panel, las casillas, la
+  // leyenda y el bosque, en los dos temas.
   clases: {
-    sano: '#8FA89A',
+    sano: '#357F3E',
     condensador_sucio: '#3E7FA6',
     incondensables: '#86B3CC',
     incrustacion_evaporador: '#A9825A',
@@ -39,7 +45,7 @@ const SEMANTICO = {
     compresor_desgastado: '#7B7393',
     txv_restringida: '#B07489',
     txv_sobrealimenta: '#D3A6B3',
-    carga_baja: '#5E8E73',
+    carga_baja: '#C0623F',
     sobrecarga: '#A3AD6E',
     restriccion_linea_liquido: '#4F7F86',
   },
@@ -56,6 +62,10 @@ const SEMANTICO = {
   // modelo y el verde es acierto. Esto no dice que algo esté mal: dice «mira
   // aquí».
   foco: '#1D6E8B',
+  // C9 · A: el abeto sin lectura (gris verdoso apagado), su tronco y la nieve.
+  arbolSinLectura: '#9AA79D',
+  troncoAbeto: '#5C4636',
+  nieve: '#F3F6F8',
 };
 
 export const TEMAS = {
@@ -126,7 +136,35 @@ export const LUZ = {
     hemi: 0.42, sol: 0.35, solColor: '#9FC0E8',
     solPos: [-10, 14, -8], niebla: 0.030,
   },
+  // C9 · A12: el paisaje boreal de la escena 4 (ilustrativo). `propio`: el
+  // cielo es el del paisaje, no el del tema. El suelo de la máquina sigue
+  // siendo el de siempre (la nieve empieza en el borde del bosque). En el tema
+  // oscuro se usa el mismo paisaje con el cielo más oscuro (`oscuro`).
+  invierno: {
+    propio: true,
+    cielo: '#A9C4DA', suelo: '#DCE3E8',
+    cieloAlto: '#6F9CC4', horizonte: '#E4ECF2',
+    hemi: 0.95, sol: 1.3, solColor: '#FFF0DA',
+    solPos: [12, 9, 14], niebla: 0.006,
+    // El horizonte del atardecer, para el ciclo del paso «El bosque del modelo».
+    atardecer: '#EFA27A',
+    oscuro: { cieloAlto: '#24384F', horizonte: '#6E8193', hemi: 0.8, sol: 1.05 },
+  },
+  inviernoNoche: {
+    propio: true, nocturna: true,
+    cielo: '#22324C', suelo: '#2A3443',
+    cieloAlto: '#050B18', horizonte: '#1B2B42',
+    hemi: 0.5, sol: 0.45, solColor: '#B8CCF0',
+    solPos: [-10, 14, -8], niebla: 0.009,
+    oscuro: { cieloAlto: '#03070F', horizonte: '#121D2D' },
+  },
 };
+
+/** Una luz con los retoques del tema oscuro, si los tiene. */
+export function luzDe(nombre, tema) {
+  const L = LUZ[nombre] || LUZ.dia;
+  return tema && tema.esOscuro && L.oscuro ? { ...L, ...L.oscuro } : L;
+}
 
 /** Categorías de origen del dato. El sello va en CADA rótulo con cifras. */
 export const ORIGENES = {
@@ -134,6 +172,8 @@ export const ORIGENES = {
   catalogo:   { etiqueta: 'Catálogo',   ayuda: 'del catálogo del fabricante' },
   declarado:  { etiqueta: 'Declarado',  ayuda: 'declarado por el personal del local, pendiente de confirmación' },
   calculado:  { etiqueta: 'Calculado',  ayuda: 'calculado en el informe a partir de datos con origen' },
+  // C9 · A: lo que se calcula EN VIVO con el motor FDD 1.0.1 (sin modificarlo).
+  calculadoMotor: { etiqueta: 'Calculado · motor FDD', ayuda: 'calculado en vivo con el motor FDD 1.0.1, que se lee y no se modifica' },
   simulado:   { etiqueta: 'Simulado',   ayuda: 'salida de un modelo numérico; no es una medición' },
   estimado:   { etiqueta: 'Estimado',   ayuda: 'valor razonado sin fuente directa' },
   propuesta:  { etiqueta: 'Propuesta',  ayuda: 'propuesta del grupo, no un dato del sitio' },

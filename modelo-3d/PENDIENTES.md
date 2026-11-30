@@ -246,3 +246,15 @@ mano.
 3. **El nombre de Benito Reyes Tejada está en la acera**, no en la calzada: la
    calle no tiene un carril sin autos. Si se prefiere en la calzada, la
    alternativa es quitar los autos de esa calle.
+
+## 17. Después de C9 · A
+
+1. **Medir en la laptop la escena 4 con el bosque**: 127 llamadas y 25 003
+   triángulos (128 de noche, en el paso del bosque). La nevada mueve 900 puntos
+   por fotograma; si la laptop va justa, **A** la para (y el cielo queda de día).
+2. **El reparto de los abetos y la escala del banco (2 u/m) son dibujo.** Si se
+   quiere el bosque más cerca o más lejos, cambia en `src/datos/bosqueModelo.js`.
+3. **Tres frases del caso sano pasaron a «se dice»** para que quepa la línea del
+   empate: están en GUION_OPERACION.md, en sus pasos.
+4. **«Lo que cuesta el ruido» va ahora en plano general** (antes, el del
+   condensador).

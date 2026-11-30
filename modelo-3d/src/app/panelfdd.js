@@ -10,7 +10,7 @@
 //   - la confianza no se llama probabilidad;
 //   - no se muestra una clase como diagnóstico a partir de UNA sola lectura.
 
-import { CIFRA_RESUMEN, nombreClase, residuosFuera, CLASE_CORTA } from '../datos/fdd.js';
+import { CIFRA_RESUMEN, nombreClase, residuosFuera, CLASE_CORTA, CLASE_LEYENDA } from '../datos/fdd.js';
 import { num } from '../datos/cifras.js';
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -95,7 +95,7 @@ export function crearPanelFDD(raiz) {
 
   /** Tarjeta 2: los votos de los 100 árboles y la decisión. */
   function pintarModelo(diag, { ms = null, repeticiones = 1, rechazo = null, persist = null,
-                               sinLectura = null, ruido = true } = {}) {
+                               sinLectura = null, ruido = true, colores = null } = {}) {
     // «Todavía no hay lectura» y «el motor se niega» son dos cosas distintas.
     // Antes los pasos de falla reutilizaban la tarjeta del rechazo y decían
     // «fuera de lo que el modelo aprendió», que allí es sencillamente falso.
@@ -118,14 +118,10 @@ export function crearPanelFDD(raiz) {
     }
     const d = diag.diagnostico;
     const clases = FDD_DATOS.modelo.clases;
-    // Una casilla por árbol, en el orden de las clases: 100 en total.
-    let casillas = '', n = 0;
-    clases.forEach((k, i) => {
-      for (let j = 0; j < d.votos[i]; j++, n++) {
-        casillas += `<i class="fdd__voto fdd__voto--${i === d.clase_id ? 'gana' : 'otro'}"` +
-                    ` title="${esc(nombreClase(k))}"></i>`;
-      }
-    });
+    // Una casilla por árbol, en el orden de las clases: 100 en total. C9 · A6:
+    // cada una del color de su clase, el mismo de los abetos y de la leyenda.
+    const casillas = htmlCasillas(d.votos, colores);
+    const n = d.votos.reduce((a, b) => a + b, 0);
     // La confianza va aquí, junto a la clase, y no en un pie: a 36 px el pie
     // ocupaba dos líneas y echaba el contenido fuera de la tarjeta. El tiempo
     // de cálculo se va al encabezado por lo mismo.
@@ -151,20 +147,59 @@ export function crearPanelFDD(raiz) {
     const lecturas = persist
       ? `<ol class="fdd__lecturas">${persist.lecturas.map((l, i) =>
           `<li title="${esc(nombreClase(l.clase))}"><b>${i + 1}</b> ` +
-          `${esc(CLASE_CORTA[l.clase] || nombreClase(l.clase))}</li>`).join('')}</ol>`
+          `${esc(CLASE_LEYENDA[l.clase] || CLASE_CORTA[l.clase] || nombreClase(l.clase))}</li>`).join('')}</ol>`
       : '';
     mo.innerHTML =
-      `<h3 class="fdd__h">El modelo<span class="fdd__cuenta">${n} votos` +
+      `<h3 class="fdd__h">El modelo<span class="fdd__cuenta"><span class="fdd__cual">${n} votos</span>` +
       (ms !== null ? ` · ${tiempo(ms)}` : '') + `</span></h3>` +
       // Cuando el número sale de repetir, se dice: no es una sola medición.
       (ms !== null && repeticiones > 1
         ? `<p class="fdd__repeticiones">media de ${repeticiones} repeticiones</p>` : '') +
       `<div class="fdd__votos">${casillas}</div>` +
+      // C9 · A9: con los votos empatados arriba, decide la media de las
+      // probabilidades (predict_proba), no la mayoría. Se enseña si pasa en la
+      // lectura a la vista.
+      `<p class="fdd__empate" hidden>empate de votos: decide la media de probabilidades</p>` +
       cabeza + lecturas;
+    ultimos = { colores };
+    marcarEmpate(d.votos);
+  }
+
+  let ultimos = { colores: null };
+  /** Las 100 casillas de unos votos, en el orden de las clases. */
+  function htmlCasillas(votos, colores) {
+    const clases = FDD_DATOS.modelo.clases;
+    let html = '';
+    clases.forEach((k, i) => {
+      for (let j = 0; j < votos[i]; j++) {
+        html += `<i class="fdd__voto" data-clase="${k}"` +
+                (colores ? ` style="background:${colores[k]}"` : '') +
+                ` title="${esc(nombreClase(k))}"></i>`;
+      }
+    });
+    return html;
+  }
+  function marcarEmpate(votos) {
+    const e = mo.querySelector('.fdd__empate');
+    if (!e) return;
+    const max = Math.max(...votos);
+    e.hidden = votos.filter(v => v === max).length < 2;
+  }
+  /**
+   * C9 · A10: las casillas siguen a la lectura que está a la vista («lectura k
+   * de N»). La tarjeta (clase, confianza, decisión de las N) no cambia.
+   */
+  function verLectura({ votos, k, N, colores }) {
+    const caja = mo.querySelector('.fdd__votos');
+    if (!caja) return;
+    caja.innerHTML = htmlCasillas(votos, colores || ultimos.colores);
+    const cual = mo.querySelector('.fdd__cual');
+    if (cual) cual.textContent = N > 1 ? `lectura ${k + 1} de ${N}` : `${votos.reduce((a, b) => a + b, 0)} votos`;
+    marcarEmpate(votos);
   }
 
   return {
-    pintarVe, pintarModelo,
+    pintarVe, pintarModelo, verLectura,
     /** El pie que declara qué es en vivo y qué precalculado. */
     nota() {
       return 'En vivo: el recorrido de los 100 árboles y el recuento de votos. ' +

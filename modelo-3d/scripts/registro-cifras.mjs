@@ -19,6 +19,23 @@ import { EQUIPOS, CRITICIDAD, MODOS_F1 } from '../src/datos/equipos.js';
 import { ANTES, DESPUES, TRAZABILIDAD } from '../src/datos/respuesta.js';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+// C9 · A4: los árboles del modelo, LEÍDOS del motor FDD 1.0.1 (en un contexto
+// aparte, sin modificar nada): cuántos, cuántos nodos y qué profundidad.
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+import { BOSQUE_MODELO, ESCALA_BANCO } from '../src/datos/bosqueModelo.js';
+const ARBOLES = (() => {
+  const ctx = vm.createContext({});
+  vm.runInContext(readFileSync(join(raiz, '../proyecto-fdd/entrega_3d/fdd-modelo.js'), 'utf8') +
+                  '\n;globalThis.__D = FDD_DATOS;', ctx);
+  return ctx.__D.modelo.arboles.map(a => {
+    let hondo = 0; const pila = [[0, 0]];
+    while (pila.length) { const [n, d] = pila.pop(); hondo = Math.max(hondo, d);
+      if (a.izq[n] !== -1) pila.push([a.izq[n], d + 1], [a.der[n], d + 1]); }
+    return { nodos: a.izq.length, profundidad: hondo };
+  });
+})();
 const sello = k => ORIGENES[k] ? ORIGENES[k].etiqueta : k;
 
 const filas = [];
@@ -166,6 +183,26 @@ cada vez que se abre un paso, y por eso no se pueden listar con un valor fijo.
 | confianza | \`diagnostico.confianza\`: media de las distribuciones de los árboles, no una probabilidad de acierto |
 | decisión con N lecturas | \`FDD.diagnosticarN(sim, {}, N)\` |
 | tiempo de cálculo | medido con \`performance.now()\` alrededor de la llamada |
+
+## El bosque del modelo (C9 · A)
+
+Los abetos detrás de la máquina SON los árboles del modelo: uno por árbol de
+\`FDD_DATOS.modelo.arboles\`. Lo que sigue se lee del motor FDD 1.0.1, que no
+se modifica.
+
+| qué | valor | origen | fuente |
+|---|---|---|---|
+| árboles del modelo (= abetos) | ${ARBOLES.length} | Calculado · motor FDD | \`FDD_DATOS.modelo.arboles.length\` |
+| nodos del árbol más pequeño | ${numMil(Math.min(...ARBOLES.map(a => a.nodos)), 0)} | Calculado · motor FDD | \`arboles[i].izq.length\` |
+| nodos del árbol más grande | ${numMil(Math.max(...ARBOLES.map(a => a.nodos)), 0)} | Calculado · motor FDD | \`arboles[i].izq.length\` |
+| profundidad máxima | ${[...new Set(ARBOLES.map(a => a.profundidad))].join(', ')} (en todos) | Calculado · motor FDD | recorrido de \`izq\`/\`der\` desde la raíz |
+| altura de cada abeto | nodos × ${num(BOSQUE_MODELO.metrosPorNodo, 4)} m (de ${num(Math.min(...ARBOLES.map(a => a.nodos)) * BOSQUE_MODELO.metrosPorNodo, 2)} a ${num(Math.max(...ARBOLES.map(a => a.nodos)) * BOSQUE_MODELO.metrosPorNodo, 2)} m; × ${num(ESCALA_BANCO, 1)} u/m en el dibujo) | Calculado · motor FDD (los nodos); el factor es dibujo | \`src/datos/bosqueModelo.js\` |
+| voto de cada abeto | el de su árbol en la lectura a la vista | Calculado · motor FDD | \`votosPorArbol\` en \`src/datos/fdd.js\`, con la regla de \`recorrerBosque\` del motor; la prueba de la escena 4 comprueba que suman el \`votos\` del motor |
+
+Como la profundidad es la misma en todos, **no** se usa para la altura. El
+sitio de cada abeto (reparto de Poisson con semilla fija ${BOSQUE_MODELO.semilla}),
+la especie, la nieve, el cielo y la hora del día son **ilustrativos**: no miden
+nada. La hora del día no toca la máquina, ni los residuos, ni los votos.
 
 La máquina de la escena 4 **no es la del local**: ${AVISO_ENFRIADORA} El rótulo
 fijo lo dice en todos los pasos de esa escena.
