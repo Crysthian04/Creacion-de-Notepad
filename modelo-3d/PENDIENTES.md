@@ -265,3 +265,9 @@ mano.
    (tabla 7.3, tabla 3.1). Cuando el plano lo confirme, poner `confirmado: true`
    en `PLANO.recorridos` y, si hace falta, cambiar `evaporador`/`camara`. Los
    tres trazados siguen siendo ilustrativos hasta que llegue el plano.
+
+## 19. Después de C10 · B
+
+1. **Ensayar L y J con el expositor**: con las tarjetas apagadas, un clic en un
+   punto abre la suya. El estado se queda puesto entre pasos: si en un paso
+   hacen falta las tarjetas, hay que volver a pulsar L.

@@ -734,3 +734,7 @@ dejó de ser verde. La paleta se mide con CIEDE2000 en los dos temas.
 **Un solo trazador para las tres parejas.** Lo confirmado lleva color; lo que
 no está confirmado va apagado y se rotula. El dato que lo decide vive en el
 plano (`confirmado`), no en el dibujo.
+
+**Las tarjetas se pueden quitar; las declaraciones, no.** L apaga las tarjetas
+flotantes y deja los puntos; el rótulo fijo, la franja con los sellos y la
+leyenda del bosque siguen siempre a la vista.

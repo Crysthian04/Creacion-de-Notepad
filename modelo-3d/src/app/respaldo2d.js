@@ -98,6 +98,8 @@ function esc(s) {
 
 export function crear2D(contenedor) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  // C10 · B6: las tarjetas de los puntos se pliegan igual que en el 3D.
+  let verTarjeta = () => true;
   // El lienzo 2D ocupa la pantalla entera, igual que el 3D: sus unidades SON
   // las del diseño de 1920 x 1080. El dibujo de cada escena se coloca dentro de
   // la ZONA LIBRE que dejan el panel flotante y la franja, con un solo
@@ -179,14 +181,17 @@ export function crear2D(contenedor) {
     const d = CICLO_RF01.puntos[Number(id.slice(1)) - 1];
     const color = d.lado === 'alta' ? tema.alta : tema.baja;
     const o = ORIGENES[CICLO_RF01.origen];
+    // C10 · B6: plegada, solo el punto, que se puede pulsar para abrirla.
+    const circulo = `<circle class="svg2d__punto" data-punto="${id}" cx="${p.x}" cy="${p.y}" r="15" fill="${color}"
+       stroke="${tema.fondo3d}" stroke-width="5" style="cursor:pointer"><title>Clic: abrir o cerrar la tarjeta</title></circle>`;
+    if (!verTarjeta(id)) return circulo;
     const gx = p.x > f.x + FW / 2 ? f.x + FW : f.x;
     const gy = f.y + FH / 2;
     // El sello va DEBAJO de los tres valores: arriba a la derecha se montaba
     // sobre «Punto N».
     return `<line x1="${gx}" y1="${gy}" x2="${p.x}" y2="${p.y}" stroke="${color}"
              stroke-width="4" opacity="0.6"/>
-      <circle cx="${p.x}" cy="${p.y}" r="15" fill="${color}"
-       stroke="${tema.fondo3d}" stroke-width="5"/>
+      ${circulo}
       <rect class="svg2d__bloque" data-que="ficha ${id}" x="${f.x}" y="${f.y}"
        width="${FW}" height="${FH}" rx="12" fill="${tema.tarjeta}"/>
       <rect x="${f.x}" y="${f.y}" width="10" height="${FH}" rx="5" fill="${color}"/>
@@ -508,6 +513,8 @@ const W2 = PLANO.local.ancho * ESCALA_2D, H2 = PLANO.local.fondo * ESCALA_2D + 2
   }
 
   return {
+    /** C10 · B6: `fn(id)` dice si la tarjeta de un punto se enseña. */
+    tarjetas(fn) { verTarjeta = fn || (() => true); },
     /** Dibuja el paso. `fdd` es el estado de la escena 4, si toca. */
     pintar(entrada, tema, fdd) {
       const { paso, escena, pendiente } = entrada;

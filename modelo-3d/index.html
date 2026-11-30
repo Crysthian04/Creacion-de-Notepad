@@ -79,6 +79,9 @@
     border: 2px solid var(--linea); border-radius: 12px;
     padding: 6px 14px; cursor: pointer; white-space: nowrap; flex: 0 0 auto;
   }
+  /* C10 · B: con «Tarjetas» y «Panel» la fila de arriba no cabía; el relleno
+     lateral baja de 14 a 10 (la letra no cambia). */
+  #barra .btn { padding-left: 10px; padding-right: 10px; }
   .btn--n { min-width: 52px; text-align: center; padding: 6px 8px; }
   .btn--icono { min-width: 52px; text-align: center; padding: 6px 8px; }
   /* El estado se VE: el botón de lo que está puesto va en el color del foco,
@@ -554,6 +557,22 @@
      encima del 3D: ahí chocaban con las fichas de la vista 2D, y la regla es
      que sobre el 3D no va nada salvo los rótulos. */
   .franja__modo { color: var(--texto); font-weight: 700; flex: 0 0 auto; }
+
+  /* ---- C10 · B: tarjetas plegadas y panel plegado ---- */
+  /* Una tarjeta plegada deja solo su punto (el círculo), que se puede pulsar. */
+  .rotulo--plegado .rotulo__caja, .rotulo--plegado .rotulo__hilo { display: none; }
+  .rotulo__punta { pointer-events: auto; cursor: pointer; }
+  .rotulo__punta::after { content: ''; position: absolute; inset: -12px; border-radius: 50%; }
+  /* El panel plegado es una pestaña estrecha en el borde; el 3D recupera el
+     ancho (la zona libre se mide del panel). */
+  #panel-pestana { display: none; }
+  #panel.panel--plegado { width: 84px; padding: 0; gap: 0; overflow: hidden; }
+  #panel.panel--plegado > :not(#panel-pestana) { display: none !important; }
+  #panel.panel--plegado #panel-pestana {
+    display: block; width: 100%; height: 100%; border: 0; background: transparent;
+    font: inherit; font-size: var(--t-min); font-weight: 700; color: var(--texto);
+    writing-mode: vertical-rl; transform: rotate(180deg); cursor: pointer; letter-spacing: .04em;
+  }
 </style>
 </head>
 <body>
@@ -606,6 +625,12 @@
     <button class="btn" type="button" tabindex="-1"
             data-accion="presentacion" data-valor="22"
             title="Volver a la presentación (diapositiva 20, enlace #22)">Presentación</button>
+    <button class="btn btn--puesto" type="button" tabindex="-1"
+            data-accion="tarjetas" data-valor="1" aria-pressed="true"
+            title="Tarjetas del 3D sí/no (L) · con ellas apagadas, un clic en un punto abre la suya">Tarjetas</button>
+    <button class="btn" type="button" tabindex="-1"
+            data-accion="panel" data-valor="1" aria-pressed="false"
+            title="Plegar o desplegar el panel de la derecha (J)">Panel</button>
     <button class="btn btn--icono" type="button" tabindex="-1"
             data-accion="ayuda" data-valor="1" title="Ayuda (H)"
             aria-label="Ayuda">?</button>
@@ -626,6 +651,7 @@
     <div id="tarjeta-arbol" hidden></div>
   </div>
   <aside id="panel">
+    <button id="panel-pestana" type="button" tabindex="-1" title="Desplegar el panel (J)">Panel</button>
     <h1 id="panel-titulo">—</h1>
     <ul id="panel-frases"></ul>
     <div id="fdd"></div>

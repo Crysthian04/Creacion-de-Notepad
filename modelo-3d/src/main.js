@@ -42,6 +42,9 @@ const estado = {
   equipo: 0,         // índice en EQUIPOS_TAB; Tab y Mayús+Tab lo mueven
   verEquipo: false,  // si hay un equipo seleccionado (lo enciende Tab)
   vista2: 'ambas',   // tecla P: planta, azotea o las dos
+  // C10 · B: se mantienen al cambiar de paso y de escena, hasta otra pulsación.
+  tarjetas: true,    // L: las tarjetas flotantes del 3D (y de la vista 2D)
+  panelPlegado: false, // J: el panel de la derecha, plegado a una pestaña
 };
 
 const lista = pasosPlanos(ESCENAS);
@@ -56,8 +59,54 @@ const ui = crearUI({
 
 const barra = crearBarra($('#barra'), (a, v) => accionBarra(a, v));
 const rotulos = crearRotulos($('#capa-rotulos'));
+
+/**
+ * C10 · B: qué tarjetas se ven. Con «Tarjetas» encendido, todas menos las que
+ * se cerraron con un clic en su punto; apagado, solo las que se abrieron así.
+ * Los clics valen para el paso en el que se hicieron. El rótulo fijo, la
+ * franja y la leyenda del bosque NO son tarjetas: no se esconden nunca.
+ */
+const toque = { i: -1, abiertas: new Set(), cerradas: new Set() };
+function tarjetaVisible(id) {
+  if (toque.i !== estado.i) { toque.i = estado.i; toque.abiertas.clear(); toque.cerradas.clear(); }
+  return estado.tarjetas ? !toque.cerradas.has(id) : toque.abiertas.has(id);
+}
+function pulsarPunto(id) {
+  tarjetaVisible(id);                         // pone al día el paso del toque
+  const s = estado.tarjetas ? toque.cerradas : toque.abiertas;
+  if (s.has(id)) s.delete(id); else s.add(id);
+  if (visor) visor.invalidar();
+  if (estado.modo2d) vista2d.pintar(actual(), tema(), ultimoFDD);
+}
+rotulos.tarjetas(tarjetaVisible);
+rotulos.alPulsarPunto(pulsarPunto);
 const panelFDD = crearPanelFDD($('#fdd'));
 const vista2d = crear2D($('#lienzo2d'));
+vista2d.tarjetas(tarjetaVisible);
+// C10 · B6: en la vista 2D, un clic en un punto abre o cierra su tarjeta.
+$('#lienzo2d').addEventListener('click', ev => {
+  const pt = ev.target.closest && ev.target.closest('[data-punto]');
+  if (pt) pulsarPunto(pt.dataset.punto);
+});
+
+/** C10 · B: el estado de «Tarjetas» y «Panel», a la vista y aplicado. */
+function aplicarTarjetasYPanel() {
+  for (const [acc, on] of [['tarjetas', estado.tarjetas], ['panel', estado.panelPlegado]]) {
+    const b = document.querySelector(`#barra button[data-accion="${acc}"]`);
+    if (b) { b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.classList.toggle('btn--puesto', on); }
+  }
+  $('#panel').classList.toggle('panel--plegado', estado.panelPlegado);
+  if (visor) {
+    const d = desplazamientoCamara();
+    visor.desplazar(d.x, d.y, d.z);
+    visor.invalidar();
+  }
+  recolocarLeyenda();
+  if (estado.modo2d) { vista2d.zonaLibre(zonaLibre()); vista2d.pintar(actual(), tema(), ultimoFDD); }
+}
+$('#panel-pestana').addEventListener('click', () => {
+  estado.panelPlegado = false; aplicarTarjetasYPanel();
+});
 const ficha = crearFicha($('#ficha'));
 
 /** Los equipos que recorre Tab en la escena 2, en el orden del plano. */
@@ -669,6 +718,12 @@ function accionBarra(a, v) {
     case 'pantalla':
       pantallaCompleta();
       break;
+    case 'tarjetas':
+      estado.tarjetas = !estado.tarjetas; aplicarTarjetasYPanel();
+      break;
+    case 'panel':
+      estado.panelPlegado = !estado.panelPlegado; aplicarTarjetasYPanel();
+      break;
     case 'ayuda':
       estado.ayuda = !estado.ayuda;
       ui.mostrarAyuda(estado.ayuda);
@@ -1248,6 +1303,10 @@ window.addEventListener('keydown', ev => {
     case 'k':
       estado.tema = estado.tema === 'claro' ? 'oscuro' : 'claro';
       aplicarTema(); break;
+    case 'l':
+      estado.tarjetas = !estado.tarjetas; aplicarTarjetasYPanel(); break;
+    case 'j':
+      estado.panelPlegado = !estado.panelPlegado; aplicarTarjetasYPanel(); break;
     case 'c':
       if (visor) visor.irA(resolverCamara(actual()), 500);
       break;
@@ -1351,6 +1410,12 @@ window.__modelo = {
   },
   /** C7 · E: el color de cada árbol y la altura de cada barra, para las pruebas. */
   bosque: () => (escena4 ? escena4.bosque.info() : null),
+  /** C10 · B: el estado de las tarjetas y del panel, y ponerlos. */
+  tarjetas: si => { if (si !== undefined) { estado.tarjetas = !!si; aplicarTarjetasYPanel(); }
+                    return { encendidas: estado.tarjetas, rotulos: rotulos.estado() }; },
+  panel: si => { if (si !== undefined) { estado.panelPlegado = !!si; aplicarTarjetasYPanel(); }
+                 return { plegado: estado.panelPlegado, zona: zonaLibre() }; },
+  pulsarPunto,
   /** C9 · A: los abetos (color, voto, altura, nodos) y el voto calculado de cada lectura. */
   abetos: () => (escena4 ? escena4.abetos.info() : null),
   lecturasArboles: () => (recorridoBosque ? recorridoBosque.lecturas.map(l =>

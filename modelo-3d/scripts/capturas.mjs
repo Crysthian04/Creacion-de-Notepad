@@ -997,6 +997,80 @@ if (!await destino(pg => pg.keyboard.press('ArrowLeft'))) {
              hMin: Math.min(...a.alturas), hMax: Math.max(...a.alturas) }; });
   await pg.close();
 }
+// C10 · B8: tarjetas apagadas, un clic en un punto, y el panel plegado.
+{
+  const pg = await nuevaPagina({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+  await pg.goto(ARCHIVO);
+  await pg.waitForFunction(() => window.__modelo && window.__modelo.listo, null, { timeout: 60000 });
+  const mal = s => informe.presentacion.fallos.push(s);
+  const iL = await pg.evaluate(() => { const M = window.__modelo; M.animar(false);
+    const i = M.lista.findIndex(x => x.paso && x.paso.titulo === 'Cada condensadora con su cámara'); M.irAPaso(i); return i; });
+  await pg.waitForTimeout(700);
+  await pg.focus('body');
+  await pg.keyboard.press('l');
+  await pg.waitForTimeout(500);
+  const cajasVisibles = () => pg.evaluate(() => [...document.querySelectorAll('#capa-rotulos .rotulo__caja')]
+    .filter(c => c.offsetParent && c.getBoundingClientRect().width > 0).map(c => c.closest('.rotulo').dataset.id));
+  const puntos = () => pg.evaluate(() => [...document.querySelectorAll('#capa-rotulos .rotulo__punta')]
+    .filter(c => c.offsetParent).length);
+  informe.tarjetas = { apagadas: await cajasVisibles(), puntos: await puntos() };
+  if (informe.tarjetas.apagadas.length) mal('con las tarjetas apagadas se ve: ' + informe.tarjetas.apagadas);
+  if (!informe.tarjetas.puntos) mal('con las tarjetas apagadas no quedan los puntos');
+  await pg.screenshot({ path: r(`capturas/${COMPUERTA}-tarjetas-apagadas.png`) });
+  // Un clic en el punto de RF-01 abre ESA y solo esa; otro clic la cierra.
+  const pt = await pg.evaluate(() => { const e = document.querySelector('.rotulo[data-id="RF-01"] .rotulo__punta')
+    .getBoundingClientRect(); return { x: e.x + e.width / 2, y: e.y + e.height / 2 }; });
+  await pg.mouse.click(pt.x, pt.y); await pg.waitForTimeout(500);
+  informe.tarjetas.unClic = await cajasVisibles();
+  if (informe.tarjetas.unClic.join() !== 'RF-01') mal('un clic en el punto de RF-01 abre: ' + informe.tarjetas.unClic);
+  await pg.screenshot({ path: r(`capturas/${COMPUERTA}-tarjetas-una.png`) });
+  await pg.mouse.click(pt.x, pt.y); await pg.waitForTimeout(500);
+  if ((await cajasVisibles()).length) mal('otro clic no cierra la tarjeta de RF-01');
+  // El estado sigue al cambiar de paso y de escena; las declaraciones, no se esconden.
+  const iF = await pg.evaluate(() => window.__modelo.lista.findIndex(x => x.paso && x.paso.fase === 'lectura'));
+  await pg.evaluate(i => window.__modelo.irAPaso(i), iF); await pg.waitForTimeout(600);
+  const fijos = await pg.evaluate(() => ({
+    tarjetas: window.__modelo.tarjetas().encendidas,
+    rotuloFijo: getComputedStyle(document.querySelector('#rotulo-fijo')).display !== 'none' &&
+                document.querySelector('#rotulo-fijo').textContent.includes('no es el equipo del KFC'),
+    franja: document.querySelector('#franja').offsetHeight > 0 && document.querySelectorAll('#franja .sello').length > 0,
+    leyenda: !document.querySelector('#leyenda-bosque').hidden }));
+  informe.tarjetas.fijos = fijos;
+  if (fijos.tarjetas) mal('las tarjetas se encendieron solas al cambiar de escena');
+  if (!fijos.rotuloFijo || !fijos.franja || !fijos.leyenda) mal('con las tarjetas apagadas falta una declaración: ' + JSON.stringify(fijos));
+  // Con las tarjetas ENCENDIDAS, un clic en un punto cierra la suya.
+  await pg.evaluate(i => { window.__modelo.tarjetas(true); window.__modelo.irAPaso(i); }, iL);
+  await pg.waitForTimeout(600);
+  const antes = (await cajasVisibles()).length;
+  const pt2 = await pg.evaluate(() => { const e = document.querySelector('.rotulo[data-id="EV-02"] .rotulo__punta')
+    .getBoundingClientRect(); return { x: e.x + e.width / 2, y: e.y + e.height / 2 }; });
+  await pg.mouse.click(pt2.x, pt2.y); await pg.waitForTimeout(500);
+  const despues = await cajasVisibles();
+  if (despues.includes('EV-02') || despues.length !== antes - 1) mal('con las tarjetas encendidas, el clic no cierra la de EV-02');
+  // Panel plegado: el 3D ocupa el ancho libre.
+  await pg.keyboard.press('j'); await pg.waitForTimeout(700);
+  const pl = await pg.evaluate(() => { const P = document.querySelector('#panel'), z = window.__modelo.panel().zona;
+    return { ancho: P.offsetWidth, izq: P.offsetLeft, zonaFin: z.x + z.w, lienzo: document.querySelector('#lienzo3d').clientWidth }; });
+  informe.tarjetas.panel = pl;
+  if (pl.ancho > 100 || pl.zonaFin < pl.izq - 30) mal('con el panel plegado, el 3D no ocupa el ancho libre: ' + JSON.stringify(pl));
+  await pg.screenshot({ path: r(`capturas/${COMPUERTA}-panel-plegado.png`) });
+  await pg.keyboard.press('j'); await pg.waitForTimeout(300);
+  // En la vista 2D (escena 1, paso de los puntos): apagadas y un clic.
+  const iP = await pg.evaluate(() => window.__modelo.lista.findIndex(x => x.escena.n === 1 && x.paso &&
+    (x.paso.rotulos || []).some(r => r.id === 'p4')));
+  await pg.evaluate(i => { window.__modelo.tarjetas(false); window.__modelo.modo2d(true); window.__modelo.irAPaso(i); }, iP);
+  await pg.waitForTimeout(500);
+  const fichas2d = () => pg.evaluate(() => document.querySelectorAll('#lienzo2d [data-que^="ficha p"]').length);
+  const n0 = await fichas2d();
+  await pg.evaluate(() => document.querySelector('#lienzo2d [data-punto="p1"]')
+    .dispatchEvent(new MouseEvent('click', { bubbles: true })));
+  await pg.waitForTimeout(300);
+  const n1 = await fichas2d();
+  informe.tarjetas.vista2d = { apagadas: n0, unClic: n1 };
+  if (n0 !== 0 || n1 !== 1) mal(`vista 2D: ${n0} fichas apagadas y ${n1} tras un clic`);
+  await pg.screenshot({ path: r(`capturas/${COMPUERTA}-tarjetas-2d.png`) });
+  await pg.close();
+}
 await navegador.close();
 
 // C9 · A6: la paleta de las clases, medida con CIEDE2000 en los dos temas.
@@ -1256,6 +1330,14 @@ ${Object.entries(informe.bosque.horas).map(([k, v]) => `  - ${k}: fase ${com(v.f
 ${Object.entries(informe.paleta).map(([n, P]) => `| ${n} | ${P.peores.map(x => `${x[1]} / ${x[2]}: ${com(x[0].toFixed(1))}`).join(' | ')} | ${com(P.sanoCarga.toFixed(1))} | ${P.fondo[1]}: ${com(P.fondo[0].toFixed(1))} |`).join('\n')}
 
 Sano es ${informe.paleta.claro.verde} (verde de abeto) y carga baja ${informe.paleta.claro.carga} (terracota).
+
+## Tarjetas y panel (C10 · B)
+
+- Tarjetas apagadas (L), escena 2 paso 5: tarjetas a la vista ${informe.tarjetas.apagadas.length}, puntos ${informe.tarjetas.puntos} (\`${COMPUERTA}-tarjetas-apagadas.png\`).
+- Un clic en el punto de RF-01: se abre «${informe.tarjetas.unClic.join(', ')}» y solo esa; otro clic la cierra (\`${COMPUERTA}-tarjetas-una.png\`).
+- Al pasar a la escena 4 siguen apagadas; rótulo fijo ${informe.tarjetas.fijos.rotuloFijo ? 'a la vista' : '**NO**'}, franja con sellos ${informe.tarjetas.fijos.franja ? 'a la vista' : '**NO**'}, leyenda del bosque ${informe.tarjetas.fijos.leyenda ? 'a la vista' : '**NO**'}.
+- Panel plegado (J): mide ${informe.tarjetas.panel.ancho} px de diseño; la zona libre llega a ${informe.tarjetas.panel.zonaFin} (el panel empieza en ${informe.tarjetas.panel.izq}) (\`${COMPUERTA}-panel-plegado.png\`).
+- Vista 2D: ${informe.tarjetas.vista2d.apagadas} fichas con las tarjetas apagadas y ${informe.tarjetas.vista2d.unClic} tras un clic en el punto 1 (\`${COMPUERTA}-tarjetas-2d.png\`).
 
 ## Errores de consola
 

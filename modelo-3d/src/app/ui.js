@@ -27,7 +27,9 @@ const TECLAS_AYUDA = [
   ['A', 'animaciones sí/no'],
   ['F', 'pantalla completa'],
   ['V', 'vista 2D de respaldo'],
-  ['K', 'cambiar el tema'],
+  // C10 · B7: L y J, en la fila de K (una fila más y la tira de colores se
+  // salía por abajo).
+  ['K · L · J', 'tema · tarjetas · plegar panel'],
   ['C', 'recentrar la cámara'],
   ['D', 'contador de fps'],
   // Las tres de la escena 2. Fuera de ella no hacen nada.
@@ -41,7 +43,7 @@ const TECLAS_AYUDA = [
  * la columna crecía 150 px y la tira de colores se salía por abajo.
  */
 const RATON_AYUDA = [
-  ['Ratón', 'la barra de arriba · clic en un equipo abre su ficha · arrastrar gira la cámara'],
+  ['Ratón', 'la barra · clic en un equipo: su ficha · clic en un punto: su tarjeta · arrastrar gira la cámara'],
 ];
 
 /** Los números que aparecen en los textos se escriben con letra. */

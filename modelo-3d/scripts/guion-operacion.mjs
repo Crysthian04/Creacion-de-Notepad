@@ -124,6 +124,11 @@ ajustan con los que mida el ensayo.
    pausa, en «Y la visita deja rastro» el primer → lleva la cámara al puesto
    del supervisor y el segundo pasa de paso.
 4. Si no hay 3D, el modelo pasa solo a la vista 2D; **V** la fuerza.
+5. Si las tarjetas tapan lo que se explica, **L** (o «Tarjetas») las apaga
+   todas y deja sus puntos; un clic en un punto abre solo esa. **J** (o
+   «Panel») pliega el panel de la derecha. Las dos cosas se mantienen al
+   cambiar de paso. El rótulo fijo, la franja y la leyenda del bosque no se
+   esconden nunca.
 
 ## Entrar y salir de la presentación
 

@@ -7,7 +7,7 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| `Modelo3D_KFC_GrupoA.html` | 10.185.282 bytes (9,71 MB) |
+| `Modelo3D_KFC_GrupoA.html` | 10.189.965 bytes (9,72 MB) |
 | three.js incrustado | r184, del proyecto de referencia |
 | Fuentes incrustadas | 5 archivos woff2, subconjunto latin (84 kB) |
 
@@ -15,7 +15,7 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| Tiempo hasta que la escena responde | **3841 ms** |
+| Tiempo hasta que la escena responde | **3702 ms** |
 | Presupuesto del prompt | menos de 3 000 ms |
 | Veredicto | **NO cumple** |
 
@@ -69,7 +69,7 @@ mobiliario en el edificio de fondo.
 
 | resolución | fps |
 |---|---|
-| 1280 × 720 | **3** |
+| 1280 × 720 | **4** |
 | 1920 × 1080 | **4** |
 
 Medidos durante 2 s con las animaciones encendidas, en el paso 1 de la escena 1.
@@ -91,7 +91,7 @@ visible y se multiplica su `font-size` por la escala del escenario (y por la del
 
 | | |
 |---|---|
-| Textos medidos | 8023 en 148 pantallas |
+| Textos medidos | 8314 en 148 pantallas |
 | Texto más pequeño encontrado | **24,0 px** |
 | Por debajo de 24 px | **ninguno** |
 
@@ -203,6 +203,14 @@ Cumple.
 | oscuro | condensador_sucio / restriccion_linea_liquido: 11,7 | caudal_agua_bajo / sobrecarga: 13,8 | txv_restringida / txv_sobrealimenta: 14,7 | 49,5 | restriccion_linea_liquido: 34,0 |
 
 Sano es #357F3E (verde de abeto) y carga baja #C0623F (terracota).
+
+## Tarjetas y panel (C10 · B)
+
+- Tarjetas apagadas (L), escena 2 paso 5: tarjetas a la vista 0, puntos 3 (`c10-tarjetas-apagadas.png`).
+- Un clic en el punto de RF-01: se abre «RF-01» y solo esa; otro clic la cierra (`c10-tarjetas-una.png`).
+- Al pasar a la escena 4 siguen apagadas; rótulo fijo a la vista, franja con sellos a la vista, leyenda del bosque a la vista.
+- Panel plegado (J): mide 84 px de diseño; la zona libre llega a 1780 (el panel empieza en 1804) (`c10-panel-plegado.png`).
+- Vista 2D: 0 fichas con las tarjetas apagadas y 1 tras un clic en el punto 1 (`c10-tarjetas-2d.png`).
 
 ## Errores de consola
 

@@ -26,6 +26,22 @@ sin flujo, con menos segmentos). En la franja, la ficha «Ilustrativo» no se
 repite cuando ya está escrita en la nota «Ilustrativo · mobiliario genérico»:
 con ella, la franja se comía «No disponible».
 
+### B · Ocultar las tarjetas y plegar el panel
+
+| | qué | cómo |
+|---|---|---|
+| B1 | «Tarjetas» y L | Botón en la barra de arriba, junto a «?», con su estado a la vista (en el color del foco si están encendidas). Apaga TODAS las tarjetas flotantes del 3D con su hilo; los puntos de anclaje se quedan, como círculos |
+| B2 | Clic en un punto | Con las tarjetas apagadas, un clic en un punto abre SOLO su tarjeta, y otro clic la cierra. Con las tarjetas encendidas, un clic en el punto cierra la suya. Los clics valen para el paso en el que se hacen |
+| B3 | Persistente | El estado se mantiene al cambiar de paso y de escena, hasta otra pulsación |
+| B4 | Lo que NO se esconde | El rótulo fijo de abajo a la izquierda, la franja con los sellos y la leyenda del bosque: no son tarjetas |
+| B5 | «Panel» y J | Pliega el panel de la derecha a una pestaña estrecha en el borde (un clic en ella lo despliega). El 3D recupera ese ancho: la zona libre se mide del panel y la cámara se corre con `setViewOffset`. Persistente, como B3 |
+| B6 | Vista 2D | Las tarjetas de los puntos del ciclo se pliegan igual, y un clic en un punto abre la suya |
+| B7 | Ayuda (H) | «K · L · J: tema · tarjetas · plegar panel» y, en el ratón, «clic en un punto: su tarjeta» (en la fila de K: una fila más y la tira de colores se salía) |
+| B8 | Arnés | Comprueba que con las tarjetas apagadas no queda ninguna a la vista y sí los puntos, que un clic abre esa y solo esa (y otro la cierra), que al cambiar de escena siguen apagadas con el rótulo fijo, la franja y la leyenda a la vista, que con ellas encendidas un clic cierra la suya, que con el panel plegado el 3D ocupa el ancho libre, y lo mismo en la vista 2D. En MEDICIONES |
+
+Para que «Tarjetas» y «Panel» quepan en la fila de arriba, el relleno lateral
+de los botones de la barra baja de 14 a 10 px de diseño (la letra no cambia).
+
 ---
 
 ## C9 — el bosque del modelo, detrás de la máquina, y cinco retoques

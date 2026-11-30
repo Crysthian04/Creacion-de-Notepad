@@ -15,10 +15,21 @@ const MAX_ROTULOS = 5;
 export function crearRotulos(capa) {
   const vivos = new Map();
   const v = new THREE.Vector3();
+  // C10 · B: qué tarjetas se enseñan. Una tarjeta plegada deja solo su punto
+  // (el círculo); un clic en el punto la abre o la cierra (lo decide main.js).
+  let verTarjeta = () => true;
+  let alPunto = null;
+  capa.addEventListener('click', ev => {
+    const pt = ev.target.closest('.rotulo__punta');
+    if (!pt || !alPunto) return;
+    const el = pt.closest('.rotulo');
+    if (el && el.dataset.id) { ev.stopPropagation(); alPunto(el.dataset.id); }
+  });
 
   function nodo(r) {
     const el = document.createElement('div');
     el.className = 'rotulo' + (r.lado ? ' rotulo--' + r.lado : '') + (r.ancho ? ' rotulo--ancho' : '');
+    el.dataset.id = r.id;
     const o = ORIGENES[r.origen] || ORIGENES.nd;
     const lineas = (r.lineas || [])
       .map(t => `<span class="rotulo__dato">${duro(t)}</span>`).join('') +
@@ -48,6 +59,15 @@ export function crearRotulos(capa) {
   }
 
   return {
+    /** C10 · B: `fn(id)` dice si la tarjeta de ese rótulo se enseña. */
+    tarjetas(fn) { verTarjeta = fn || (() => true); },
+    /** C10 · B: qué hacer al pulsar un punto (recibe el id del rótulo). */
+    alPulsarPunto(fn) { alPunto = fn; },
+    /** Para las pruebas: los ids vivos y si su tarjeta está a la vista. */
+    estado() {
+      return [...vivos].map(([id, reg]) => ({ id, punto: reg.el.style.display !== 'none',
+        tarjeta: reg.el.style.display !== 'none' && !reg.el.classList.contains('rotulo--plegado') }));
+    },
     /** Declara qué rótulos existen en este paso. */
     definir(lista) {
       const quiero = (lista || []).slice(0, MAX_ROTULOS);
@@ -100,6 +120,7 @@ export function crearRotulos(capa) {
       // rótulo fijo iba escrita a mano aquí y al moverlo dejó de coincidir.
       const VEDADAS = vedadas.filter(Boolean);
       const cajas = [];
+      const soloPuntos = [];          // C10 · B: los de las tarjetas plegadas
 
       for (const [id, reg] of vivos) {
         const a = anclas[id];
@@ -116,6 +137,14 @@ export function crearRotulos(capa) {
                        py > -160 && py < alto + 160 && !bajoLaBarra;
         reg.el.style.display = dentro ? '' : 'none';
         if (!dentro) continue;
+        // C10 · B: plegada, solo el punto; no ocupa sitio ni empuja a nadie.
+        const plegada = !verTarjeta(id);
+        reg.el.classList.toggle('rotulo--plegado', plegada);
+        if (plegada) {
+          reg.el.style.transform = `translate(${px}px, ${py}px)`;
+          soloPuntos.push({ px, py });
+          continue;
+        }
 
         const caja = reg.el.querySelector('.rotulo__caja');
         const w = caja.offsetWidth || 300;
@@ -245,8 +274,8 @@ export function crearRotulos(capa) {
       // qué cuelga cada caja. La auditoría de C3 lo encontró en «placa no
       // legible» y en «Minuto 0»; `capturas.mjs` lo comprueba desde entonces.
       const RADIO = 13;
-      const puntas = cajas.map(c => ({ x: c.px - RADIO, y: c.py - RADIO,
-                                       w: RADIO * 2, h: RADIO * 2 }));
+      const puntas = [...cajas, ...soloPuntos].map(c => ({ x: c.px - RADIO, y: c.py - RADIO,
+                                                         w: RADIO * 2, h: RADIO * 2 }));
       const sobrePunta = (cx, cy, c) => puntas.some(p =>
         cx < p.x + p.w && p.x < cx + c.w && cy < p.y + p.h && p.y < cy + c.h);
       const sobreOtra = (cx, cy, c) => cajas.some(o => o !== c &&
