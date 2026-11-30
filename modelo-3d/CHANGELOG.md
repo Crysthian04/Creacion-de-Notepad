@@ -58,6 +58,16 @@ Escena 4: 138 llamadas, 21 274 triángulos.
 - **Como mucho dos rótulos a la vez** (en cada plano, uno, además del rótulo fijo de la ubicación ilustrativa). El resto va al panel: anexo F, anexo H y la meta de la tabla 12.6.
 - `capturas.mjs` hace también la captura del puesto (`c8-e3p6-puesto.png`) y falla si allí hay más de dos rótulos.
 
+### E · Apertura: el local manda
+
+- Los **nombres de las calles van pintados en el asfalto**, como en un mapa: «AV. NICANOR DE OBARRIO» en el primer carril, delante del local, y «CALLE BENITO REYES TEJADA» en su calzada. Sin tarjetas ni sellos propios: el del entorno ya cubre su origen.
+- **Cámara más baja y más cerca** (inclinación de 30° a 27°, distancia 13 → 9,2): el KFC es lo primero que se ve, con la fachada entera por encima de las placas y la ciudad alrededor. Las placas se inclinan con la cámara, como antes.
+- **Placas más grandes** (1,6 → 1,8) y **las cuatro palabras con el mismo cuerpo**, el mayor en que cabe «Respuesta».
+- El **ciclo de día y noche va con el reloj** (tiempo transcurrido): 40 s en cualquier máquina. Solo se descarta un salto de más de 2 s (pestaña oculta).
+- Panel FDD compacto: 4 px más cuando sale «media de 50 repeticiones» (dependía del reloj y desbordaba en 2D).
+
+Apertura: 75 llamadas, 3 946 triángulos.
+
 ## C7 · C — la Apertura con ciudad
 
 Plazo: lunes 30, 10:00. Orden nuevo: **Apertura → 1 Ciclo → 2 Local → 3

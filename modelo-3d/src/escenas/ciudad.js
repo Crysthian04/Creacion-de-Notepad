@@ -215,10 +215,48 @@ export function crearCiudad() {
   ponerAutos(0);
 
   // Las anclas de los nombres de las calles (rótulos ilustrativos).
-  const anclas = {
-    obarrio: new THREE.Vector3(m(-E.largo.m / 2 - 2), m(0.5), m(zOb0 - anchoSentidoOb / 2)),
-    benito: new THREE.Vector3(m((xBe0 + xBe1) / 2), m(0.5), m(zOb0 + 30)),
-  };
+  // C8 · E: los nombres de las calles, PINTADOS SOBRE EL ASFALTO como en un
+  // mapa (en lugar de tarjetas flotantes). Su origen ya lo dice el sello del
+  // entorno. Cada nombre es un plano con su textura: dos llamadas.
+  const matNombre = [];
+  function nombreEnCalle(texto, x, z, largo, ancho, aLoLargoDeZ, giro = 0) {
+    const c = document.createElement('canvas');
+    c.width = 2048; c.height = 192;
+    const tx = new THREE.CanvasTexture(c);
+    tx.colorSpace = THREE.SRGBColorSpace;
+    tx.anisotropy = 4;
+    const mat = new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false });
+    const malla = new THREE.Mesh(new THREE.PlaneGeometry(m(largo), m(ancho)), mat);
+    malla.rotation.x = -Math.PI / 2;
+    malla.rotation.z = (aLoLargoDeZ ? Math.PI / 2 : 0) + giro;
+    malla.position.set(m(x), m(0.03), m(z));
+    malla.renderOrder = 1;
+    raiz.add(malla);
+    matNombre.push({ c, tx, texto });
+  }
+  // La avenida: a lo largo de x, en los carriles cercanos, delante del local.
+  // Se lee desde la cámara de la Apertura (que mira hacia +z): girado media
+  // vuelta para que no salga al revés.
+  // En el primer carril: más abajo, el rótulo fijo del sello lo tapaba.
+  nombreEnCalle('AV. NICANOR DE OBARRIO', 0, zOb0 - 1.5, 30, 2.4, false, Math.PI);
+  // La calle: a lo largo de z, en su calzada, al costado del local.
+  nombreEnCalle('CALLE BENITO REYES TEJADA', (xBe0 + xBe1) / 2, zOb0 + 24, 30, 2.8, true, Math.PI);
+  function pintarNombres(t) {
+    for (const n of matNombre) {
+      const g = n.c.getContext('2d');
+      g.clearRect(0, 0, n.c.width, n.c.height);
+      g.fillStyle = t.esOscuro ? 'rgba(220,220,210,0.85)' : 'rgba(250,248,240,0.92)';
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      let cuerpo = 150;
+      g.font = `800 ${cuerpo}px Manrope, sans-serif`;
+      while (g.measureText(n.texto).width > n.c.width - 40 && cuerpo > 40) {
+        cuerpo -= 4; g.font = `800 ${cuerpo}px Manrope, sans-serif`;
+      }
+      g.fillText(n.texto, n.c.width / 2, n.c.height / 2 + 6);
+      n.tx.needsUpdate = true;
+    }
+  }
+  const anclas = {};
 
   let tema = null;
   return {
@@ -231,6 +269,8 @@ export function crearCiudad() {
       tema = t;
       mats.asfalto.color.set(t.asfalto);
       mats.marca.color.set(t.esOscuro ? '#C9C5BC' : '#F4F2EC');
+      pintarNombres(t);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => pintarNombres(t));
       mats.acera.color.set(t.acera);
       mats.edificio.color.set('#ffffff');
       mats.casa.color.set(t.aislante);

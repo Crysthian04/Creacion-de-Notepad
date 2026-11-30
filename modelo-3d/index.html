@@ -350,7 +350,10 @@
   .escenario--fdd .fdd__voto { height: 8px; }
   /* El margen negativo de «media de 50 repeticiones» la montaba sobre el
      encabezado cuando este solo deja 4 px debajo (aparece según el reloj). */
-  .escenario--fdd .fdd__repeticiones { margin-top: -2px; }
+  .escenario--fdd .fdd__repeticiones { margin-top: -2px; margin-bottom: 2px; line-height: 1.0; }
+  /* C8: la lista de lecturas, más pegada a la clase (4 px que faltaban cuando
+     sale la línea de las repeticiones). */
+  .escenario--fdd .fdd__lecturas { margin-top: 2px; }
   .escenario--fdd #fdd { gap: 8px; }
   .escenario--fdd #panel-frases { gap: 8px; }
   .escenario--fdd .frase { line-height: 1.12; }

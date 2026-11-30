@@ -30,8 +30,10 @@ const PLACAS = ESCENAS.filter(e => e.n >= 1 && e.n <= 4)
  */
 const U = PLANO.meta.unidadesPorMetro;
 const DELANTE = -(PLANO.exterior.fondo.m / 2 + PLANO.exterior.estacionamiento.m * 0.95) * U;
-const ANCHO = 1.6, ALTO = ANCHO / 1.5;   // de cada placa, en unidades (lienzo 3:2)
-const PASO = ANCHO + 0.15;
+// C8 · E: placas más grandes (1,6 → 1,8); la fila sigue cabiendo en el
+// estacionamiento.
+const ANCHO = 1.8, ALTO = ANCHO / 1.5;   // de cada placa, en unidades (lienzo 3:2)
+const PASO = ANCHO + 0.12;
 /** Altura del centro de cada placa: la base (con su canto) toca el suelo. */
 const Y_PLACA = (ALTO / 2 + 0.16) * Math.cos(INCLINACION_CIERRE);
 
@@ -76,15 +78,16 @@ export function crearApertura() {
     g.font = '700 270px Manrope, sans-serif';
     g.textBaseline = 'alphabetic';
     g.fillText(String(p.n), W / 2, 290);
-    // La palabra se encoge si no cabe: «Respuesta» es la más larga. Empieza
-    // más grande que antes: con las placas más bajas, «Ciclo» salía chica.
-    let cuerpo = 230;
-    g.font = `600 ${cuerpo}px Manrope, sans-serif`;
-    while (g.measureText(p.palabra).width > W - 60 && cuerpo > 90) {
-      cuerpo -= 6;
-      g.font = `600 ${cuerpo}px Manrope, sans-serif`;
+    // C8 · E: las cuatro palabras con el MISMO cuerpo, el mayor en que cabe la
+    // más larga («Respuesta»). Antes cada una se encogía por su cuenta y
+    // «Respuesta» salía más pequeña que las demás.
+    let cuerpo = 240;
+    g.font = `700 ${cuerpo}px Manrope, sans-serif`;
+    while (Math.max(...PLACAS.map(q => g.measureText(q.palabra).width)) > W - 50 && cuerpo > 90) {
+      cuerpo -= 4;
+      g.font = `700 ${cuerpo}px Manrope, sans-serif`;
     }
-    g.fillText(p.palabra, W / 2, 545);
+    g.fillText(p.palabra, W / 2, 555);
   }
 
   const placas = {};
@@ -237,7 +240,9 @@ export function crearApertura() {
     /** Los autos se mueven y el día da la vuelta; con A, todo quieto. */
     actualizar(t, animar) {
       if (!ciudad.raiz.visible) return;
-      const dt = ultimo == null ? 0 : Math.min(0.1, t - ultimo);
+      // C8 · E: con el RELOJ, no con los fotogramas: 40 s en cualquier máquina.
+      // Solo se descarta un salto de más de 2 s (la pestaña estuvo oculta).
+      const dt = ultimo == null ? 0 : (t - ultimo > 2 ? 0 : t - ultimo);
       ultimo = t;
       if (animar) reloj += dt;
       const fase = (0.25 + reloj / CICLO) % 1;

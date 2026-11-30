@@ -412,13 +412,14 @@ const cercaDeEV02 = () => hacia('EV-02', [-0.25, 0.45, -1], 1.15);
  * El cierre: de frente, desde un poco más arriba que la fila de placas, para
  * que la fachada entera quede por encima de ellas (escena 5).
  */
-const aperturaDeFrente = () => hacia('vista', [0, Math.tan(INCLINACION_CIERRE), -1], 13.0);
+// C8 · E: más baja y más cerca: el local es lo primero que se ve.
+const aperturaDeFrente = () => hacia('vista', [0, Math.tan(INCLINACION_CIERRE), -1], 9.2);
 /**
  * Cuánto mira hacia abajo la cámara del cierre. Las placas se inclinan hacia
  * atrás lo mismo (escena 5): quedan paralelas a la pantalla y sus letras no se
  * tuercen. Derechas, las de los lados salían en cursiva por la perspectiva.
  */
-export const INCLINACION_CIERRE = Math.atan(0.58);
+export const INCLINACION_CIERRE = Math.atan(0.52);
 
 /** Desde el estacionamiento, de frente y un poco alto: fachada y banda. */
 // Función y no constante: `hacia` se define más abajo en el módulo.
@@ -580,12 +581,8 @@ function pasosApertura() {
       rotuloFijo: { texto: 'Entorno ilustrativo · volúmenes aproximados (Google Maps, mar. 2023)',
                     origen: 'ilustrativo' },
       muestra: { hasta: 4, ciudad: true },
-      rotulos: [
-        { id: 'obarrio', titulo: 'Av. Nicanor de Obarrio', lineas: [],
-          origen: 'ilustrativo', fuente: 'trazado aproximado', lado: 'izq' },
-        { id: 'benito', titulo: 'Calle Benito Reyes Tejada', lineas: [],
-          origen: 'ilustrativo', fuente: 'trazado aproximado', lado: 'arriba' },
-      ],
+      // Los nombres de las calles van pintados en el asfalto (C8 · E).
+      rotulos: [],
     },
   ];
 }
