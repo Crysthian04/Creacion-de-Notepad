@@ -1,4 +1,4 @@
-# Mediciones — compuerta C10
+# Mediciones — compuerta C11
 
 Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 `file://`, sin servidor y sin red. Lo genera `scripts/capturas.mjs`.
@@ -7,7 +7,7 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| `Modelo3D_KFC_GrupoA.html` | 10.193.237 bytes (9,72 MB) |
+| `Modelo3D_KFC_GrupoA.html` | 10.193.313 bytes (9,72 MB) |
 | three.js incrustado | r184, del proyecto de referencia |
 | Fuentes incrustadas | 5 archivos woff2, subconjunto latin (84 kB) |
 
@@ -15,7 +15,7 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| Tiempo hasta que la escena responde | **3379 ms** |
+| Tiempo hasta que la escena responde | **3747 ms** |
 | Presupuesto del prompt | menos de 3 000 ms |
 | Veredicto | **NO cumple** |
 
@@ -48,7 +48,7 @@ Se mide el paso MÁS CARO de cada escena, con las animaciones encendidas.
 | 1 | 7 | 110 | 22.182 | 224 | sí |
 | 2 | 7 | 110 | 22.182 | 224 | sí |
 | 3 | 6 | 99 | 6638 | 213 | sí |
-| 4 | 17 | 128 | 25.099 | 224 | sí |
+| 4 | 17 | 127 | 25.003 | 223 | sí |
 
 ## Coste del mobiliario (C6 · D)
 
@@ -63,13 +63,13 @@ mobiliario en el edificio de fondo.
 | 1 | 12 | 3176 | sí |
 | 2 | 12 | 3176 | sí |
 | 3 | 12 | 3176 | sí |
-| 4 | 0 | 0 | sí |
+| 4 | -1 | -96 | sí |
 
 ## Fotogramas por segundo
 
 | resolución | fps |
 |---|---|
-| 1280 × 720 | **3** |
+| 1280 × 720 | **4** |
 | 1920 × 1080 | **3** |
 
 Medidos durante 2 s con las animaciones encendidas, en el paso 1 de la escena 1.
@@ -91,7 +91,7 @@ visible y se multiplica su `font-size` por la escala del escenario (y por la del
 
 | | |
 |---|---|
-| Textos medidos | 8381 en 148 pantallas |
+| Textos medidos | 8383 en 148 pantallas |
 | Texto más pequeño encontrado | **24,0 px** |
 | Por debajo de 24 px | **ninguno** |
 
@@ -177,9 +177,11 @@ Cumple.
 
 - C10 · C1, reloj global de 60 s: puesto a los 30 s (fase 0,750, de noche),
   se va a la escena 3 y se vuelve: la Apertura sigue en 0,750
-  (no se reinicia). Con A, el reloj se queda en 30 s. G: reloj
-  0 s, fase 0,250. Con animaciones, en 1,5 s avanza
-  1,15 s (en este contenedor, más lento que el real).
+  (no se reinicia). Con A, el reloj se queda en 30 s. G (C11 · A): reloj
+  47,5 s, el principio del día (fase 0,029, justo
+  después del amanecer); 20 s después, noche 0; 27 s después, noche
+  0,40 (atardece). Con animaciones, en 1,5 s avanza
+  1,35 s (en este contenedor, más lento que el real).
 - Visita, paso con segundo plano, animaciones en pausa: el primer → deja el paso
   donde estaba y lleva la cámara al puesto;
   el segundo avanza 1 paso.
@@ -192,10 +194,10 @@ Cumple.
   1 259 nodos; altura de 5,13 a
   9,06 unidades (proporcional a los nodos).
 - El ciclo del cielo, en el paso «El bosque del modelo»:
-  - atardecer: fase 0,49, noche 0,33, aurora no (`c10-e4-bosque-atardecer.png`)
-  - noche: fase 0,75, noche 1,00, aurora sí (`c10-e4-bosque-noche.png`)
-  - amanecer: fase 1,01, noche 0,33, aurora no (`c10-e4-bosque-amanecer.png`)
-- Tarjeta de un abeto al pasar el ratón: «Árbol 37 de 100 · 1 033 nodos · profundidad 16 · vota: Compresor desgastado (lectura 1 de 1)» (`c10-e4-tarjeta-abeto.png`).
+  - atardecer: fase 0,49, noche 0,33, aurora no (`c11-e4-bosque-atardecer.png`)
+  - noche: fase 0,75, noche 1,00, aurora sí (`c11-e4-bosque-noche.png`)
+  - amanecer: fase 1,01, noche 0,33, aurora no (`c11-e4-bosque-amanecer.png`)
+- Tarjeta de un abeto al pasar el ratón: «Árbol 37 de 100 · 1 033 nodos · profundidad 16 · vota: Compresor desgastado (lectura 1 de 1)» (`c11-e4-tarjeta-abeto.png`).
 
 ### Paleta de las clases (CIEDE2000)
 
@@ -215,7 +217,7 @@ que se ve es una copa, se lee el color del píxel; por clase, la mediana. Lo
 mismo con las barras. Contra el fondo nocturno y entre clases, en CIEDE2000. Se
 exige 10 o más contra el fondo y 5 o más entre clases.
 
-### Tema claro (`c10-e4-noche-claro.png`)
+### Tema claro (`c11-e4-noche-claro.png`)
 
 Fondo: horizonte #1b2b42, cielo #050b18.
 
@@ -235,7 +237,7 @@ Fondo: horizonte #1b2b42, cielo #050b18.
 
 Mínimo contra el fondo: **26,5**. Par de clases más cercano: restriccion_linea_liquido / condensador_sucio, **11,1**.
 
-### Tema oscuro (`c10-e4-noche-oscuro.png`)
+### Tema oscuro (`c11-e4-noche-oscuro.png`)
 
 Fondo: horizonte #121d2d, cielo #03070f.
 
@@ -251,11 +253,11 @@ Mínimo contra el fondo: **31,0**. Par de clases más cercano: restriccion_linea
 
 ## Tarjetas y panel (C10 · B)
 
-- Tarjetas apagadas (L), escena 2 paso 5: tarjetas a la vista 0, puntos 3 (`c10-tarjetas-apagadas.png`).
-- Un clic en el punto de RF-01: se abre «RF-01» y solo esa; otro clic la cierra (`c10-tarjetas-una.png`).
+- Tarjetas apagadas (L), escena 2 paso 5: tarjetas a la vista 0, puntos 3 (`c11-tarjetas-apagadas.png`).
+- Un clic en el punto de RF-01: se abre «RF-01» y solo esa; otro clic la cierra (`c11-tarjetas-una.png`).
 - Al pasar a la escena 4 siguen apagadas; rótulo fijo a la vista, franja con sellos a la vista, leyenda del bosque a la vista.
-- Panel plegado (J): mide 84 px de diseño; la zona libre llega a 1780 (el panel empieza en 1804) (`c10-panel-plegado.png`).
-- Vista 2D: 0 fichas con las tarjetas apagadas y 1 tras un clic en el punto 1 (`c10-tarjetas-2d.png`).
+- Panel plegado (J): mide 84 px de diseño; la zona libre llega a 1780 (el panel empieza en 1804) (`c11-panel-plegado.png`).
+- Vista 2D: 0 fichas con las tarjetas apagadas y 1 tras un clic en el punto 1 (`c11-tarjetas-2d.png`).
 
 ## Errores de consola
 
@@ -266,44 +268,44 @@ Ninguno.
 38 pasos en tema claro, las escenas 1 y 4 también en oscuro, más la
 vista 2D de respaldo (2 temas) y la ayuda. Todas a 1280 × 720, en `capturas/`.
 
-- `c10-e0p1-claro.png`
-- `c10-e1p1-claro.png`
-- `c10-e1p2-claro.png`
-- `c10-e1p3-claro.png`
-- `c10-e1p4-claro.png`
-- `c10-e1p5-claro.png`
-- `c10-e1p6-claro.png`
-- `c10-e1p7-claro.png`
-- `c10-e2p1-claro.png`
-- `c10-e2p2-claro.png`
-- `c10-e2p3-claro.png`
-- `c10-e2p4-claro.png`
-- `c10-e2p5-claro.png`
-- `c10-e2p6-claro.png`
-- `c10-e2p7-claro.png`
-- `c10-e3p1-claro.png`
-- `c10-e3p2-claro.png`
-- `c10-e3p3-claro.png`
-- `c10-e3p4-claro.png`
-- `c10-e3p5-claro.png`
-- `c10-e3p6-claro.png`
-- `c10-e4p1-claro.png`
-- `c10-e4p2-claro.png`
-- `c10-e4p3-claro.png`
-- `c10-e4p4-claro.png`
-- `c10-e4p5-claro.png`
-- `c10-e4p6-claro.png`
-- `c10-e4p7-claro.png`
-- `c10-e4p8-claro.png`
-- `c10-e4p9-claro.png`
-- `c10-e4p10-claro.png`
-- `c10-e4p11-claro.png`
-- `c10-e4p12-claro.png`
-- `c10-e4p13-claro.png`
-- `c10-e4p14-claro.png`
-- `c10-e4p15-claro.png`
-- `c10-e4p16-claro.png` (paso de reserva)
-- `c10-e4p17-claro.png` (paso de reserva)
+- `c11-e0p1-claro.png`
+- `c11-e1p1-claro.png`
+- `c11-e1p2-claro.png`
+- `c11-e1p3-claro.png`
+- `c11-e1p4-claro.png`
+- `c11-e1p5-claro.png`
+- `c11-e1p6-claro.png`
+- `c11-e1p7-claro.png`
+- `c11-e2p1-claro.png`
+- `c11-e2p2-claro.png`
+- `c11-e2p3-claro.png`
+- `c11-e2p4-claro.png`
+- `c11-e2p5-claro.png`
+- `c11-e2p6-claro.png`
+- `c11-e2p7-claro.png`
+- `c11-e3p1-claro.png`
+- `c11-e3p2-claro.png`
+- `c11-e3p3-claro.png`
+- `c11-e3p4-claro.png`
+- `c11-e3p5-claro.png`
+- `c11-e3p6-claro.png`
+- `c11-e4p1-claro.png`
+- `c11-e4p2-claro.png`
+- `c11-e4p3-claro.png`
+- `c11-e4p4-claro.png`
+- `c11-e4p5-claro.png`
+- `c11-e4p6-claro.png`
+- `c11-e4p7-claro.png`
+- `c11-e4p8-claro.png`
+- `c11-e4p9-claro.png`
+- `c11-e4p10-claro.png`
+- `c11-e4p11-claro.png`
+- `c11-e4p12-claro.png`
+- `c11-e4p13-claro.png`
+- `c11-e4p14-claro.png`
+- `c11-e4p15-claro.png`
+- `c11-e4p16-claro.png` (paso de reserva)
+- `c11-e4p17-claro.png` (paso de reserva)
 - las escenas 1 y 4, además, en tema oscuro (`-oscuro.png`)
-- `c10-respaldo2d-e1-claro.png` y las de las escenas 2, 3 y 4 (sin WebGL)
-- `c10-ayuda-claro.png`
+- `c11-respaldo2d-e1-claro.png` y las de las escenas 2, 3 y 4 (sin WebGL)
+- `c11-ayuda-claro.png`

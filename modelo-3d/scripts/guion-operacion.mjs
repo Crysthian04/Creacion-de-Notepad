@@ -132,7 +132,8 @@ ajustan con los que mida el ensayo.
 6. En la Apertura y en la escena 4 corre un reloj de día y noche de 60 s
    (unos 25 s de día, 5 de atardecer, 25 de noche con aurora, 5 de amanecer)
    que no se reinicia al cambiar de paso. Para explicar números con claridad:
-   **G** (o «Día», en la barra de la escena 4) vuelve a mediodía al instante.
+   **G** (o «Día», en la barra de la escena 4) pone al instante el principio
+   del día: quedan 25 s de día.
    **A** lo congela donde esté. La hora no cambia la máquina ni los datos.
 
 ## Entrar y salir de la presentación

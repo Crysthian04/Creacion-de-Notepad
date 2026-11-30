@@ -335,13 +335,21 @@ const reparto = await p.evaluate(() => { const M = window.__modelo, n = [];
   return { dia: n.filter(v => v === 0).length / 4, noche: n.filter(v => v === 1).length / 4 }; });
 comprobar('el ciclo dura 60 s: unos 25 de día y 25 de noche (5 y 5 de paso)',
           Math.abs(reparto.dia - 25) <= 0.5 && Math.abs(reparto.noche - 25) <= 0.5, JSON.stringify(reparto));
+await p.evaluate(() => window.__modelo.reloj(30));
 await p.click('#barra button[data-accion="dia"]'); await p.waitForTimeout(400);
+const ini = await p.evaluate(() => window.__modelo.inicioDia);
 const cD = await p.evaluate(() => window.__modelo.cielo());
-comprobar('el botón «Día» vuelve a mediodía al instante', cD.reloj === 0 && cD.noche === 0,
+comprobar('el botón «Día» pone el reloj al principio del día, al instante', cD.reloj === ini && cD.noche === 0,
           JSON.stringify({ reloj: cD.reloj, noche: cD.noche }));
 await p.evaluate(() => window.__modelo.reloj(30)); await p.focus('body'); await p.keyboard.press('g');
 await p.waitForTimeout(400);
-comprobar('G vuelve a mediodía', (await p.evaluate(() => window.__modelo.reloj())) === 0);
+comprobar('G también', (await p.evaluate(() => window.__modelo.reloj())) === ini);
+// C11 · A2: tras G, 25 s enteros de día: a los 20 s sigue de día, a los 27 s atardece.
+const tras = async s => { await p.evaluate(s => window.__modelo.reloj(s), (ini + s) % 60); await p.waitForTimeout(300);
+  return p.evaluate(() => window.__modelo.cielo()); };
+const a20 = await tras(20), a27 = await tras(27);
+comprobar('tras G, a los 20 s sigue siendo de día (noche = 0)', a20.noche === 0, `noche ${a20.noche}, fase ${a20.fase.toFixed(3)}`);
+comprobar('tras G, a los 27 s ya atardece', a27.noche > 0 && a27.noche < 1, `noche ${a27.noche.toFixed(2)}, fase ${a27.fase.toFixed(3)}`);
 const cL = await p.evaluate(() => window.__modelo.cielo());
 comprobar('la nevada no cae sobre la máquina (solo detrás del bastidor)', cL.coposZMax < -1.71, cL.coposZMax.toFixed(2));
 comprobar('la nieve del suelo empieza en el borde del bosque, no en el banco', cL.sueloDesde < -1.71, cL.sueloDesde.toFixed(2));

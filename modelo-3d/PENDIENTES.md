@@ -275,7 +275,8 @@ mano.
 ## 20. Después de C10 · C
 
 1. **La mitad del tiempo es de noche** en la Apertura y en la escena 4. Antes de
-   explicar números, **G** (o «Día»). Ensayarlo con el expositor.
+   explicar números, **G** (o «Día»): desde C11 da 25 s de día enteros.
+   Ensayarlo con el expositor.
 2. **Dos clases no salieron a la vista de noche** en la medida: caudal de agua
    bajo y compresor desgastado (sus abetos, en esas lecturas, quedan detrás de
    otros). Se miden las copas que se ven; esas dos se juzgan por la paleta de

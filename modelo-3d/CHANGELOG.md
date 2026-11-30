@@ -8,6 +8,27 @@ nueva y la vieja se queda donde está.
 
 ---
 
+## C11 — tres correcciones pequeñas
+
+C10 (`7d3f10a`) pasó y queda de respaldo. Un commit por sección, para el lunes
+30 a las 15:00.
+
+### A · El día dura 25 s, no 10
+
+El reloj arrancaba a mediodía (fase 0,25), que es la MITAD del tramo de día:
+tras G quedaban unos 12,5 s antes del atardecer. Ahora, al cargar, con
+'activar' y con G o «Día», el reloj se pone al **principio del tramo de día**
+(47,5 s del ciclo, justo después del amanecer): quedan los **25 s** enteros. El
+botón sigue llamándose «Día».
+
+Pruebas: `prueba-escena4` comprueba que «Día» y G ponen el reloj en el inicio
+del día, que **20 s después sigue siendo de día** (noche = 0) y que **27 s
+después ya atardece** (noche 0,40); `prueba-iframe`, que 'activar' lo pone ahí
+(y lee el reloj después de mirar la portada: leerlo antes retrasaba esa
+medida); el arnés, lo mismo en MEDICIONES.
+
+---
+
 ## C10 — tuberías de RF-02 y RF-03, ocultar tarjetas y ciclo de día continuo
 
 C9 (`caf63f1`) pasó y queda de respaldo. Un commit por sección (A, B, C), para

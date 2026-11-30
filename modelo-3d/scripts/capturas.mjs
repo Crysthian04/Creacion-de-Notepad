@@ -430,7 +430,7 @@ const nuevaPagina = async (opciones) => {
 };
 await mkdir(r('capturas'), { recursive: true });
 /** Prefijo de las capturas: la compuerta que las genera. */
-const COMPUERTA = 'c10';
+const COMPUERTA = 'c11';
 
 const informe = { pasos: [], fps: {}, carga: null, tamanos: [], errores: [] };
 
@@ -961,10 +961,16 @@ if (!await destino(pg => pg.keyboard.press('ArrowLeft'))) {
   if (rel.relojQuieto !== 30) mal('con A en pausa el reloj no se quedó quieto: ' + rel.relojQuieto);
   await pg.focus('body');
   await pg.keyboard.press('g'); await pg.waitForTimeout(400);
-  rel.trasG = await pg.evaluate(() => ({ reloj: window.__modelo.reloj(), fase: window.__modelo.faseVista() }));
-  if (rel.trasG.reloj !== 0 || Math.abs(rel.trasG.fase - 0.25) > 0.01) mal('G no vuelve a mediodía: ' + JSON.stringify(rel.trasG));
+  rel.trasG = await pg.evaluate(() => ({ reloj: window.__modelo.reloj(), fase: window.__modelo.faseVista(),
+    inicio: window.__modelo.inicioDia }));
+  if (rel.trasG.reloj !== rel.trasG.inicio) mal('G no pone el reloj al principio del día: ' + JSON.stringify(rel.trasG));
+  // C11 · A2: desde ahí, 25 s de día.
+  rel.dia = await pg.evaluate(() => { const M = window.__modelo, n = s => { const h = Math.sin(M.faseDelReloj(s) * 2 * Math.PI);
+    return Math.max(0, Math.min(1, (0.18 - h) / 0.36)); };
+    return { a20: n((M.inicioDia + 20) % 60), a27: n((M.inicioDia + 27) % 60) }; });
+  if (rel.dia.a20 !== 0 || !(rel.dia.a27 > 0)) mal('tras G no quedan 25 s de día: ' + JSON.stringify(rel.dia));
   await pg.evaluate(() => window.__modelo.animar(true)); await pg.waitForTimeout(1500);
-  rel.corre = await pg.evaluate(() => window.__modelo.reloj());
+  rel.corre = ((await pg.evaluate(() => window.__modelo.reloj())) - rel.trasG.inicio + 60) % 60;
   await pg.evaluate(() => window.__modelo.animar(false));
   if (!(rel.corre > 0.3)) mal('con animaciones el reloj no corre: ' + rel.corre);
   informe.presentacion.reloj = rel;
@@ -1381,8 +1387,10 @@ ${informe.plano.avisos.map(a => '- ' + a).join('\n')}
 
 - C10 · C1, reloj global de 60 s: puesto a los 30 s (fase ${com(informe.presentacion.reloj.noche.toFixed(3))}, de noche),
   se va a la escena 3 y se vuelve: la Apertura sigue en ${com(informe.presentacion.reloj.aperturaTrasVolver.toFixed(3))}
-  (no se reinicia). Con A, el reloj se queda en ${com(informe.presentacion.reloj.relojQuieto)} s. G: reloj
-  ${com(informe.presentacion.reloj.trasG.reloj)} s, fase ${com(informe.presentacion.reloj.trasG.fase.toFixed(3))}. Con animaciones, en 1,5 s avanza
+  (no se reinicia). Con A, el reloj se queda en ${com(informe.presentacion.reloj.relojQuieto)} s. G (C11 · A): reloj
+  ${com(informe.presentacion.reloj.trasG.reloj)} s, el principio del día (fase ${com(informe.presentacion.reloj.trasG.fase.toFixed(3))}, justo
+  después del amanecer); 20 s después, noche ${com(informe.presentacion.reloj.dia.a20)}; 27 s después, noche
+  ${com(informe.presentacion.reloj.dia.a27.toFixed(2))} (atardece). Con animaciones, en 1,5 s avanza
   ${com(informe.presentacion.reloj.corre.toFixed(2))} s (en este contenedor, más lento que el real).
 - Visita, paso con segundo plano, animaciones en pausa: el primer → deja el paso
   ${informe.presentacion.visitaConPausa && informe.presentacion.visitaConPausa.primero.ruta &&

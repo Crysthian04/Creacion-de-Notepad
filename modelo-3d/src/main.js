@@ -1009,7 +1009,12 @@ let rutaCamara = null;
  */
 const DIA_Y_NOCHE = { dia: 25, atardecer: 5, noche: 25, amanecer: 5 };
 const CICLO_S = DIA_Y_NOCHE.dia + DIA_Y_NOCHE.atardecer + DIA_Y_NOCHE.noche + DIA_Y_NOCHE.amanecer;
-let relojDia = 0;                // segundos desde mediodía
+// C11 · A: el reloj se mide desde mediodía, pero arranca (al cargar, con
+// 'activar' y con G o «Día») al PRINCIPIO del tramo de día, justo después del
+// amanecer: así quedan los 25 s de día enteros. Arrancar a mediodía, que es
+// la mitad del tramo, dejaba solo 12,5 s antes del atardecer.
+const INICIO_DIA = CICLO_S - DIA_Y_NOCHE.dia / 2;     // 47,5 s
+let relojDia = INICIO_DIA;       // segundos desde mediodía
 let cieloFijo = null;            // las capturas pueden fijar una fase
 /**
  * Del reloj a la fase del visor (0,25 mediodía, 0,75 medianoche). El visor
@@ -1047,9 +1052,9 @@ function seguirCicloCielo() {
   escena4.luzPropia(n);
   visor.invalidar();
 }
-/** G y «Día»: a mediodía, al instante. */
+/** G y «Día»: al principio del día, al instante (C11 · A). */
 function aMediodia() {
-  relojDia = 0; faseAplicada4 = null;
+  relojDia = INICIO_DIA; faseAplicada4 = null;
   if (apertura) apertura.reiniciarCiclo();
   if (visor) visor.invalidar();
 }
@@ -1493,6 +1498,8 @@ window.__modelo = {
   /** C10 · C1: pone el reloj (segundos desde mediodía). */
   reloj: s => { if (s !== undefined) { relojDia = s; faseAplicada4 = null; } return relojDia; },
   faseDelReloj,
+  /** C11 · A: el segundo del reloj en que empieza el día. */
+  inicioDia: INICIO_DIA,
   /** C9 · A8: la tarjeta del abeto i, como si el ratón pasara por él. */
   tarjetaArbol: i => {
     if (!escena4 || !visor) return null;
