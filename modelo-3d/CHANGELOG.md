@@ -60,6 +60,14 @@ dos temas y con las animaciones encendidas y en pausa: 152 medidas, ninguno
 recortado. Probado contra el HTML de C10: ahí encuentra los recortes de la
 escena 3 paso 4 («Propuesta») y de la escena 1 paso 2 («Calculado», «+1»).
 
+### D · Opcionales
+
+- **D2** (hecho): el nombre «Calle Benito Reyes Tejada», pintado en su acera
+  lejana, no se leía desde la cámara de la Apertura: se quitó. El de la avenida
+  basta.
+- **D1** (sin hacer): en los pasos con lectura el bosque ocupa todo el fondo y
+  el sol bajo queda detrás de los abetos; se ve en «El bosque del modelo».
+
 ---
 
 ## C10 — tuberías de RF-02 y RF-03, ocultar tarjetas y ciclo de día continuo

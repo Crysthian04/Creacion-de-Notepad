@@ -242,11 +242,8 @@ export function crearCiudad() {
   // En el primer carril, que no lleva tráfico (C9 · B2): más abajo, el rótulo
   // fijo del sello lo tapaba.
   nombreEnCalle('AV. NICANOR DE OBARRIO', 0, zOb0 - 1.5, 30, 2.4, false, Math.PI);
-  // La calle: a lo largo de z, al costado del local. Tiene un carril por
-  // sentido y los dos llevan autos, así que el nombre va en su acera lejana
-  // (3 m), que ningún auto pisa (C9 · B2), a la altura del bordillo.
-  nombreEnCalle('CALLE BENITO REYES TEJADA', xBe1 + C.benito.aceraLejana / 2, zOb0 + 44, 30, 2.4, true,
-                Math.PI, C.bordillo.alto);
+  // C11 · D2: el nombre de la Calle Benito Reyes Tejada se quitó: en su acera
+  // lejana, a esa distancia, no se leía. El de la avenida basta.
   function pintarNombres(t) {
     for (const n of matNombre) {
       const g = n.c.getContext('2d');

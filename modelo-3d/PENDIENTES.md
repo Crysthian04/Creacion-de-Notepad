@@ -290,3 +290,4 @@ mano.
    abetos; se ve en «El bosque del modelo».
 2. **La franja acorta su nota de la derecha** cuando no cabe (texto entero en el
    título emergente). Si se quiere otra nota corta, está en `ui.js` (`ACORTAR`).
+3. **D2 hecho**: ya no se pinta el nombre de la Calle Benito Reyes Tejada.
