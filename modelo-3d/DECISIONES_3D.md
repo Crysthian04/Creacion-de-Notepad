@@ -728,3 +728,9 @@ máquina sigue en su suelo: la nieve empieza en el borde del bosque.
 
 **Verde es sano.** Una lectura sana se ve como un bosque verde; «carga baja»
 dejó de ser verde. La paleta se mide con CIEDE2000 en los dos temas.
+
+## Decisiones de C10
+
+**Un solo trazador para las tres parejas.** Lo confirmado lleva color; lo que
+no está confirmado va apagado y se rotula. El dato que lo decide vive en el
+plano (`confirmado`), no en el dibujo.

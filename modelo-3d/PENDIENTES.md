@@ -258,3 +258,10 @@ mano.
    empate: están en GUION_OPERACION.md, en sus pasos.
 4. **«Lo que cuesta el ruido» va ahora en plano general** (antes, el del
    condensador).
+
+## 18. Después de C10 · A
+
+1. **Qué condensadora va con qué cámara (RF-02, RF-03)**: sigue sin confirmar
+   (tabla 7.3, tabla 3.1). Cuando el plano lo confirme, poner `confirmado: true`
+   en `PLANO.recorridos` y, si hace falta, cambiar `evaporador`/`camara`. Los
+   tres trazados siguen siendo ilustrativos hasta que llegue el plano.

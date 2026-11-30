@@ -53,6 +53,16 @@ function rotuloPunto(i) {
  * marcha y fuera de deshielo. El rótulo fijo de la enfriadora NO va en este
  * paso: aquí no se está enseñando la enfriadora, sino el local.
  */
+/**
+ * C10 · A: el rótulo de las líneas de RF-02 y RF-03, en los pasos donde se
+ * ven las tres condensadoras. Su pareja con la cámara no está confirmada.
+ */
+const ROTULO_MEDIA_TEMPERATURA = {
+  id: 'mediaTemperatura', titulo: 'RF-02 y RF-03 → cámaras de media temperatura',
+  lineas: ['qué condensadora va con qué cámara no está confirmado (tabla 7.3)'],
+  origen: 'ilustrativo', lado: 'izq',
+};
+
 function pasoQueMedirAqui() {
   return {
     titulo: 'Lo que el plan propone medir aquí',
@@ -70,6 +80,7 @@ function pasoQueMedirAqui() {
     rotulos: [
       { id: 'EV-02', titulo: 'EV-02', lineas: ['Corriente de los ventiladores'],
         origen: 'propuesta', fuente: 'tabla 12.5, modo M16', lado: 'der' },
+      ROTULO_MEDIA_TEMPERATURA,
     ],
   };
 }
@@ -351,6 +362,7 @@ function pasosLocal() {
         rotuloEquipo('RF-01', ['Condensadora del congelador'], { lado: 'arriba' }),
         rotuloEquipo('EV-02', ['Cámara de congelados', 'placa no legible'],
                      { lado: 'der' }),
+        ROTULO_MEDIA_TEMPERATURA,
       ],
     },
     {
@@ -703,6 +715,7 @@ export const ESCENAS = [
         rotulos: [
           rotuloDeEquipo('RF-01', ['Condensadora del congelador'], { lado: 'arriba' }),
           rotuloDeEquipo('EV-02', ['Evaporador, en la cámara'], { lado: 'der' }),
+          ROTULO_MEDIA_TEMPERATURA,
         ],
       },
       {

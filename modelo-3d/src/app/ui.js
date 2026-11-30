@@ -161,9 +161,17 @@ export function crearUI(refs) {
         : '';
       panelSellos.style.display = sellos.length ? '' : 'none';
       // La nota del plano solo en las escenas que DIBUJAN el local.
+      // C10 · A: si la franja ya lleva escrito «Ilustrativo · mobiliario
+      // genérico» (la nota doble del plano), la ficha «Ilustrativo» sobra: el
+      // sello ya está a la vista, y con ella la franja se comía «No disponible».
+      const planoDoble = (paso && 'usaPlano' in paso ? paso.usaPlano : escena.usaPlano) && !paso?.rotuloPlano;
+      const usados = new Set(origenesUsados || []);
+      if (planoDoble && rotuloPlano(undefined, 'mobiliario').startsWith(ORIGENES.ilustrativo.etiqueta)) {
+        usados.delete('ilustrativo');
+      }
       pintarFranja([
         { clase: 'franja__pos', html: posicionTexto },
-        { clase: 'franja__sellos', html: sellosDe(origenesUsados || new Set()) },
+        { clase: 'franja__sellos', html: sellosDe(usados) },
         // `usaPlano` es de la escena, pero un paso puede pedirlo: los pasos
         // que sitúan una escena DENTRO del local enseñan la disposición
         // provisional y tienen que decirlo.

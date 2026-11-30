@@ -1,4 +1,4 @@
-# Mediciones — compuerta C9
+# Mediciones — compuerta C10
 
 Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 `file://`, sin servidor y sin red. Lo genera `scripts/capturas.mjs`.
@@ -7,7 +7,7 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| `Modelo3D_KFC_GrupoA.html` | 10.183.488 bytes (9,71 MB) |
+| `Modelo3D_KFC_GrupoA.html` | 10.185.282 bytes (9,71 MB) |
 | three.js incrustado | r184, del proyecto de referencia |
 | Fuentes incrustadas | 5 archivos woff2, subconjunto latin (84 kB) |
 
@@ -15,7 +15,7 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| Tiempo hasta que la escena responde | **4818 ms** |
+| Tiempo hasta que la escena responde | **3841 ms** |
 | Presupuesto del prompt | menos de 3 000 ms |
 | Veredicto | **NO cumple** |
 
@@ -44,11 +44,11 @@ Se mide el paso MÁS CARO de cada escena, con las animaciones encendidas.
 
 | escena | pasos | llamadas de dibujo | triángulos | geometrías | dentro del presupuesto |
 |---|---|---|---|---|---|
-| 0 | 1 | 75 | 3946 | 219 | sí |
-| 1 | 7 | 106 | 17.806 | 219 | sí |
-| 2 | 7 | 104 | 16.478 | 219 | sí |
-| 3 | 6 | 99 | 6638 | 215 | sí |
-| 4 | 17 | 127 | 25.003 | 218 | sí |
+| 0 | 1 | 75 | 3946 | 224 | sí |
+| 1 | 7 | 110 | 22.182 | 224 | sí |
+| 2 | 7 | 110 | 22.182 | 224 | sí |
+| 3 | 6 | 99 | 6638 | 213 | sí |
+| 4 | 17 | 127 | 25.003 | 223 | sí |
 
 ## Coste del mobiliario (C6 · D)
 
@@ -69,8 +69,8 @@ mobiliario en el edificio de fondo.
 
 | resolución | fps |
 |---|---|
-| 1280 × 720 | **2** |
-| 1920 × 1080 | **3** |
+| 1280 × 720 | **3** |
+| 1920 × 1080 | **4** |
 
 Medidos durante 2 s con las animaciones encendidas, en el paso 1 de la escena 1.
 Chromium sin aceleración por hardware en este contenedor, así que en la laptop
@@ -91,7 +91,7 @@ visible y se multiplica su `font-size` por la escala del escenario (y por la del
 
 | | |
 |---|---|
-| Textos medidos | 8025 en 148 pantallas |
+| Textos medidos | 8023 en 148 pantallas |
 | Texto más pequeño encontrado | **24,0 px** |
 | Por debajo de 24 px | **ninguno** |
 
@@ -190,10 +190,10 @@ Cumple.
   1 259 nodos; altura de 5,13 a
   9,06 unidades (proporcional a los nodos).
 - El ciclo del cielo, en el paso «El bosque del modelo»:
-  - atardecer: fase 0,49, noche 0,33, aurora no (`c9-e4-bosque-atardecer.png`)
-  - noche: fase 0,75, noche 1,00, aurora sí (`c9-e4-bosque-noche.png`)
-  - amanecer: fase 1,01, noche 0,33, aurora no (`c9-e4-bosque-amanecer.png`)
-- Tarjeta de un abeto al pasar el ratón: «Árbol 37 de 100 · 1 033 nodos · profundidad 16 · vota: Compresor desgastado (lectura 1 de 1)» (`c9-e4-tarjeta-abeto.png`).
+  - atardecer: fase 0,49, noche 0,33, aurora no (`c10-e4-bosque-atardecer.png`)
+  - noche: fase 0,75, noche 1,00, aurora sí (`c10-e4-bosque-noche.png`)
+  - amanecer: fase 1,01, noche 0,33, aurora no (`c10-e4-bosque-amanecer.png`)
+- Tarjeta de un abeto al pasar el ratón: «Árbol 37 de 100 · 1 033 nodos · profundidad 16 · vota: Compresor desgastado (lectura 1 de 1)» (`c10-e4-tarjeta-abeto.png`).
 
 ### Paleta de las clases (CIEDE2000)
 
@@ -213,44 +213,44 @@ Ninguno.
 38 pasos en tema claro, las escenas 1 y 4 también en oscuro, más la
 vista 2D de respaldo (2 temas) y la ayuda. Todas a 1280 × 720, en `capturas/`.
 
-- `c9-e0p1-claro.png`
-- `c9-e1p1-claro.png`
-- `c9-e1p2-claro.png`
-- `c9-e1p3-claro.png`
-- `c9-e1p4-claro.png`
-- `c9-e1p5-claro.png`
-- `c9-e1p6-claro.png`
-- `c9-e1p7-claro.png`
-- `c9-e2p1-claro.png`
-- `c9-e2p2-claro.png`
-- `c9-e2p3-claro.png`
-- `c9-e2p4-claro.png`
-- `c9-e2p5-claro.png`
-- `c9-e2p6-claro.png`
-- `c9-e2p7-claro.png`
-- `c9-e3p1-claro.png`
-- `c9-e3p2-claro.png`
-- `c9-e3p3-claro.png`
-- `c9-e3p4-claro.png`
-- `c9-e3p5-claro.png`
-- `c9-e3p6-claro.png`
-- `c9-e4p1-claro.png`
-- `c9-e4p2-claro.png`
-- `c9-e4p3-claro.png`
-- `c9-e4p4-claro.png`
-- `c9-e4p5-claro.png`
-- `c9-e4p6-claro.png`
-- `c9-e4p7-claro.png`
-- `c9-e4p8-claro.png`
-- `c9-e4p9-claro.png`
-- `c9-e4p10-claro.png`
-- `c9-e4p11-claro.png`
-- `c9-e4p12-claro.png`
-- `c9-e4p13-claro.png`
-- `c9-e4p14-claro.png`
-- `c9-e4p15-claro.png`
-- `c9-e4p16-claro.png` (paso de reserva)
-- `c9-e4p17-claro.png` (paso de reserva)
+- `c10-e0p1-claro.png`
+- `c10-e1p1-claro.png`
+- `c10-e1p2-claro.png`
+- `c10-e1p3-claro.png`
+- `c10-e1p4-claro.png`
+- `c10-e1p5-claro.png`
+- `c10-e1p6-claro.png`
+- `c10-e1p7-claro.png`
+- `c10-e2p1-claro.png`
+- `c10-e2p2-claro.png`
+- `c10-e2p3-claro.png`
+- `c10-e2p4-claro.png`
+- `c10-e2p5-claro.png`
+- `c10-e2p6-claro.png`
+- `c10-e2p7-claro.png`
+- `c10-e3p1-claro.png`
+- `c10-e3p2-claro.png`
+- `c10-e3p3-claro.png`
+- `c10-e3p4-claro.png`
+- `c10-e3p5-claro.png`
+- `c10-e3p6-claro.png`
+- `c10-e4p1-claro.png`
+- `c10-e4p2-claro.png`
+- `c10-e4p3-claro.png`
+- `c10-e4p4-claro.png`
+- `c10-e4p5-claro.png`
+- `c10-e4p6-claro.png`
+- `c10-e4p7-claro.png`
+- `c10-e4p8-claro.png`
+- `c10-e4p9-claro.png`
+- `c10-e4p10-claro.png`
+- `c10-e4p11-claro.png`
+- `c10-e4p12-claro.png`
+- `c10-e4p13-claro.png`
+- `c10-e4p14-claro.png`
+- `c10-e4p15-claro.png`
+- `c10-e4p16-claro.png` (paso de reserva)
+- `c10-e4p17-claro.png` (paso de reserva)
 - las escenas 1 y 4, además, en tema oscuro (`-oscuro.png`)
-- `c9-respaldo2d-e1-claro.png` y las de las escenas 2, 3 y 4 (sin WebGL)
-- `c9-ayuda-claro.png`
+- `c10-respaldo2d-e1-claro.png` y las de las escenas 2, 3 y 4 (sin WebGL)
+- `c10-ayuda-claro.png`

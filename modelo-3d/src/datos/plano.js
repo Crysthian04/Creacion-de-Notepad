@@ -119,6 +119,30 @@ export const PLANO = {
     origen: 'ilustrativo', fuente: 'el trazado real llega con el plano',
   },
 
+  /**
+   * C10 · A: LOS TRES RECORRIDOS, con el mismo trazador. Cada uno hereda las
+   * medidas de `recorrido` (separación, radios, techo, entrada, válvula) y
+   * pone lo suyo:
+   *   - `confirmado`: si la pareja condensadora–cámara está confirmada. Solo
+   *     RF-01 → EV-02 (congelados) lo está, y es el único con cifras (tabla
+   *     5.2): se pinta en rojo y azul, con flujo. Las otras dos NO (tabla 7.3:
+   *     «RF-02 o RF-03»; tabla 3.1: no se confirmó la cámara de EV-01 ni de
+   *     EV-03): van en tono apagado y sin flujo. Cuando el plano confirme la
+   *     pareja, basta cambiar este campo a `true`.
+   *   - `corre.x`: por dónde baja y corre bajo el techo, en coordenadas de la
+   *     planta (como `pase.z`). Sin él, por el costado de la condensadora
+   *     (`costado`, hacia −x), como RF-01.
+   * RF-02 corre entre la cámara de vegetales y la de pollo; RF-03, entre la de
+   * pollo y el muro. Ninguno cruza a otro en planta (lo vigila la prueba).
+   */
+  recorridos: [
+    { equipo: 'RF-01', evaporador: 'EV-02', camara: 'congelados', confirmado: true },
+    { equipo: 'RF-02', evaporador: 'EV-01', camara: 'vegetales', confirmado: false,
+      corre: { x: 20.0 } },
+    { equipo: 'RF-03', evaporador: 'EV-03', camara: 'pollo', confirmado: false,
+      corre: { x: 23.7 } },
+  ],
+
   // Los diez equipos de la tabla 3.1. `zona` y `camara` son del informe
   // (declarado); las coordenadas son provisionales.
   equipos: [

@@ -8,6 +8,26 @@ nueva y la vieja se queda donde está.
 
 ---
 
+## C10 — tuberías de RF-02 y RF-03, ocultar tarjetas y ciclo de día continuo
+
+C9 (`caf63f1`) pasó y queda de respaldo. Un commit por sección (A, B, C), para
+el lunes 30 a las 15:00.
+
+### A · Tuberías de RF-02 y RF-03
+
+| | qué | cómo |
+|---|---|---|
+| A1 | Igual que RF-01 | La recta oblicua de cada una se quitó. RF-02 → EV-01 y RF-03 → EV-03 van con el **mismo trazador** que RF-01 (`trazar` en `escena2.js`): dos líneas paralelas a 0,20 m, tramos en ángulo recto, por un pase de la losa (z = 6,3 de la planta), pegadas al techo del pasillo y, dentro de su cámara, separándose hacia la entrada (líquido, con su válvula) y la salida (succión) del evaporador. RF-02 corre entre la cámara de vegetales y la de pollo; RF-03, entre la de pollo y el muro. Se ven en los tres pasos con las líneas: escena 1 paso 1, escena 2 paso 5 y escena 4 paso 1 |
+| A2 | Sin confirmar | `PLANO.recorridos` lleva `confirmado: true|false`. Solo RF-01 → EV-02 es `true` (el único confirmado y con cifras, tabla 5.2): rojo y azul, con flujo. RF-02 y RF-03 van en **gris azulado**, sin flujo (el líquido se distingue por ser más delgado). Rótulo en esos tres pasos, con sello «Ilustrativo»: «RF-02 y RF-03 → cámaras de media temperatura · qué condensadora va con qué cámara no está confirmado (tabla 7.3)». Cuando el plano confirme la pareja, basta poner `true` |
+| A3 | Prueba | `prueba-recorrido` mira los tres circuitos: en planta, líquido y succión de cada uno no se cruzan, la separación en los tramos comunes está entre 0,10 y 0,25 m (mide 0,20 en los tres), **ningún tramo oblicuo** en ninguna tubería y **ningún circuito cruza a otro**. Pasa |
+
+Escenas 1 y 2: 110 llamadas y 22 182 triángulos (los tubos de RF-02 y RF-03,
+sin flujo, con menos segmentos). En la franja, la ficha «Ilustrativo» no se
+repite cuando ya está escrita en la nota «Ilustrativo · mobiliario genérico»:
+con ella, la franja se comía «No disponible».
+
+---
+
 ## C9 — el bosque del modelo, detrás de la máquina, y cinco retoques
 
 C8 (`5857630`) pasó y queda de respaldo. Un commit para A y otro para B (B fue

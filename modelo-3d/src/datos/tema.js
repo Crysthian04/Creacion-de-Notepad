@@ -63,6 +63,9 @@ const SEMANTICO = {
   // aquí».
   foco: '#1D6E8B',
   // C9 · A: el abeto sin lectura (gris verdoso apagado), su tronco y la nieve.
+  // C10 · A: las líneas de RF-02 y RF-03, cuya pareja con la cámara no está
+  // confirmada: gris azulado. Rojo y azul quedan para RF-01.
+  lineaApagada: '#8E9DAE',
   arbolSinLectura: '#9AA79D',
   troncoAbeto: '#5C4636',
   nieve: '#F3F6F8',
