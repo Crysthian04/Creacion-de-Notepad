@@ -290,9 +290,9 @@ export function crearEscena4() {
   const bosque = crearBosque({
     // Las barras, en fila encima de su componente. El evaporador queda por
     // debajo del suelo del banco: sus barras van en el suelo, justo encima.
-    compresor:   SITIO.compresor.clone().add(new THREE.Vector3(0, 0.5, 0)),
-    condensador: SITIO.condensador.clone().add(new THREE.Vector3(0, 0.6, 0.25)),
-    evaporador:  new THREE.Vector3(SITIO.evaporador.x, 0.02, 0.9),
+    compresor:   SITIO.compresor.clone().add(new THREE.Vector3(0, 0.62, 0)),
+    condensador: SITIO.condensador.clone().add(new THREE.Vector3(0, 0.62, 0.25)),
+    evaporador:  new THREE.Vector3(SITIO.evaporador.x, 0.07, 1.3),
     // El bosque, en el suelo delante de la válvula, en grada.
     bosque:      new THREE.Vector3(2.35, 0.02, 3.3),
   });

@@ -274,6 +274,36 @@ function recolocarLeyenda() {
   el.style.bottom = (visible ? (parseFloat(getComputedStyle(rf).bottom) || 92) + rf.offsetHeight + 14 : 92) + 'px';
 }
 
+/** El recorrido del bosque por las lecturas del paso (C8 · C1). */
+let recorridoBosque = null;
+/** Las pruebas pueden fijar una lectura y que el bucle no la cambie. */
+let fijaLectura = false;
+function verLecturaBosque(k) {
+  const r = recorridoBosque;
+  if (!r || !escena4 || k === r.k) return;
+  r.k = k;
+  const clases = FDD_DATOS.modelo.clases;
+  const votos = r.lecturas[k];
+  const N = r.lecturas.length;
+  escena4.bosque.votos({ clases, votos });
+  if (ultimoFDD) ultimoFDD.bosque = { clases, votos, lectura: k, N };
+  const t2 = tema();
+  const chips = clases.map((c, i) => ({ c, n: votos[i] })).filter(x => x.n > 0)
+    .map(x => `<span class="rotulo__chipt" title="${nombreClase(x.c)}"><i class="rotulo__chip" ` +
+              `style="background:${t2.clases[x.c]}"></i>${CLASE_LEYENDA[x.c] || x.c} ${x.n}</span>`).join('');
+  // El sello va en la línea del título: en una línea propia, la caja crecía
+  // hasta tapar el compresor.
+  leyendaBosque(
+    `<span class="rotulo__titulo">Los 100 árboles · lectura ${k + 1} de ${N}` +
+    `${r.usaRuido ? '' : ' · sin ruido'} <span class="sello" ` +
+    `title="${ORIGENES.simulado.ayuda} · votos duros, ordenados por clase">Simulado</span></span>` +
+    `<span class="rotulo__dato rotulo__chips">${chips}</span>`);
+  // En la lista del panel se resalta la lectura que está a la vista.
+  document.querySelectorAll('#fdd-modelo .fdd__lecturas li').forEach((li, i) =>
+    li.classList.toggle('fdd__lectura--vista', N > 1 && i === k));
+  if (visor) visor.invalidar();
+}
+
 function pintarFDD(paso) {
   // OJO: las tarjetas se pintan SIEMPRE, haya 3D o no. El prompt pide que el
   // diagnóstico funcione sin WebGL, y `escena4` solo existe si hay 3D.
@@ -303,6 +333,7 @@ function pintarFDD(paso) {
 
   // C7 · E: el bosque y las barras. Sin lectura, árboles grises y barras a cero.
   const bosqueSinLectura = () => {
+    recorridoBosque = null;
     if (escena4) { escena4.bosque.votos(null); escena4.bosque.residuos([]); }
     leyendaBosque(null);
   };
@@ -346,38 +377,34 @@ function pintarFDD(paso) {
    * panel, que es la lectura 1 de las N), y las barras, sus once residuos con
    * los mismos valores que el panel: con ruido o sin él (R).
    */
-  const pintarBosque = (N) => {
+  /**
+   * C8 · C1: el bosque enseña los votos de UNA lectura cada vez. Con N
+   * lecturas (y con ruido) las recorre una tras otra, unos 2 s cada una, desde
+   * el bucle; con las animaciones en pausa se queda en la lectura 1. Las
+   * barras enseñan los residuos del panel (con ruido o sin él, R).
+   */
+  const pintarBosque = (lecturas) => {
     if (!escena4 || !diag || !diag.diagnostico) return;
-    const clases = FDD_DATOS.modelo.clases;
-    const votos = diag.diagnostico.votos;
-    escena4.bosque.votos({ clases, votos });
     escena4.bosque.residuos((sim.residuos || []).map(r => ({
       clave: r.clave, valor: usaRuido ? r.con_ruido : r.sin_ruido, p95: r.banda_p95 })));
-    ultimoFDD.bosque = { clases, votos };
-    const t2 = tema();
-    const chips = clases.map((k, i) => ({ k, n: votos[i] })).filter(x => x.n > 0)
-      .map(x => `<span class="rotulo__chipt" title="${nombreClase(x.k)}"><i class="rotulo__chip" ` +
-                `style="background:${t2.clases[x.k]}"></i>${CLASE_LEYENDA[x.k] || x.k} ${x.n}</span>`).join('');
-    // El sello va en la línea del título: en una línea propia, la caja
-    // crecía hasta tapar el compresor.
-    leyendaBosque(
-      `<span class="rotulo__titulo">Los 100 árboles · lectura 1 de ${N}` +
-      `${usaRuido ? '' : ' · sin ruido'} <span class="sello" ` +
-      `title="${ORIGENES.simulado.ayuda} · votos duros, ordenados por clase">Simulado</span></span>` +
-      `<span class="rotulo__dato rotulo__chips">${chips}</span>`);
+    recorridoBosque = { lecturas, k: -1, usaRuido };
+    verLecturaBosque(0);
   };
 
   if (paso.fase === 'lectura') {
     panelFDD.pintarVe(sim, real, { ruido: usaRuido });
     panelFDD.pintarModelo(diag, { ms, repeticiones, ruido: usaRuido });
-    pintarBosque(1);
+    pintarBosque([diag.diagnostico.votos]);
     return;
   }
 
   const p = persistencia(paso.caso, estado.N);
-  pintarBosque(estado.N);
+  // Sin ruido (R) solo hay una lectura posible: la limpia.
   panelFDD.pintarVe(sim, real, { ruido: usaRuido });
   panelFDD.pintarModelo(diag, { ms, repeticiones, persist: p, ruido: usaRuido });
+  // Después del panel: así su lista ya existe y se resalta la lectura 1.
+  pintarBosque(usaRuido && p.lecturas && p.lecturas.length
+    ? p.lecturas.map(l => l.votos) : [diag.diagnostico.votos]);
 
   if (paso.fase === 'veredicto') {
     const señal = [];
@@ -467,7 +494,7 @@ function irAPaso(i, { saltarCamara = false } = {}) {
   const esFDD = e.escena.n === 4 && !e.pendiente && !!e.paso.caso;
   $('#zona3d').classList.toggle('zona3d--fdd', esFDD);
   escenario.classList.toggle('escenario--fdd', esFDD);
-  if (!esFDD) { panelFDD.limpiar(); leyendaBosque(null); }
+  if (!esFDD) { panelFDD.limpiar(); leyendaBosque(null); recorridoBosque = null; }
 
   soloVisible(e.pendiente ? 0 : e.escena.n);
   pintarEdificio(e);
@@ -1111,6 +1138,10 @@ function bucle(ahora) {
     if (escena3 && escena3.raiz.visible) escena3.actualizar(t, estado.animar);
     if (apertura && apertura.raiz.visible) apertura.actualizar(t, estado.animar);
     if (escena4 && escena4.raiz.visible) escena4.actualizar(t, estado.animar);
+    // C8 · C1: el bosque cambia de opinión, lectura a lectura, cada 2 s.
+    if (recorridoBosque && recorridoBosque.lecturas.length > 1 && !fijaLectura) {
+      verLecturaBosque(estado.animar ? Math.floor(t / 2) % recorridoBosque.lecturas.length : 0);
+    }
     if (enPreguntas && estado.animar) orbitaPreguntas(Math.min(0.1, t - (bucle.tPrev ?? t)));
     bucle.tPrev = t;
     dibujo = visor.dibujar(ahora, estado.animar);
@@ -1163,6 +1194,12 @@ window.__modelo = {
   fase: f => { if (apertura) { apertura.fijarFase(f); if (visor) visor.invalidar(); } },
   /** C7 · C: qué escena abre la placa que hay en (x, y) de la pantalla, en -1 a 1. */
   placaEn: (x, y) => (apertura && visor ? apertura.placaEn(x, y, visor.camara) : null),
+  /** C8 · C4: enseña una lectura concreta del recorrido (null lo suelta). */
+  verLectura: k => {
+    fijaLectura = k != null;
+    if (k != null) verLecturaBosque(k);
+    return recorridoBosque ? { k: recorridoBosque.k, n: recorridoBosque.lecturas.length } : null;
+  },
   /** C7 · E: el color de cada árbol y la altura de cada barra, para las pruebas. */
   bosque: () => (escena4 ? escena4.bosque.info() : null),
   /** Los colores de las clases y el gris de «sin lectura» del tema actual. */

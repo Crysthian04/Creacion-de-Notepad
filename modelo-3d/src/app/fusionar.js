@@ -10,7 +10,7 @@ import * as THREE from 'three';
 
 export function fusionar(geometrias) {
   const partes = geometrias.map(g => (g.index ? g.toNonIndexed() : g));
-  const nombres = ['position', 'normal', 'uv']
+  const nombres = ['position', 'normal', 'uv', 'color']
     .filter(n => partes.every(g => g.getAttribute(n)));
   const salida = new THREE.BufferGeometry();
   for (const n of nombres) {

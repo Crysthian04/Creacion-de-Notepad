@@ -39,6 +39,17 @@ Nicanor de Obarrio), +z el norte y −x el este. Todo en `src/datos/entorno.js`.
 Sin nombres ni letreros. El sello del entorno se queda. La lectura es de las
 vistas aéreas; falta confirmarla con las fotos que pase el expositor.
 
+### C · El bosque cambia de opinión (escena 4)
+
+| # | qué |
+|---|---|
+| C1 | En los pasos con N lecturas, el bosque las **recorre una tras otra, unos 2 s cada una** («Lectura 1 de 3» → «2 de 3» → «3 de 3» → la 1): los árboles cambian de color con cada lectura (votos de `diagnosticarN` del motor) y en la lista del panel se **resalta la lectura a la vista**. Con **A** se queda en la lectura 1. Sin ruido (R) hay una sola lectura posible y no se recorre. Las 100 casillas del panel siguen siendo las de la lectura 1, que es la que describe la tarjeta |
+| C2 | Árboles: **cono sobre un tronco corto** y más oscuro (color por vértice), y 0,32 en lugar de 0,26 entre árboles |
+| C3 | Barras: **2,4 veces más gruesas** y 1,7 veces más altas por banda (tope en 4 bandas), flechas más grandes, cada fila **sobre una base**; las del evaporador, en el suelo delante de la máquina. Las bases van en la geometría de la grada: siguen siendo 4 llamadas |
+| C4 | `prueba-escena4.mjs` comprueba, en cada paso con N lecturas, **los votos de cada lectura contra el motor**, el texto «lectura k de N» y la línea resaltada del panel: **21 lecturas**, pasa |
+
+Escena 4: 138 llamadas, 21 274 triángulos.
+
 ## C7 · C — la Apertura con ciudad
 
 Plazo: lunes 30, 10:00. Orden nuevo: **Apertura → 1 Ciclo → 2 Local → 3

@@ -197,6 +197,42 @@ for (const j of pasos4) {
     if (conR) { await p.keyboard.press('r'); await p.waitForTimeout(250); }
   }
 }
+// C8 · C4: en los pasos con N lecturas, el bosque recorre las lecturas; se
+// comprueban los votos de CADA una contra diagnosticarN del motor.
+let nLect = 0;
+const malosLect = [];
+for (const j of pasos4) {
+  await p.evaluate(k => window.__modelo.irAPaso(k), j);
+  await p.waitForTimeout(120);
+  const info = await p.evaluate(() => window.__modelo.verLectura(0));
+  if (!info || info.n < 2) continue;
+  for (let k = 0; k < info.n; k++) {
+    const r = await p.evaluate(k => {
+      const M = window.__modelo;
+      M.verLectura(k);
+      const paso = M.lista[M.estado.i].paso;
+      const esc = FDD_ESCENARIOS.find(x => x.id === paso.caso);
+      const sim = FDD.simular(esc.entradas);
+      const pN = FDD.diagnosticarN(sim, {}, M.estado.N);
+      const votos = pN.lecturas[k].votos, clases = FDD_DATOS.modelo.clases;
+      const esperado = [];
+      votos.forEach((n, c) => { for (let q = 0; q < n; q++) esperado.push(clases[c]); });
+      const info = M.bosque(), pal = M.paleta();
+      const mal = esperado.filter((cl, i) => info.colores[i] !== pal.clases[cl].toLowerCase()).length;
+      const titulo = document.querySelector('#leyenda-bosque .rotulo__titulo').textContent;
+      const vista = [...document.querySelectorAll('#fdd-modelo .fdd__lecturas li')]
+        .findIndex(li => li.classList.contains('fdd__lectura--vista'));
+      return { mal, titulo, vista, n: pN.lecturas.length };
+    }, k);
+    nLect++;
+    if (r.mal) malosLect.push(`paso ${j}, lectura ${k + 1}: ${r.mal} árboles de otro color`);
+    if (!r.titulo.includes(`lectura ${k + 1} de ${r.n}`)) malosLect.push(`paso ${j}: la leyenda dice «${r.titulo}»`);
+    if (r.vista !== k) malosLect.push(`paso ${j}, lectura ${k + 1}: el panel resalta la ${r.vista + 1}`);
+  }
+  await p.evaluate(() => window.__modelo.verLectura(null));
+}
+comprobar(`cada lectura del recorrido: votos del motor, leyenda y lista del panel (${nLect} lecturas)`,
+          nLect > 0 && malosLect.length === 0, malosLect.slice(0, 3).join(' || '));
 comprobar(`árboles del color del voto del motor (${nArb} revisados en ${nPasos} pasos)`,
           malos.length === 0 && nArb > 0, malos.slice(0, 3).join(' || '));
 comprobar(`barras a la altura de su residuo ÷ banda p95 (${nBar} revisadas)`, nBar > 0 && malos.length === 0);

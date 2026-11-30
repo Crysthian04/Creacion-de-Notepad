@@ -30,10 +30,12 @@ export const COMPONENTE_DE_RESIDUO = {
 };
 
 const LADO = 10;                 // 10 × 10 árboles
-const PASO = 0.26;               // separación entre árboles, en unidades
-const ALTO_BANDA = 0.2;          // altura de la barra cuando el cociente es 1
-const TOPE = 12;                 // cociente máximo dibujado (la barra se corta)
-const ANCHO_BARRA = 0.11, HUECO_BARRA = 0.17;
+// C8 · C2: árboles un poco más separados; C8 · C3: barras dos o tres veces
+// más gruesas y altas (a 720p casi no se veían).
+const PASO = 0.32;               // separación entre árboles, en unidades
+const ALTO_BANDA = 0.34;         // altura de la barra cuando el cociente es 1
+const TOPE = 4;                  // cociente máximo dibujado (la barra se corta)
+const ANCHO_BARRA = 0.26, HUECO_BARRA = 0.38;
 
 /**
  * `sitios`: dónde se plantan las filas de barras de cada componente y el
@@ -45,12 +47,17 @@ export function crearBosque(sitios) {
   raiz.name = 'bosque-y-barras';
 
   // --- E1: los árboles (tronco y copa fusionados en una geometría) --------
-  const tronco = new THREE.CylinderGeometry(0.018, 0.024, 0.09, 6);
-  tronco.translate(0, 0.045, 0);
-  const copa = new THREE.ConeGeometry(0.085, 0.2, 8);
-  copa.translate(0, 0.09 + 0.1, 0);
+  // Un cono sobre un tronco corto y más oscuro: se lee como árbol, no como
+  // pincho. El tronco oscurece el color de la clase con un color por vértice.
+  const tronco = new THREE.CylinderGeometry(0.024, 0.03, 0.08, 6);
+  tronco.translate(0, 0.04, 0);
+  const copa = new THREE.ConeGeometry(0.11, 0.22, 10);
+  copa.translate(0, 0.08 + 0.11, 0);
+  const pintar = (g, k) => g.setAttribute('color', new THREE.Float32BufferAttribute(
+    new Array(g.getAttribute('position').count * 3).fill(k), 3));
+  pintar(tronco, 0.35); pintar(copa, 1.0);
   const geoArbol = fusionar([tronco, copa]);
-  const matArbol = new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0 });
+  const matArbol = new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0, vertexColors: true });
   const arboles = new THREE.InstancedMesh(geoArbol, matArbol, LADO * LADO);
   const m4 = new THREE.Matrix4();
   // En GRADA: cada fila, más atrás y más alta que la anterior. La cámara de
@@ -73,6 +80,17 @@ export function crearBosque(sitios) {
                 sitios.bosque.z + ((LADO - 1) / 2 - f) * PASO);
     escalones.push(g);
   }
+  // Y la base de cada fila de barras (C8 · C3), en la misma geometría: no
+  // cuesta ninguna llamada más.
+  const nPorComp = {};
+  for (const k of Object.keys(COMPONENTE_DE_RESIDUO)) {
+    nPorComp[COMPONENTE_DE_RESIDUO[k]] = (nPorComp[COMPONENTE_DE_RESIDUO[k]] || 0) + 1;
+  }
+  for (const [comp, n] of Object.entries(nPorComp)) {
+    const g = new THREE.BoxGeometry(n * HUECO_BARRA + 0.12, 0.07, ANCHO_BARRA + 0.2);
+    g.translate(sitios[comp].x, sitios[comp].y - 0.035, sitios[comp].z);
+    escalones.push(g);
+  }
   const matGrada = new THREE.MeshStandardMaterial({ roughness: 0.95, metalness: 0 });
   const grada = new THREE.Mesh(fusionar(escalones), matGrada);
   raiz.add(grada);
@@ -83,7 +101,7 @@ export function crearBosque(sitios) {
   geoBarra.translate(0, 0.5, 0);
   const matBarra = new THREE.MeshBasicMaterial();
   const barras = new THREE.InstancedMesh(geoBarra, matBarra, claves.length);
-  const geoFlecha = new THREE.ConeGeometry(0.075, 0.13, 4);
+  const geoFlecha = new THREE.ConeGeometry(0.17, 0.28, 4);
   const matFlecha = new THREE.MeshBasicMaterial();
   const flechas = new THREE.InstancedMesh(geoFlecha, matFlecha, claves.length);
   raiz.add(barras, flechas);
@@ -141,7 +159,7 @@ export function crearBosque(sitios) {
       const fuera = Math.abs(b.cociente) > 1;
       barras.setColorAt(i, c.set(fuera ? tema.alarma : tema.cerrado));
       // ▲ si el residuo es positivo, ▼ si es negativo, encima de la barra.
-      m4.compose(new THREE.Vector3(p.x, p.y + h + 0.09, p.z), b.valor < 0 ? qAbajo : q,
+      m4.compose(new THREE.Vector3(p.x, p.y + h + 0.2, p.z), b.valor < 0 ? qAbajo : q,
                  new THREE.Vector3(1, 1, 1));
       flechas.setMatrixAt(i, m4);
       flechas.setColorAt(i, c.set(fuera ? tema.alarma : tema.cerrado));

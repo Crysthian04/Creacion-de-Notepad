@@ -7,7 +7,7 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| `Modelo3D_KFC_GrupoA.html` | 10.132.019 bytes (9,66 MB) |
+| `Modelo3D_KFC_GrupoA.html` | 10.133.783 bytes (9,66 MB) |
 | three.js incrustado | r184, del proyecto de referencia |
 | Fuentes incrustadas | 5 archivos woff2, subconjunto latin (84 kB) |
 
@@ -15,7 +15,7 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| Tiempo hasta que la escena responde | **3946 ms** |
+| Tiempo hasta que la escena responde | **3623 ms** |
 | Presupuesto del prompt | menos de 3 000 ms |
 | Veredicto | **NO cumple** |
 
@@ -44,11 +44,11 @@ Se mide el paso MÁS CARO de cada escena, con las animaciones encendidas.
 
 | escena | pasos | llamadas de dibujo | triángulos | geometrías | dentro del presupuesto |
 |---|---|---|---|---|---|
-| 0 | 1 | 73 | 3586 | 212 | sí |
+| 0 | 1 | 73 | 3942 | 212 | sí |
 | 1 | 7 | 106 | 17.806 | 212 | sí |
 | 2 | 7 | 104 | 16.478 | 212 | sí |
 | 3 | 6 | 99 | 6638 | 208 | sí |
-| 4 | 16 | 138 | 20.838 | 211 | sí |
+| 4 | 16 | 138 | 21.274 | 211 | sí |
 
 ## Coste del mobiliario (C6 · D)
 
@@ -91,7 +91,7 @@ visible y se multiplica su `font-size` por la escala del escenario (y por la del
 
 | | |
 |---|---|
-| Textos medidos | 7666 en 144 pantallas |
+| Textos medidos | 7667 en 144 pantallas |
 | Texto más pequeño encontrado | **24,0 px** |
 | Por debajo de 24 px | **ninguno** |
 
