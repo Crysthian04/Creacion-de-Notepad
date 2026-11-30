@@ -559,7 +559,10 @@ function irAPaso(i, { saltarCamara = false } = {}) {
     // Farolas y vidrio: encendidos en los pasos de noche, apagados de día. En
     // la Apertura los lleva el ciclo, que arranca a mediodía al entrar.
     if (edificio) edificio.luces((e.paso?.luz || e.escena.luz) === 'noche' ? 1 : 0, tema());
-    if (apertura && e.escena.n === 0 && antes !== estado.i) apertura.reiniciarCiclo();
+    // C9 · B1: al entrar en la Apertura (por la barra, por la portada, desde
+    // «Preguntas» o con 'activar') el ciclo vuelve SIEMPRE a mediodía: la
+    // primera imagen es el local a plena luz.
+    if (apertura && e.escena.n === 0) apertura.reiniciarCiclo();
     const d = desplazamientoCamara();
     visor.desplazar(d.x, d.y, d.z);
   }
@@ -674,7 +677,7 @@ const PRESENTACION = 'Presentacion_Final_KFC_GrupoA.html#22';
 const TEXTOS_PORTADA = {
   seccion: '3D · GEMELO DIGITAL DEL SISTEMA',
   titulo: 'El sistema del KFC, en tres dimensiones',
-  pie: 'Archivo aparte · unos 10 minutos · las preguntas, al final del modelo',
+  pie: 'Unos 10 minutos · las preguntas, al final del modelo',
 };
 let enPreguntas = false;
 
@@ -704,7 +707,10 @@ window.addEventListener('message', ev => {
   else if (d.accion === 'pausar') bucleActivo = false;
 });
 /** 'activar': portada puente, fundido a la Apertura y el foco del teclado. */
+/** C9 · B4: marcas de tiempo de la entrada, para comprobar la portada. */
+const marcasPortada = {};
 function activar() {
+  marcasPortada.activar = performance.now();
   if (enPreguntas) mostrarPreguntas(false, { repintar: false });
   irAPaso(0, { saltarCamara: true });
   const p = $('#portada');
@@ -719,7 +725,10 @@ function activar() {
   window.focus();
   // C8 · F: la portada se queda OPACA 0,6 s y después se funde en 0,8 s
   // (la presentación hace a la vez su propio fundido del iframe, en 0,5 s).
-  requestAnimationFrame(() => setTimeout(entrarDesdePresentacion, 600));
+  requestAnimationFrame(() => {
+    marcasPortada.cuadro = performance.now();             // primer cuadro dibujado
+    setTimeout(entrarDesdePresentacion, 600);
+  });
 }
 
 /** ⛶ y F: abierto solo, la pone el modelo; dentro, la pide a la presentación. */
@@ -746,6 +755,7 @@ function irAPresentacion() {
 function entrarDesdePresentacion() {
   const p = $('#portada');
   if (p.hidden) return;
+  marcasPortada.fundido = performance.now();              // empieza a fundirse
   p.classList.add('portada--abre');                       // 0 a 0,35 s
   setTimeout(() => {
     p.classList.add('portada--cierra');                   // 0,35 a 0,8 s
@@ -832,6 +842,14 @@ function atras() {
 /** → en el último paso enseña «Preguntas»; si no, paso siguiente. */
 function adelante() {
   if (enPreguntas) return;
+  // C9 · B3: un paso con segundo plano (la visita): con las animaciones en
+  // pausa el viaje no llega solo, así que el primer → lo hace y el siguiente
+  // pasa de paso.
+  if (rutaCamara && !rutaCamara.hecho && !estado.animar) {
+    rutaCamara.t0 = -1e9;
+    estado.animar = true; seguirRutaCamara(performance.now()); estado.animar = false;
+    return;
+  }
   const j = siguienteVisible(estado.i, +1);
   // C7 · C: «Preguntas» va después del ÚLTIMO paso del recorrido (escena 4).
   if (j === estado.i) { mostrarPreguntas(true); return; }
@@ -1215,6 +1233,9 @@ window.__modelo = {
   /** C8 · A: las dos tuberías de RF-01 a EV-02, en metros, para la prueba. */
   circuito: () => (escena2 ? escena2.circuitoInfo() : null),
   /** C7 · C: fija la hora del ciclo de la Apertura (0,25 mediodía, 0,75 medianoche). */
+  /** C9 · B1: la fase de la Apertura a la vista, y si el viaje del paso ya llegó. */
+  faseVista: () => (apertura ? apertura.faseVista() : null),
+  ruta: () => (rutaCamara ? { hecho: rutaCamara.hecho } : null),
   fase: f => { if (apertura) { apertura.fijarFase(f); if (visor) visor.invalidar(); } },
   /** C7 · C: qué escena abre la placa que hay en (x, y) de la pantalla, en -1 a 1. */
   placaEn: (x, y) => (apertura && visor ? apertura.placaEn(x, y, visor.camara) : null),
@@ -1258,7 +1279,8 @@ window.__modelo = {
   presentacion: PRESENTACION,
   preguntas: () => enPreguntas,
   /** C7 · B: si va dentro de un iframe, si dibuja y qué mensajes ha cruzado. */
-  iframe: () => ({ dentro: EN_IFRAME, activo: bucleActivo, mensajes: mensajes.slice() }),
+  iframe: () => ({ dentro: EN_IFRAME, activo: bucleActivo, mensajes: mensajes.slice(),
+                   marcas: { ...marcasPortada } }),
   /**
    * Dónde cae un equipo en la pantalla, en unidades del diseño. Lo usa la
    * comprobación para pulsar encima, como haría una persona.

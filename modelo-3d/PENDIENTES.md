@@ -235,3 +235,14 @@ mano.
 5. **Carga en este contenedor: 3,6 a 4,2 s.** Hay que medirla en la laptop;
    dentro de la presentación se carga desde la diapositiva 19 y no se espera.
 
+## 16. Después de C9 · B
+
+1. **El punto 3 de la sección 15 queda resuelto**: con **A** en pausa, el
+   primer → lleva al puesto y el segundo pasa de paso.
+2. **El fundido de la portada en la laptop**: en este contenedor el temporizador
+   de 0,6 s llega tarde (unos 1,9 s) porque cada cuadro se dibuja por CPU. Con
+   la tarjeta gráfica de la laptop debería ser ~0,6 s; si se ve el modelo antes
+   de lo esperado, mirar `__modelo.iframe().marcas` en la consola del iframe.
+3. **El nombre de Benito Reyes Tejada está en la acera**, no en la calzada: la
+   calle no tiene un carril sin autos. Si se prefiere en la calzada, la
+   alternativa es quitar los autos de esa calle.

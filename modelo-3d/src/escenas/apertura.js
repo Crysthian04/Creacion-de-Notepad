@@ -188,6 +188,8 @@ export function crearApertura() {
     fijarFase(f) { reloj = ((f - 0.25 + 1) % 1) * CICLO; faseAplicada = null; },
     /** Vuelve a mediodía (al entrar en la Apertura). */
     reiniciarCiclo() { reloj = 0; ultimo = null; faseAplicada = null; },
+    /** Para las pruebas: la fase del ciclo que está a la vista (null antes del primer cuadro). */
+    faseVista() { return faseAplicada; },
 
     zona(id, camara, ancho, alto) {
       const p = placas[id];

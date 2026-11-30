@@ -704,3 +704,14 @@ a medio montar: opaca hasta `activar`, quieta 0,6 s y fundido de 0,8 s.
 **La cámara de la Apertura está para el local.** La ciudad lo rodea; los
 nombres de las calles van en el suelo, como en un mapa.
 
+## Decisiones de C9
+
+**La Apertura siempre empieza de día.** Entrar en ella reinicia el ciclo a
+mediodía, venga de donde venga; el ciclo no se conserva entre visitas.
+
+**Un nombre pintado no comparte carril con autos.** En la avenida se deja libre
+el primer carril del lado del local; en Benito Reyes Tejada, que solo tiene
+uno por sentido, el nombre va en la acera lejana.
+
+**Con A en pausa, cada → hace una cosa.** Si el paso tiene un segundo plano, el
+primer → lo enseña y el siguiente avanza; con animaciones, el viaje llega solo.

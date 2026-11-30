@@ -71,6 +71,14 @@ comprobar('enseña la portada puente', portada);
 await p.waitForTimeout(2500);
 const portadaFin = await m.evaluate(() => document.getElementById('portada').hidden);
 comprobar('la portada se funde y desaparece', portadaFin);
+// C9 · B4: con marcas de tiempo del propio modelo. El fundido empieza cuando
+// se añade la clase; hasta entonces la opacidad es 1. Se exige que eso pase
+// 0,3 s o más después de «activar» (el diseño dice 0,6 s).
+const marcas = (await estado()).marcas;
+const espera = marcas.fundido - marcas.activar;
+comprobar('el fundido empieza 0,3 s o más después de «activar» (opacidad 1 hasta entonces)',
+          espera >= 300, `${Math.round(espera)} ms (primer cuadro a ${Math.round(marcas.cuadro - marcas.activar)} ms; ` +
+          `de ahí al fundido ${Math.round(marcas.fundido - marcas.cuadro)} ms)`);
 const d = await m.evaluate(() => window.__modelo.donde());
 comprobar('queda en el primer paso del recorrido', d.i === 0, JSON.stringify({ escena: d.escena, i: d.i }));
 

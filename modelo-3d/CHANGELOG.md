@@ -8,6 +8,23 @@ nueva y la vieja se queda donde está.
 
 ---
 
+## C9 — el bosque del modelo, detrás de la máquina, y cinco retoques
+
+C8 (`5857630`) pasó y queda de respaldo. Un commit para A y otro para B, para
+el lunes 30 a las 12:00.
+
+### B · Cinco retoques
+
+| | qué | cómo |
+|---|---|---|
+| B1 | La Apertura empieza **de día** | El ciclo vuelve a mediodía **cada vez** que se entra en la Apertura: por la barra, desde «Preguntas», con «activar» dentro del iframe, o pidiendo el mismo paso en el que ya está (antes, ese caso no reiniciaba y podía empezar de noche). La primera imagen es el local a plena luz; a los 9 s empieza a atardecer. El arnés lo comprueba: se deja de noche, se vuelve, y la fase es 0,25 |
+| B2 | Los autos ya no pisan el nombre de la avenida | En el sentido de la acera del local los autos van por los carriles 2 y 3; el **primer carril queda sin tráfico** y ahí va el nombre. La calle Benito Reyes Tejada tiene un carril por sentido y los dos llevan autos: su nombre pasa a la **acera lejana** (3 m, a la altura del bordillo), un poco más adelante para que se lea entero |
+| B3 | La visita con **A** en pausa | El paso tiene un segundo plano (el puesto del supervisor). Con las animaciones en pausa, el **primer →** hace el viaje al puesto y se queda en el paso; el **segundo →** pasa al siguiente. El arnés lo hace con la tecla y lo comprueba |
+| B4 | La portada dentro del iframe, con marcas de tiempo | El modelo apunta cuándo llega «activar», cuándo dibuja el primer cuadro y cuándo empieza el fundido. `prueba-iframe` exige que el fundido empiece **0,3 s o más** después de «activar» (hasta entonces la opacidad es 1). Aquí mide unos 2,4 s: el primer cuadro llega a ~0,6 s y el temporizador de 0,6 s se retrasa porque este contenedor dibuja por CPU. En la laptop será ~0,6 s más el primer cuadro |
+| B5 | Pie de la portada | «Unos 10 minutos · las preguntas, al final del modelo» |
+
+---
+
 ## C8 — tuberías paralelas, vecinos, bosque que cambia de opinión y pulido
 
 C7 (`0bd34fe`) pasó y queda de respaldo. Un commit por sección (A a G), para

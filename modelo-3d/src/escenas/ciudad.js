@@ -180,7 +180,9 @@ export function crearCiudad() {
   const recorridos = [];
   for (let i = 0; i < A.obarrio; i++) {
     const sentido = i % 2 === 0 ? 1 : -1;                       // +x por el carril cercano
-    const carril = Math.floor(i / 2) % 2;                       // los dos carriles exteriores
+    // C9 · B2: en el sentido de la acera del local, por los carriles 2 y 3:
+    // el primero queda libre para el nombre pintado de la avenida.
+    const carril = Math.floor(i / 2) % 2 + (sentido > 0 ? 1 : 0);
     const zSent = sentido > 0 ? zOb0 : zOb0 - anchoSentidoOb - C.obarrio.separador;
     const z = zSent - (carril + 0.5) * C.carril;
     recorridos.push({ eje: 'x', fijo: z, desde: -L / 2, hasta: L / 2, sentido,
@@ -219,7 +221,7 @@ export function crearCiudad() {
   // mapa (en lugar de tarjetas flotantes). Su origen ya lo dice el sello del
   // entorno. Cada nombre es un plano con su textura: dos llamadas.
   const matNombre = [];
-  function nombreEnCalle(texto, x, z, largo, ancho, aLoLargoDeZ, giro = 0) {
+  function nombreEnCalle(texto, x, z, largo, ancho, aLoLargoDeZ, giro = 0, sobre = 0) {
     const c = document.createElement('canvas');
     c.width = 2048; c.height = 192;
     const tx = new THREE.CanvasTexture(c);
@@ -229,7 +231,7 @@ export function crearCiudad() {
     const malla = new THREE.Mesh(new THREE.PlaneGeometry(m(largo), m(ancho)), mat);
     malla.rotation.x = -Math.PI / 2;
     malla.rotation.z = (aLoLargoDeZ ? Math.PI / 2 : 0) + giro;
-    malla.position.set(m(x), m(0.03), m(z));
+    malla.position.set(m(x), m(sobre + 0.03), m(z));
     malla.renderOrder = 1;
     raiz.add(malla);
     matNombre.push({ c, tx, texto });
@@ -237,10 +239,14 @@ export function crearCiudad() {
   // La avenida: a lo largo de x, en los carriles cercanos, delante del local.
   // Se lee desde la cámara de la Apertura (que mira hacia +z): girado media
   // vuelta para que no salga al revés.
-  // En el primer carril: más abajo, el rótulo fijo del sello lo tapaba.
+  // En el primer carril, que no lleva tráfico (C9 · B2): más abajo, el rótulo
+  // fijo del sello lo tapaba.
   nombreEnCalle('AV. NICANOR DE OBARRIO', 0, zOb0 - 1.5, 30, 2.4, false, Math.PI);
-  // La calle: a lo largo de z, en su calzada, al costado del local.
-  nombreEnCalle('CALLE BENITO REYES TEJADA', (xBe0 + xBe1) / 2, zOb0 + 24, 30, 2.8, true, Math.PI);
+  // La calle: a lo largo de z, al costado del local. Tiene un carril por
+  // sentido y los dos llevan autos, así que el nombre va en su acera lejana
+  // (3 m), que ningún auto pisa (C9 · B2), a la altura del bordillo.
+  nombreEnCalle('CALLE BENITO REYES TEJADA', xBe1 + C.benito.aceraLejana / 2, zOb0 + 44, 30, 2.4, true,
+                Math.PI, C.bordillo.alto);
   function pintarNombres(t) {
     for (const n of matNombre) {
       const g = n.c.getContext('2d');

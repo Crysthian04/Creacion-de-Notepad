@@ -429,7 +429,7 @@ const nuevaPagina = async (opciones) => {
 };
 await mkdir(r('capturas'), { recursive: true });
 /** Prefijo de las capturas: la compuerta que las genera. */
-const COMPUERTA = 'c8';
+const COMPUERTA = 'c9';
 
 const informe = { pasos: [], fps: {}, carga: null, tamanos: [], errores: [] };
 
@@ -685,7 +685,9 @@ for (const n of [1, 2, 3, 4]) {
   await pulsar('#barra-escenas button[data-valor="0"]');
   // La cámara viaja 0,9 s hasta la Apertura: se busca la placa cuando llega.
   await pagina.waitForTimeout(1100);
-  const sitio = await pagina.evaluate(n => {
+  // Con cuadros lentos (CPU), la cámara puede no haber llegado aún: se busca
+  // la placa hasta que dos búsquedas seguidas la den en el mismo sitio.
+  const buscar = () => pagina.evaluate(n => {
     // El CENTRO de la zona de la placa, no el primer punto que da: en el
     // borde, el redondeo del ratón a píxeles enteros lo sacaba de la placa.
     const c = document.getElementById('lienzo3d').getBoundingClientRect();
@@ -699,6 +701,14 @@ for (const n of [1, 2, 3, 4]) {
     const x = sx / k, y = sy / k;
     return { x: c.left + (x + 1) / 2 * c.width, y: c.top + (1 - y) / 2 * c.height };
   }, n);
+  let sitio = await buscar();
+  for (let intento = 0; intento < 10; intento++) {
+    await pagina.waitForTimeout(250);
+    const otra = await buscar();
+    const quieta = sitio && otra && Math.hypot(otra.x - sitio.x, otra.y - sitio.y) < 1;
+    sitio = otra;
+    if (quieta) break;
+  }
   anotar(`la placa ${n} de la Apertura está en pantalla`, !!sitio, 'no se encontró');
   if (!sitio) continue;
   await pagina.mouse.move(sitio.x, sitio.y);
@@ -917,14 +927,37 @@ if (!await destino(pg => pg.keyboard.press('ArrowLeft'))) {
   const pg = await nuevaPagina({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
   await pg.goto(ARCHIVO);
   await pg.waitForFunction(() => window.__modelo && window.__modelo.listo, null, { timeout: 60000 });
-  await pg.evaluate(() => { const M = window.__modelo; M.animar(false);
-    M.irAPaso(M.lista.findIndex(x => x.paso && x.paso.camaraRuta)); });
+  const mal = s => informe.presentacion.fallos.push(s);
+  const iv = await pg.evaluate(() => { const M = window.__modelo; M.animar(false);
+    const i = M.lista.findIndex(x => x.paso && x.paso.camaraRuta); M.irAPaso(i); return i; });
   await pg.waitForTimeout(600);
-  await pg.evaluate(() => window.__modelo.seguirRuta());
+  // C9 · B3: con A en pausa, el PRIMER → lleva al puesto y no cambia de paso;
+  // el segundo pasa de paso.
+  await pg.focus('body');
+  await pg.keyboard.press('ArrowRight');
   await pg.waitForTimeout(3300);
+  const tras1 = await pg.evaluate(() => ({ i: window.__modelo.estado.i, ruta: window.__modelo.ruta() }));
+  if (tras1.i !== iv || !tras1.ruta || !tras1.ruta.hecho) mal('visita: con A en pausa, el primer → no lleva al puesto: ' + JSON.stringify(tras1));
+  informe.presentacion.visitaConPausa = { primero: tras1 };
   await pg.screenshot({ path: r(`capturas/${COMPUERTA}-e3p6-puesto.png`) });
   const n = await pg.evaluate(() => document.querySelectorAll('#capa-rotulos .rotulo:not([style*="display: none"])').length);
   if (n > 2) informe.presentacion.fallos.push(`visita: ${n} rótulos a la vez en el puesto (máximo 2)`);
+  await pg.keyboard.press('ArrowRight');
+  await pg.waitForTimeout(300);
+  const tras2 = await pg.evaluate(() => window.__modelo.estado.i);
+  if (tras2 !== iv + 1) mal(`visita: el segundo → no pasa de paso (queda en ${tras2})`);
+  informe.presentacion.visitaConPausa.segundo = tras2 - iv;
+  // C9 · B1: al entrar en la Apertura, sea desde donde sea, el ciclo está de día.
+  const i0 = await pg.evaluate(() => window.__modelo.lista.findIndex(x => x.escena.n === 0));
+  const fases = [];
+  for (const desde of [i0, iv]) {
+    await pg.evaluate(([d, a]) => { const M = window.__modelo; M.irAPaso(a); M.fase(0.75); M.irAPaso(d); M.irAPaso(a); },
+                      [desde, i0]);
+    await pg.waitForTimeout(300);
+    fases.push(await pg.evaluate(() => window.__modelo.faseVista()));
+  }
+  if (!fases.every(f => f != null && Math.abs(f - 0.25) < 0.02)) mal('Apertura: al entrar no está a mediodía: ' + fases);
+  informe.presentacion.faseAlEntrar = fases;
   await pg.close();
 }
 await navegador.close();
@@ -1115,6 +1148,18 @@ ${choques.length === 0 ? 'Cumple.' :
 | Avisos | ${informe.plano.avisos.length} |
 
 ${informe.plano.avisos.map(a => '- ' + a).join('\n')}
+
+## Apertura y visita con A en pausa (C9 · B1 y B3)
+
+- Fase del ciclo al volver a la Apertura después de dejarla de noche (0,25 es
+  mediodía): ${(informe.presentacion.faseAlEntrar || []).map(f => com(f.toFixed(3))).join(' y ')}
+  (desde la propia Apertura y desde otro paso).
+- Visita, paso con segundo plano, animaciones en pausa: el primer → deja el paso
+  ${informe.presentacion.visitaConPausa && informe.presentacion.visitaConPausa.primero.ruta &&
+    informe.presentacion.visitaConPausa.primero.ruta.hecho ? 'donde estaba y lleva la cámara al puesto' : '**MAL**'};
+  el segundo avanza ${informe.presentacion.visitaConPausa ? informe.presentacion.visitaConPausa.segundo : '?'} paso.
+- La portada en el iframe se mide en \`prueba-iframe\` con marcas de tiempo
+  del propio modelo (ver su salida).
 
 ## Errores de consola
 

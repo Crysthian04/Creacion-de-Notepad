@@ -1,4 +1,4 @@
-# Mediciones — compuerta C8
+# Mediciones — compuerta C9
 
 Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 `file://`, sin servidor y sin red. Lo genera `scripts/capturas.mjs`.
@@ -7,7 +7,7 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| `Modelo3D_KFC_GrupoA.html` | 10.135.978 bytes (9,67 MB) |
+| `Modelo3D_KFC_GrupoA.html` | 10.136.430 bytes (9,67 MB) |
 | three.js incrustado | r184, del proyecto de referencia |
 | Fuentes incrustadas | 5 archivos woff2, subconjunto latin (84 kB) |
 
@@ -15,7 +15,7 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| Tiempo hasta que la escena responde | **4212 ms** |
+| Tiempo hasta que la escena responde | **3918 ms** |
 | Presupuesto del prompt | menos de 3 000 ms |
 | Veredicto | **NO cumple** |
 
@@ -173,6 +173,17 @@ Cumple.
 - EV-03: cámara no confirmada (Vegetales o pollo (no confirmado))
 - el plano es provisional: las medidas y posiciones no son del levantamiento
 
+## Apertura y visita con A en pausa (C9 · B1 y B3)
+
+- Fase del ciclo al volver a la Apertura después de dejarla de noche (0,25 es
+  mediodía): 0,250 y 0,250
+  (desde la propia Apertura y desde otro paso).
+- Visita, paso con segundo plano, animaciones en pausa: el primer → deja el paso
+  donde estaba y lleva la cámara al puesto;
+  el segundo avanza 1 paso.
+- La portada en el iframe se mide en `prueba-iframe` con marcas de tiempo
+  del propio modelo (ver su salida).
+
 ## Errores de consola
 
 Ninguno.
@@ -182,43 +193,43 @@ Ninguno.
 37 pasos en tema claro, las escenas 1 y 4 también en oscuro, más la
 vista 2D de respaldo (2 temas) y la ayuda. Todas a 1280 × 720, en `capturas/`.
 
-- `c8-e0p1-claro.png`
-- `c8-e1p1-claro.png`
-- `c8-e1p2-claro.png`
-- `c8-e1p3-claro.png`
-- `c8-e1p4-claro.png`
-- `c8-e1p5-claro.png`
-- `c8-e1p6-claro.png`
-- `c8-e1p7-claro.png`
-- `c8-e2p1-claro.png`
-- `c8-e2p2-claro.png`
-- `c8-e2p3-claro.png`
-- `c8-e2p4-claro.png`
-- `c8-e2p5-claro.png`
-- `c8-e2p6-claro.png`
-- `c8-e2p7-claro.png`
-- `c8-e3p1-claro.png`
-- `c8-e3p2-claro.png`
-- `c8-e3p3-claro.png`
-- `c8-e3p4-claro.png`
-- `c8-e3p5-claro.png`
-- `c8-e3p6-claro.png`
-- `c8-e4p1-claro.png`
-- `c8-e4p2-claro.png`
-- `c8-e4p3-claro.png`
-- `c8-e4p4-claro.png`
-- `c8-e4p5-claro.png`
-- `c8-e4p6-claro.png`
-- `c8-e4p7-claro.png`
-- `c8-e4p8-claro.png`
-- `c8-e4p9-claro.png`
-- `c8-e4p10-claro.png`
-- `c8-e4p11-claro.png`
-- `c8-e4p12-claro.png`
-- `c8-e4p13-claro.png`
-- `c8-e4p14-claro.png`
-- `c8-e4p15-claro.png` (paso de reserva)
-- `c8-e4p16-claro.png` (paso de reserva)
+- `c9-e0p1-claro.png`
+- `c9-e1p1-claro.png`
+- `c9-e1p2-claro.png`
+- `c9-e1p3-claro.png`
+- `c9-e1p4-claro.png`
+- `c9-e1p5-claro.png`
+- `c9-e1p6-claro.png`
+- `c9-e1p7-claro.png`
+- `c9-e2p1-claro.png`
+- `c9-e2p2-claro.png`
+- `c9-e2p3-claro.png`
+- `c9-e2p4-claro.png`
+- `c9-e2p5-claro.png`
+- `c9-e2p6-claro.png`
+- `c9-e2p7-claro.png`
+- `c9-e3p1-claro.png`
+- `c9-e3p2-claro.png`
+- `c9-e3p3-claro.png`
+- `c9-e3p4-claro.png`
+- `c9-e3p5-claro.png`
+- `c9-e3p6-claro.png`
+- `c9-e4p1-claro.png`
+- `c9-e4p2-claro.png`
+- `c9-e4p3-claro.png`
+- `c9-e4p4-claro.png`
+- `c9-e4p5-claro.png`
+- `c9-e4p6-claro.png`
+- `c9-e4p7-claro.png`
+- `c9-e4p8-claro.png`
+- `c9-e4p9-claro.png`
+- `c9-e4p10-claro.png`
+- `c9-e4p11-claro.png`
+- `c9-e4p12-claro.png`
+- `c9-e4p13-claro.png`
+- `c9-e4p14-claro.png`
+- `c9-e4p15-claro.png` (paso de reserva)
+- `c9-e4p16-claro.png` (paso de reserva)
 - las escenas 1 y 4, además, en tema oscuro (`-oscuro.png`)
-- `c8-respaldo2d-e1-claro.png` y las de las escenas 2, 3 y 4 (sin WebGL)
-- `c8-ayuda-claro.png`
+- `c9-respaldo2d-e1-claro.png` y las de las escenas 2, 3 y 4 (sin WebGL)
+- `c9-ayuda-claro.png`

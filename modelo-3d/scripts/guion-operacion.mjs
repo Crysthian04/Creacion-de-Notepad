@@ -117,7 +117,9 @@ ajustan con los que mida el ensayo.
 2. Pantalla completa desde la presentación; dentro del modelo, ⛶ o **F** se
    la piden a ella. El tema claro ya viene puesto; **K** lo cambia.
 3. Comprobar que la primera escena se mueve. Si la máquina va justa, **A** apaga
-   las animaciones y **D** enseña los fotogramas por segundo.
+   las animaciones y **D** enseña los fotogramas por segundo. Con **A** en
+   pausa, en «Y la visita deja rastro» el primer → lleva la cámara al puesto
+   del supervisor y el segundo pasa de paso.
 4. Si no hay 3D, el modelo pasa solo a la vista 2D; **V** la fuerza.
 
 ## Entrar y salir de la presentación
@@ -131,6 +133,7 @@ La pantalla completa se pone una vez y se mantiene todo el rato.
 - **Entrar**: en la diapositiva del modelo, la presentación le manda
   \`activar\`. La portada se queda quieta 0,6 s y se funde en 0,8 s a la
   Apertura, mientras baja la barra; la presentación funde el iframe en 0,5 s.
+  La Apertura siempre empieza **de día**, con el local a plena luz.
 - **Salir**: el botón «Presentación» de la barra, o **←** en la Apertura,
   mandan \`volver\`: la presentación vuelve a la **diapositiva 20 (enlace
   #22)**.
