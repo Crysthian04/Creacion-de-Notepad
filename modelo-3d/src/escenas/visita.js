@@ -74,9 +74,15 @@ export function crearVisita() {
   // el plano corto.
   const pantalla = new THREE.Mesh(new THREE.PlaneGeometry(mv(1.0), mv(0.56)), mats.pantalla);
   raiz.add(pantalla);
-  // La tableta del técnico.
-  const tableta = new THREE.Mesh(new THREE.BoxGeometry(mv(0.26), mv(0.18), mv(0.02)), mats.tableta);
+  // La tableta del técnico. C11 · B2: más grande y clara, sostenida a la
+  // altura del pecho y de cara a la cámara, con un marco oscuro y dos manos:
+  // la cápsula sola no decía qué hacía.
+  const tableta = new THREE.Mesh(new THREE.BoxGeometry(mv(0.36), mv(0.26), mv(0.025)), mats.tableta);
   raiz.add(tableta);
+  const marco = new THREE.Mesh(new THREE.BoxGeometry(mv(0.40), mv(0.30), mv(0.02)), mats.figura);
+  raiz.add(marco);
+  const manos = new THREE.InstancedMesh(new THREE.SphereGeometry(mv(0.055), 10, 8), mats.cabeza, 2);
+  raiz.add(manos);
 
   // --- la línea que lleva la orden, y la orden que viaja por ella -------
   let tubo = null, curva = null;
@@ -97,6 +103,29 @@ export function crearVisita() {
 
   const anclas = {};
   const m4 = new THREE.Matrix4();
+  const figuras = {};
+  const _c = new THREE.Vector3();
+  /**
+   * C11 · B1 y B3: la caja en pantalla de una figura (cuerpo, cabeza y
+   * tableta), en píxeles del lienzo. `id`: 'figuraTecnico' o 'figuraSupervisor'.
+   */
+  function caja(id, camara, ancho, alto) {
+    const f = id === 'figuraTecnico' ? figuras.tecnico : id === 'figuraSupervisor' ? figuras.supervisor : null;
+    if (!f || !raiz.visible) return null;
+    // La silueta: puntos del eje (del suelo a lo alto de la cabeza) y, en
+    // cada uno, el radio hacia la derecha y la izquierda de la cámara. Las
+    // esquinas de una caja 3D tan cerca de la cámara la ensanchaban de más.
+    const r = mv(0.24), h = mv(1.76);
+    const derecha = new THREE.Vector3().setFromMatrixColumn(camara.matrixWorld, 0);
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (let i = 0; i <= 8; i++) for (const s of [-1, 1]) {
+      _c.set(f.x, h * i / 8, f.z);
+      raiz.localToWorld(_c).addScaledVector(derecha, s * r).project(camara);
+      const px = (_c.x * 0.5 + 0.5) * ancho, py = (-_c.y * 0.5 + 0.5) * alto;
+      x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
+    }
+    return { x: x0, y: y0, w: x1 - x0, h: y1 - y0, id };
+  }
 
   /** Coloca todo a partir de EV-02 (de la escena 2) y del plano. */
   function situar(ev) {
@@ -132,8 +161,19 @@ export function crearVisita() {
     pantalla.position.set(px, mv(1.25), pz + mv(0.1) - mv(0.025));
     pantalla.rotation.y = Math.PI;
 
-    tableta.position.set(tx, mv(1.18), tz - mv(0.3));
-    tableta.rotation.x = -0.5;
+    // Delante del pecho (el cuerpo mide 0,22 m de radio), inclinada hacia
+    // quien la mira desde arriba, como cuando se escribe en ella.
+    tableta.position.set(tx, mv(1.22), tz - mv(0.36));
+    tableta.rotation.x = -0.35;
+    marco.position.copy(tableta.position).add(new THREE.Vector3(0, 0, mv(0.012)));
+    marco.rotation.x = tableta.rotation.x;
+    for (const [k, lado] of [[0, -1], [1, 1]]) {
+      manos.setMatrixAt(k, m4.makeTranslation(tx + lado * mv(0.2), mv(1.17), tz - mv(0.34)));
+    }
+    manos.instanceMatrix.needsUpdate = true;
+    // C11 · B1: las figuras, para que ningún rótulo las tape (y medirlo).
+    figuras.tecnico = { x: tx, z: tz };
+    figuras.supervisor = { x: px + mv(0.95), z: pz - mv(0.35) };
 
     // La línea: un arco de la tableta a la pantalla, por encima de los dos.
     // La orden llega por ARRIBA del monitor: atravesando la pantalla, tapaba
@@ -184,12 +224,13 @@ export function crearVisita() {
   }
 
   return {
-    raiz, anclas, situar,
+    raiz, anclas, situar, caja,
     aplicarTema(tema) {
       mats.figura.color.set(tema.metalOscuro);
       mats.cabeza.color.set(tema.metal);
       mats.mueble.color.set(tema.edificioOscuro);
       mats.tableta.color.set(tema.pantallaMenu);
+      // C11 · B2: la pantalla de la tableta, clara y sin sombrear.
       mats.linea.color.set(tema.baja);
       mats.orden.color.set(tema.pantallaMenu);
       pintarPantalla(tema);

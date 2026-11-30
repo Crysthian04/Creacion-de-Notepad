@@ -580,7 +580,9 @@ function pasosRespuesta() {
                     origen: 'ilustrativo' },
       muestra: { visita: true, edificio: true,
                  local: { explosion: 1, sinAzotea: true, verDentro: true, destacar: ['EV-02'] } },
-      protege: ['EV-02'],
+      // C11 · B1: la figura del técnico también: su tarjeta va a un lado, con
+      // su hilo, y no encima del cuerpo.
+      protege: ['EV-02', 'figuraTecnico'],
       rotulos: [
         { id: 'tecnico', titulo: 'Técnico del contratista', lineas: ['llena la orden en la tableta'],
           origen: 'ilustrativo', fuente: 'figura y animación', lado: 'der' },

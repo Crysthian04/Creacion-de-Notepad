@@ -7,7 +7,7 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| `Modelo3D_KFC_GrupoA.html` | 10.193.313 bytes (9,72 MB) |
+| `Modelo3D_KFC_GrupoA.html` | 10.194.554 bytes (9,72 MB) |
 | three.js incrustado | r184, del proyecto de referencia |
 | Fuentes incrustadas | 5 archivos woff2, subconjunto latin (84 kB) |
 
@@ -15,7 +15,7 @@ Medido con Chromium y Playwright sobre `Modelo3D_KFC_GrupoA.html` abierto por
 
 | | |
 |---|---|
-| Tiempo hasta que la escena responde | **3747 ms** |
+| Tiempo hasta que la escena responde | **3713 ms** |
 | Presupuesto del prompt | menos de 3 000 ms |
 | Veredicto | **NO cumple** |
 
@@ -44,11 +44,11 @@ Se mide el paso MÁS CARO de cada escena, con las animaciones encendidas.
 
 | escena | pasos | llamadas de dibujo | triángulos | geometrías | dentro del presupuesto |
 |---|---|---|---|---|---|
-| 0 | 1 | 75 | 3946 | 224 | sí |
-| 1 | 7 | 110 | 22.182 | 224 | sí |
-| 2 | 7 | 110 | 22.182 | 224 | sí |
-| 3 | 6 | 99 | 6638 | 213 | sí |
-| 4 | 17 | 127 | 25.003 | 223 | sí |
+| 0 | 1 | 75 | 3946 | 226 | sí |
+| 1 | 7 | 110 | 22.182 | 226 | sí |
+| 2 | 7 | 110 | 22.182 | 226 | sí |
+| 3 | 6 | 99 | 6638 | 215 | sí |
+| 4 | 17 | 127 | 25.003 | 225 | sí |
 
 ## Coste del mobiliario (C6 · D)
 
@@ -69,7 +69,7 @@ mobiliario en el edificio de fondo.
 
 | resolución | fps |
 |---|---|
-| 1280 × 720 | **4** |
+| 1280 × 720 | **3** |
 | 1920 × 1080 | **3** |
 
 Medidos durante 2 s con las animaciones encendidas, en el paso 1 de la escena 1.
@@ -91,7 +91,7 @@ visible y se multiplica su `font-size` por la escala del escenario (y por la del
 
 | | |
 |---|---|
-| Textos medidos | 8383 en 148 pantallas |
+| Textos medidos | 8380 en 148 pantallas |
 | Texto más pequeño encontrado | **24,0 px** |
 | Por debajo de 24 px | **ninguno** |
 
@@ -181,7 +181,7 @@ Cumple.
   47,5 s, el principio del día (fase 0,029, justo
   después del amanecer); 20 s después, noche 0; 27 s después, noche
   0,40 (atardece). Con animaciones, en 1,5 s avanza
-  1,35 s (en este contenedor, más lento que el real).
+  1,33 s (en este contenedor, más lento que el real).
 - Visita, paso con segundo plano, animaciones en pausa: el primer → deja el paso
   donde estaba y lleva la cámara al puesto;
   el segundo avanza 1 paso.

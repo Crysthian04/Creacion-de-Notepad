@@ -405,6 +405,24 @@ const medirTapados = () => {
                    parte: Math.round(100 * (ancho * alto) / (c.w * c.h)) });
     }
   }
+  // C11 · B3: una TARJETA (rótulo flotante) no puede tapar más del 10 % de una
+  // figura. Las zonas van en píxeles del lienzo; las tarjetas, en los de la
+  // pantalla: se pasan a los del lienzo.
+  const lz = document.getElementById('lienzo3d'), rl = lz.getBoundingClientRect(), k = lz.clientWidth / rl.width;
+  const tarjetas = [...document.querySelectorAll('#capa-rotulos .rotulo__caja')]
+    .filter(e => e.offsetParent && e.getBoundingClientRect().width > 0)
+    .map(e => { const b = e.getBoundingClientRect();
+      return { x: (b.left - rl.left) * k, y: (b.top - rl.top) * k, w: b.width * k, h: b.height * k,
+               id: e.closest('.rotulo').dataset.id }; });
+  for (const c of z.protegidas.filter(c => String(c.id).startsWith('figura'))) {
+    for (const f of tarjetas) {
+      if (!solapa(c, f)) continue;
+      const ancho = Math.min(c.x + c.w, f.x + f.w) - Math.max(c.x, f.x);
+      const alto = Math.min(c.y + c.h, f.y + f.h) - Math.max(c.y, f.y);
+      const parte = Math.round(100 * (ancho * alto) / (c.w * c.h));
+      if (parte > 10) fuera.push({ componente: `${c.id} (bajo la tarjeta «${f.id}»)`, parte });
+    }
+  }
   return fuera;
 };
 
@@ -942,6 +960,8 @@ if (!await destino(pg => pg.keyboard.press('ArrowLeft'))) {
   informe.presentacion.visitaConPausa = { primero: tras1 };
   await pg.screenshot({ path: r(`capturas/${COMPUERTA}-e3p6-puesto.png`) });
   const n = await pg.evaluate(() => document.querySelectorAll('#capa-rotulos .rotulo:not([style*="display: none"])').length);
+  // C11 · B3: también en el plano del puesto.
+  for (const tp of await pg.evaluate(medirTapados)) mal(`visita (puesto): «${tp.componente}» tapado al ${tp.parte} %`);
   if (n > 2) informe.presentacion.fallos.push(`visita: ${n} rótulos a la vez en el puesto (máximo 2)`);
   await pg.keyboard.press('ArrowRight');
   await pg.waitForTimeout(300);

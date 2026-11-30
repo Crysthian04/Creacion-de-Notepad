@@ -65,11 +65,6 @@ const aun = await m.evaluate(() => {
   return !po.hidden && !po.classList.contains('portada--abre');
 });
 comprobar('a los 0,25 s de «activar», la portada sigue opaca', aun);
-// (Se lee DESPUÉS de mirar la portada: leerlo antes retrasaba esa medida.)
-const relojTras = await m.evaluate(() => window.__modelo.reloj());
-const inicioDia = await m.evaluate(() => window.__modelo.inicioDia);
-comprobar('«activar» pone el reloj de día y noche al principio del día', ((relojTras - inicioDia + 60) % 60) < 3,
-          relojTras.toFixed(2) + ' s');
 e = await estado();
 comprobar('se activa y dibuja', e.activo === true);
 comprobar('recibió «activar»', e.mensajes.some(x => x.llega === 'activar'));
@@ -78,6 +73,12 @@ comprobar('enseña la portada puente', portada);
 await p.waitForTimeout(2500);
 const portadaFin = await m.evaluate(() => document.getElementById('portada').hidden);
 comprobar('la portada se funde y desaparece', portadaFin);
+// (Se lee DESPUÉS de mirar la portada: leerlo antes retrasaba esas medidas,
+// que dependen del tiempo. Se lee la marca que dejó «activar».)
+const relojTras = (await estado()).marcas.reloj;   // lo que puso «activar»
+const inicioDia = await m.evaluate(() => window.__modelo.inicioDia);
+comprobar('«activar» pone el reloj de día y noche al principio del día', relojTras === inicioDia,
+          relojTras.toFixed(2) + ' s');
 // C9 · B4: con marcas de tiempo del propio modelo. El fundido empieza cuando
 // se añade la clase; hasta entonces la opacidad es 1. Se exige que eso pase
 // 0,3 s o más después de «activar» (el diseño dice 0,6 s).

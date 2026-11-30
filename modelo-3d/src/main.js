@@ -803,6 +803,7 @@ const marcasPortada = {};
 function activar() {
   marcasPortada.activar = performance.now();
   aMediodia();                                            // C10 · C1
+  marcasPortada.reloj = relojDia;                         // C11 · A: para la prueba
   if (enPreguntas) mostrarPreguntas(false, { repintar: false });
   irAPaso(0, { saltarCamara: true });
   const p = $('#portada');

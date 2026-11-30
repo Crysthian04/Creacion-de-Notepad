@@ -347,6 +347,8 @@ export function crearEscena3() {
     raiz, anclas,
 
     zona(id, camara, ancho, alto) {
+      // C11 · B1: las figuras de la visita, con su caja de verdad.
+      if (id.startsWith('figura')) return visita.caja(id, camara, ancho, alto);
       const p = anclas[id];
       if (!p) return null;
       const v = p.clone().project(camara);

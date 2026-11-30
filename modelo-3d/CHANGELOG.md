@@ -27,6 +27,20 @@ después ya atardece** (noche 0,40); `prueba-iframe`, que 'activar' lo pone ahí
 (y lee el reloj después de mirar la portada: leerlo antes retrasaba esa
 medida); el arnés, lo mismo en MEDICIONES.
 
+### B · La visita (escena 3, paso 6)
+
+| | qué | cómo |
+|---|---|---|
+| B1 | La tarjeta del técnico, a un lado | La visita da la caja en pantalla de cada figura (`visita.caja`: el eje de la figura y su radio hacia los lados de la cámara, del suelo a la cabeza). El paso protege `figuraTecnico`, así que la tarjeta «Técnico del contratista» se aparta a un lado, con su hilo, y ya no se dibuja encima del cuerpo |
+| B2 | La tableta | Más grande (0,36 × 0,26 m), clara, con marco oscuro, sostenida con las dos manos a la altura del pecho y de cara a la cámara |
+| B3 | La prueba | `capturas.mjs`: ninguna tarjeta puede tapar más del 10 % de una figura protegida, en el plano del técnico y en el del puesto. Pasa |
+
+Se protege solo al técnico: en el plano del puesto ninguna tarjeta apunta al
+supervisor (la del puesto apunta a la pantalla), y el rótulo fijo de abajo le
+tapa las piernas como desde C8. `prueba-iframe` lee ahora el reloj de una marca
+que deja «activar» (leerlo en vivo retrasaba las medidas de la portada, que
+dependen del tiempo).
+
 ---
 
 ## C10 — tuberías de RF-02 y RF-03, ocultar tarjetas y ciclo de día continuo
